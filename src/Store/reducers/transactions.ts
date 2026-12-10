@@ -1,8 +1,13 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import api from "../../Services/api";
 import type { Category, ErrorResponse } from "./categories";
 import axios from "axios";
-import { subtraiMeses, ultimoDiaMesAtual } from "../../Utils/Datas";
+import {
+  formatarDataISO,
+  primeiroDiaMes,
+  subtraiMeses,
+  ultimoDiaMesAtual,
+} from "../../Utils/Datas";
 import { logarUsuario } from "./auth";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 
@@ -50,6 +55,9 @@ interface TransactionState {
     loading: boolean;
     error: string | null;
     status: "idle" | "loading" | "succeeded" | "failed";
+    startDate: string | null;
+    endDate: string | null;
+    mesReferencia: string;
   };
 
   periodoComparativo: {
@@ -91,6 +99,9 @@ export const initialState: TransactionState = {
     loading: false,
     error: null,
     status: "idle",
+    startDate: null,
+    endDate: null,
+    mesReferencia: formatarDataISO(primeiroDiaMes()),
   },
 
   periodoComparativo: {
@@ -233,8 +244,9 @@ export const fetchTransactionsPeriodoComparativo = createAsyncThunk<
   try {
     const token = localStorage.getItem("token");
 
-    const endDate = ultimoDiaMesAtual().toISOString();
-    const startDate = subtraiMeses(ultimoDiaMesAtual(), params).toISOString();
+    const fim = ultimoDiaMesAtual();
+    const endDate = formatarDataISO(fim);
+    const startDate = formatarDataISO(subtraiMeses(fim, params));
 
     const response = await api.get(
       `api/transacoes/saldo-mes?startDate=${startDate}&endDate=${endDate}`,
@@ -303,6 +315,9 @@ const transactionSlice = createSlice({
     limpaGetPeriodoSelecionado(state) {
       state.periodoSelecionado = initialState.periodoSelecionado;
     },
+    setMesReferencia(state, action: PayloadAction<string>) {
+      state.periodoSelecionado.mesReferencia = action.payload;
+    },
     limpaPeriodoComparativo(state) {
       state.periodoComparativo = initialState.periodoComparativo;
     },
@@ -367,10 +382,13 @@ const transactionSlice = createSlice({
         state.getSaldoTotal = action.payload.data;
       })
 
-      .addCase(fetchTransactionsPeriod.pending, (state) => {
+      .addCase(fetchTransactionsPeriod.pending, (state, action) => {
         state.periodoSelecionado.loading = true;
         state.periodoSelecionado.error = null;
         state.periodoSelecionado.status = "loading";
+        state.periodoSelecionado.startDate = action.meta.arg.startDate;
+        state.periodoSelecionado.endDate = action.meta.arg.endDate;
+        state.periodoSelecionado.mesReferencia = action.meta.arg.startDate;
       })
       .addCase(fetchTransactionsPeriod.fulfilled, (state, action) => {
         state.periodoSelecionado.loading = false;
@@ -455,5 +473,6 @@ export const {
   limpaGetPeriodoSelecionado,
   limpaPeriodoComparativo,
   limpaUpdateError,
+  setMesReferencia,
 } = transactionSlice.actions;
 export default transactionSlice.reducer;

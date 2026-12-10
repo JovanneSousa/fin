@@ -7,6 +7,7 @@ import {
   fetchTransactionsPeriod,
   fetchTransactionsPeriodoComparativo,
   getTransacao,
+  setMesReferencia,
   updateTransaction,
   type CreateTransactionRequest,
   type Transacao,
@@ -14,6 +15,13 @@ import {
 import useCategory from "./useCategory";
 import { normalizaTexto } from "../Utils/text";
 import { TransactionType } from "../Utils/Enums/Transacao";
+import {
+  formatarDataISO,
+  parseDataISO,
+  primeiroDiaMes,
+  ultimoDiaMes,
+} from "../Utils/Datas";
+import { criarFiltro } from "../Utils/transactionFilter";
 
 export interface Filters {
   categories: string[];
@@ -45,7 +53,14 @@ const useTransactions = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const {
-    periodoSelecionado: { items, status: statusPeriodo, error: errorPeriodo },
+    periodoSelecionado: {
+      items,
+      status: statusPeriodo,
+      error: errorPeriodo,
+      startDate,
+      endDate,
+      mesReferencia,
+    },
     periodoComparativo: {
       items: itemsComparativo,
       status: statusComparativo,
@@ -56,8 +71,9 @@ const useTransactions = () => {
     updateTransacao,
   } = useSelector((state: RootReducer) => state.transactions);
 
-  const [mesSelecionado, setMesSelecionado] = useState(
-    items.length != 0 ? new Date(items[0].dataMovimentacao) : new Date(),
+  const mesSelecionado = useMemo(
+    () => parseDataISO(mesReferencia),
+    [mesReferencia],
   );
 
   const {
@@ -219,28 +235,22 @@ const useTransactions = () => {
     return AplicaOrdenacao(ordenacaoTabela, itemsFiltradosPelaModal);
   }, [ordenacaoTabela, itemsFiltradosPelaModal, statusPeriodo]);
 
-  const aplicarMes = (date: Date) => {
-    setMesSelecionado(date);
+  const aplicarMes = useCallback(
+    (date: Date) => {
+      const inicioMes = primeiroDiaMes(date);
+      const fimMes = ultimoDiaMes(date);
 
-    const inicioMes = new Date(date.getFullYear(), date.getMonth(), 1);
-    const fimMes = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+      dispatch(fetchTransactionsPeriod(criarFiltro(inicioMes, fimMes)));
+    },
+    [dispatch],
+  );
 
-    dispatch(
-      fetchTransactionsPeriod({
-        startDate: inicioMes.toISOString(),
-        endDate: fimMes.toISOString(),
-      }),
-    );
-  };
-
-  const aplicarPeriodo = (inicio: Date, fim: Date) => {
-    dispatch(
-      fetchTransactionsPeriod({
-        startDate: inicio.toISOString(),
-        endDate: fim.toISOString(),
-      }),
-    );
-  };
+  const aplicarPeriodo = useCallback(
+    (inicio: Date, fim: Date) => {
+      dispatch(fetchTransactionsPeriod(criarFiltro(inicio, fim)));
+    },
+    [dispatch],
+  );
 
   const aplicarPeriodoComparativo = useCallback(
     (qtdMeses: number) => {
@@ -270,13 +280,29 @@ const useTransactions = () => {
       new Date(mesSelecionado.getFullYear(), mesSelecionado.getMonth() + 1, 1),
     );
   const onPrevYear = () =>
-    setMesSelecionado(
-      new Date(mesSelecionado.getFullYear() - 1, mesSelecionado.getMonth(), 1),
+    dispatch(
+      setMesReferencia(
+        formatarDataISO(
+          new Date(
+            mesSelecionado.getFullYear() - 1,
+            mesSelecionado.getMonth(),
+            1,
+          ),
+        ),
+      ),
     );
 
   const onNextYear = () =>
-    setMesSelecionado(
-      new Date(mesSelecionado.getFullYear() + 1, mesSelecionado.getMonth(), 1),
+    dispatch(
+      setMesReferencia(
+        formatarDataISO(
+          new Date(
+            mesSelecionado.getFullYear() + 1,
+            mesSelecionado.getMonth(),
+            1,
+          ),
+        ),
+      ),
     );
 
   const buscaPorId = useCallback(
@@ -311,6 +337,8 @@ const useTransactions = () => {
     itemsFiltrados,
     statusPeriodo,
     errorPeriodo,
+    startDate,
+    endDate,
   };
 
   const itemsPeriodoComparativo = {

@@ -10,7 +10,7 @@ import {
   subtraiMeses,
   ultimoDiaMesAtual,
 } from "../../Utils/Datas";
-import { logarUsuario } from "./auth";
+import { logarUsuario, logout } from "./auth";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 
 export interface TransactionFilter {
@@ -458,6 +458,7 @@ const transactionSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(logarUsuario.fulfilled, () => initialState)
+      .addCase(logout, () => initialState)
       .addCase(createTransaction.pending, (state) => {
         state.createTrancacao.status = "loading";
         state.createTrancacao.error = null;

@@ -1,8 +1,9 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import apiAuth from "../../Services/apiAuth";
 import type { ErrorResponse } from "./categories";
 import axios from "axios";
 import { authStorage } from "../../Services/authStorage";
+import { refreshAccessToken, type AuthToken } from "../../Services/authRefresh";
 import type { ResponsePayload } from "./transactions";
 import type { ResetPassFormData } from "../../components/Auth/FormReset";
 import type { RegisterFormData } from "../../components/Auth/FormRegister";
@@ -129,21 +130,16 @@ export const resetarSenha = createAsyncThunk<
 });
 
 export const refreshUsuario = createAsyncThunk<
-ResponsePayload<string>,
-{refreshToken: string, system: string},
-{rejectValue: string}>
-("auth/refresh-token", async (data, {rejectWithValue}) => {
+  ResponsePayload<LoginResponse>,
+  { refreshToken?: string; system?: string } | void,
+  { rejectValue: string }
+>("auth/refresh-token", async (data, { rejectWithValue }) => {
   try {
-    const response = await apiAuth.post<ResponsePayload<string>>(
-      `api/auth/refresh-token`,
-      data
-    );
-
-    return response.data;
+    return await refreshAccessToken(data ?? undefined);
   } catch (err: unknown) {
     if (axios.isAxiosError<ErrorResponse>(err)) {
-      const data = err.response?.data.errors[0];
-      if (data) return rejectWithValue(data);
+      const msg = err.response?.data.errors[0];
+      if (msg) return rejectWithValue(msg);
     }
     return rejectWithValue("Falha na conexão");
   }
@@ -198,6 +194,13 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.user = null;
     },
+    syncRefreshedSession(state, action: PayloadAction<AuthToken>) {
+      state.isAuthenticated = true;
+      state.user = {
+        id: action.payload.userToken.id,
+        name: action.payload.userToken.name,
+      };
+    },
     clearError(state) {
       state.login.error = null;
       state.register.error = null;
@@ -243,8 +246,18 @@ const authSlice = createSlice({
       })
       
       .addCase(refreshUsuario.fulfilled, (state, action) => {
+        const token = action.payload.data.token;
         state.isAuthenticated = true;
-        authStorage.saveToken(action.payload.data)
+        state.user = {
+          id: token.userToken.id,
+          name: token.userToken.name,
+        };
+        authStorage.save(token);
+      })
+      .addCase(refreshUsuario.rejected, (state) => {
+        authStorage.clear();
+        state.isAuthenticated = false;
+        state.user = null;
       })
 
       .addCase(registrarUsuario.pending, (state) => {
@@ -252,7 +265,6 @@ const authSlice = createSlice({
         state.register.error = null;
       })
       .addCase(registrarUsuario.fulfilled, (state) => {
-        state.isAuthenticated = true;
         state.register.loading = false;
         state.register.success = "Usuário cadastrado com sucesso";
       })
@@ -266,7 +278,6 @@ const authSlice = createSlice({
         state.forgot.error = null;
       })
       .addCase(emitirRecoveryToken.fulfilled, (state) => {
-        state.isAuthenticated = true;
         state.forgot.loading = false;
         state.forgot.success = "Verifique o email para prosseguir!";
       })
@@ -290,5 +301,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearError, clearState } = authSlice.actions;
+export const { logout, syncRefreshedSession, clearError, clearState } =
+  authSlice.actions;
 export default authSlice.reducer;

@@ -8,7 +8,7 @@ import axios from "axios";
 import type { ResponsePayload } from "./transactions";
 import type { IconType } from "../../components/Icone";
 import type { CategoriaFormData } from "../../validations/categoriaSchema";
-import { logarUsuario } from "./auth";
+import { logarUsuario, logout } from "./auth";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 
 export interface ErrorResponse {
@@ -362,6 +362,7 @@ const categoriesSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(logarUsuario.fulfilled, () => initialState)
+      .addCase(logout, () => initialState)
       .addCase(getCategories.pending, (state) => {
         state.items.status = "loading";
         state.items.error = null;

@@ -3,7 +3,7 @@ import type { ResponsePayload } from "./transactions";
 import api from "../../Services/api";
 import axios from "axios";
 import type { ErrorResponse } from "./categories";
-import { logarUsuario } from "./auth";
+import { logarUsuario, logout } from "./auth";
 
 interface User {
   id: string;
@@ -56,6 +56,7 @@ const usuarioSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(logarUsuario.fulfilled, () => initialState)
+      .addCase(logout, () => initialState)
       .addCase(getUserData.pending, (state) => {
         state.fetch.status = "loading";
         state.fetch.error = null;

@@ -44,7 +44,8 @@ api.interceptors.response.use(
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
       originalConfig &&
-      !originalConfig._retry
+      !originalConfig._retry &&
+      !originalConfig.url?.includes("auth/refresh-token")
     ) {
       const refreshToken = authStorage.getRefresh()?.trim();
       if (!refreshToken) {

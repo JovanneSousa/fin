@@ -39,7 +39,7 @@ const Header = ({ scrollRef, activeTabs }: HeaderProps) => {
   const navigate = useNavigate();
   const deslogar = () => {
     dispatch(logout());
-    navigate("/login");
+    navigate("/auth", { replace: true });
   };
 
   const [show, setShow] = useState(true);

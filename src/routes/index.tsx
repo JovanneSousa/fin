@@ -16,8 +16,8 @@ const Rotas = () => {
       <Routes>
         <Route path="/" element={<Navigate to="/auth" replace />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route element={<DefaultLayout />}>
-          <Route element={<PrivateRoute />}>
+        <Route element={<PrivateRoute />}>
+          <Route element={<DefaultLayout />}>
             <Route path="/dashboard" element={<MainPage />}></Route>
             <Route path="/transacoes" element={<TransacaoPage />} />
             <Route path="/categorias" element={<CategoriaPage />} />

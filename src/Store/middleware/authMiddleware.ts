@@ -1,11 +1,10 @@
 import type { Middleware } from "@reduxjs/toolkit";
-import { logout, refreshUsuario } from "../reducers/auth";
+import { logout, refreshUsuario, syncRefreshedSession } from "../reducers/auth";
 import { authStorage } from "../../Services/authStorage";
+import { systemName } from "../../Services/systemName";
 import type { AppDispatch } from "..";
 
 let refreshing = false;
-
-
 
 export const authMiddleware: Middleware = (store) => (next) => (action) => {
   const result = next(action);
@@ -14,39 +13,50 @@ export const authMiddleware: Middleware = (store) => (next) => (action) => {
     return result;
   }
 
-  const isRefreshRequest = 
+  const isRefreshRequest =
     refreshUsuario.pending.match(action) ||
     refreshUsuario.fulfilled.match(action) ||
-    refreshUsuario.rejected.match(action)
+    refreshUsuario.rejected.match(action);
 
-  if (action.type === logout.type || isRefreshRequest) {
+  if (
+    action.type === logout.type ||
+    action.type === syncRefreshedSession.type ||
+    isRefreshRequest
+  ) {
     return result;
   }
 
-  if(refreshing)
+  const state = store.getState() as { auth?: { isAuthenticated?: boolean } };
+  if (!state.auth?.isAuthenticated) {
     return result;
+  }
+
+  if (refreshing) {
+    return result;
+  }
 
   const refresh = authStorage.getRefresh();
 
   if (authStorage.isExpired()) {
-    if(refresh?.trim()) {
+    if (refresh?.trim()) {
       refreshing = true;
       const payload = {
         refreshToken: refresh,
-        system: "fin"
+        system: systemName,
       };
 
       (store.dispatch as AppDispatch)(refreshUsuario(payload))
-      .unwrap()
-      .catch(() => {
-        store.dispatch(logout())
-      })
-      .finally(() => {
-        refreshing = false;
-      })
+        .unwrap()
+        .catch(() => {
+          store.dispatch(logout());
+        })
+        .finally(() => {
+          refreshing = false;
+        });
     } else {
-      store.dispatch(logout())
+      store.dispatch(logout());
+    }
   }
+
   return result;
-  } 
-}
+};

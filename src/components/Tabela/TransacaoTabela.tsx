@@ -48,6 +48,7 @@ const TransacaoTabela = () => {
     setItemSelecionado,
     abreBusca,
     fechaBusca,
+    limpaBusca,
     changeType,
     abrirDetalhes,
     paginacao,
@@ -214,6 +215,7 @@ const TransacaoTabela = () => {
         props={{
           changeType,
           fechaBusca,
+          limpaBusca,
           isMobile,
           isSearching,
           tipoFiltro: tipo,

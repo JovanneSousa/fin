@@ -24,18 +24,27 @@ export const useTransactionTable = () => {
     null,
   );
   const [isSearching, setIsSearching] = useState(false);
-  const [valorBusca, setValorBusca] = useState("");
 
   const abreBusca = () => {
     setIsSearching(true);
   };
 
+  const atualizaBusca = (valor: string) => {
+    filtros.setBusca(valor);
+    setIsSearching(true);
+    paginacao.primeiraPagina();
+  };
+
   const fechaBusca = () => {
-    if (isSearching) {
+    if (isSearching && !filtros.busca.trim()) {
       setIsSearching(false);
-      setValorBusca("");
     }
-    return;
+  };
+
+  const limpaBusca = () => {
+    filtros.setBusca("");
+    setIsSearching(false);
+    paginacao.primeiraPagina();
   };
 
   const abrirDetalhes = (id: string) => {
@@ -53,16 +62,18 @@ export const useTransactionTable = () => {
     despesa,
     isDeleteModalOpen,
     itemSelecionado,
-    valorBusca,
     isSearching,
     tipo,
     paginacao,
     statusPeriodo,
     errorPeriodo,
-    filtros,
-    setValorBusca,
+    filtros: {
+      ...filtros,
+      setBusca: atualizaBusca,
+    },
     abrirDetalhes,
     fechaBusca,
+    limpaBusca,
     abreBusca,
     setIsDeleteModalOpen,
     setItemSelecionado,

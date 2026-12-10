@@ -14,6 +14,7 @@ import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
 import { colors } from "../../styles/cores";
 import { useTheme } from "styled-components";
+import { TransactionType } from "../../Utils/Enums/Transacao";
 
 const EditCategory = () => {
   const theme = useTheme();
@@ -58,13 +59,22 @@ const EditCategory = () => {
 
   const corSelecionada = watch("corId");
   const iconeSelecionado = watch("iconId");
+  const isCategoriaPadrao = Boolean(itemById.item?.isDefault);
 
   const onSubmit = (data: CategoriaFormData) => {
     if (!itemById.item) return;
 
+    const payload: CategoriaFormData = isCategoriaPadrao
+      ? {
+          ...data,
+          name: itemById.item.name,
+          type: itemById.item.type,
+        }
+      : data;
+
     atualizaCategoria
-      .atualizarCategoria(data, itemById.item?.id)
-      .then(() => reset());
+      .atualizarCategoria(payload, itemById.item.id)
+      .then(() => reset(payload));
   };
 
   const iconeIsLoading = icone.status == "loading";
@@ -88,8 +98,8 @@ const EditCategory = () => {
   useEffect(() => {
     if (itemById.item) {
       reset({
-        corId: itemById.item.cor.id,
-        iconId: itemById.item.icone.id,
+        corId: itemById.item.cor?.id ?? itemById.item.corId,
+        iconId: itemById.item.icone?.id ?? itemById.item.iconId,
         name: itemById.item.name,
         type: itemById.item.type,
       });
@@ -118,16 +128,30 @@ const EditCategory = () => {
       <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
         <div className="input-wrapper">
           <label htmlFor="cat-name">Nome da Categoria</label>
-          <input id="cat-name" type="text" {...register("name")} />
+          <input
+            id="cat-name"
+            type="text"
+            disabled={isCategoriaPadrao}
+            {...register("name")}
+          />
           <span>{errors.name?.message}</span>
         </div>
         <div className="input-wrapper">
           <label htmlFor="categoria-desp">Tipo</label>
-          <select id="categoria-desp" {...register("type")}>
-            <option value={1}>Receita</option>
-            <option value={0}>Despesa</option>
+          <select
+            id="categoria-desp"
+            disabled={isCategoriaPadrao}
+            {...register("type")}
+          >
+            <option value={TransactionType.Renda}>Receita</option>
+            <option value={TransactionType.Despesa}>Despesa</option>
           </select>
-          <span>{errors.type?.message}</span>
+          <span>
+            {errors.type?.message ??
+              (isCategoriaPadrao
+                ? "Categoria padrão: apenas cor e ícone podem ser personalizados."
+                : undefined)}
+          </span>
         </div>
         <div className="flex">
           <div className="flex column">

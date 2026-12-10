@@ -7,6 +7,7 @@ import {
   getCategories,
   getCores,
   getIcones,
+  limpaDelete,
   postCategories,
   updateCategoria,
   type Category,
@@ -15,24 +16,28 @@ import type { CategoriaFormData } from "../validations/categoriaSchema";
 
 const useCategory = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { items, icone, cores, itemById, update, create } = useSelector(
-    (state: RootReducer) => state.categories,
-  );
+  const {
+    items,
+    icone,
+    cores,
+    itemById,
+    update,
+    create,
+    loadingDelete,
+    errorDelete,
+    successDelete,
+  } = useSelector((state: RootReducer) => state.categories);
 
   const hydrateItems = useCallback(
     (categoria: Category[]): Category[] => {
       const iconMap = new Map(icone.item.map((i) => [i.id, i]));
       const corMap = new Map(cores.item.map((c) => [c.id, c]));
 
-      return categoria.map((c) => {
-        if (c.icone && c.cor) return c;
-
-        return {
-          ...c,
-          icone: c.icone ?? iconMap.get(c.iconId),
-          cor: c.cor ?? corMap.get(c.corId),
-        };
-      });
+      return categoria.map((c) => ({
+        ...c,
+        icone: iconMap.get(c.iconId) ?? c.icone,
+        cor: corMap.get(c.corId) ?? c.cor,
+      }));
     },
     [icone.item, cores.item],
   );
@@ -64,8 +69,19 @@ const useCategory = () => {
     await dispatch(updateCategoria({ categoria, id })).unwrap();
   };
 
-  const deletarCategoria = (id: string) => {
-    dispatch(deleteCategories(id));
+  const deletarCategoria = async (id: string) => {
+    await dispatch(deleteCategories(id)).unwrap();
+  };
+
+  const limparErroExclusao = useCallback(() => {
+    dispatch(limpaDelete());
+  }, [dispatch]);
+
+  const deleteCategoriaState = {
+    loadingDelete,
+    errorDelete,
+    successDelete,
+    limparErroExclusao,
   };
 
   const atualizaCategoria = { ...update, atualizarCategoria };
@@ -89,6 +105,7 @@ const useCategory = () => {
     categorias,
     atualizaCategoria,
     deletarCategoria,
+    deleteCategoriaState,
     itemById,
     criarCategoria,
     buscaPorId,

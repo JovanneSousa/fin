@@ -35,6 +35,7 @@ export interface Category {
   corId: string;
   icone: Icone;
   iconId: string;
+  isDefault?: boolean;
 }
 
 interface CategoriesState {
@@ -392,8 +393,27 @@ const categoriesSlice = createSlice({
         const categoria = action.payload.data;
         if (!categoria) return;
 
-        const isReceita = categoria.type === 1;
-        (isReceita ? state.items.receita : state.items.despesa).push(categoria);
+        const enviados = action.meta.arg;
+        const iconId = categoria.iconId || enviados.iconId;
+        const corId = categoria.corId || enviados.corId;
+        const iconeHidratado =
+          state.icone.item.find((i) => i.id === iconId) ?? categoria.icone;
+        const corHidratada =
+          state.cores.item.find((c) => c.id === corId) ?? categoria.cor;
+
+        const novaCategoria: Category = {
+          ...categoria,
+          type: Number(categoria.type ?? enviados.type),
+          iconId,
+          corId,
+          icone: iconeHidratado,
+          cor: corHidratada,
+        };
+
+        const isReceita = novaCategoria.type === TransactionType.Renda;
+        (isReceita ? state.items.receita : state.items.despesa).push(
+          novaCategoria,
+        );
         state.create.success = "Categoria adicionada com sucesso!";
       })
       .addCase(postCategories.rejected, (state, action) => {
@@ -477,7 +497,63 @@ const categoriesSlice = createSlice({
         state.update.error = action.payload || "Erro ao atualizar categoria";
         state.update.success = null;
       })
-      .addCase(updateCategoria.fulfilled, (state) => {
+      .addCase(updateCategoria.fulfilled, (state, action) => {
+        const { id, categoria: enviados } = action.meta.arg;
+        const retornado = action.payload.data;
+        const existente =
+          state.items.receita.find((c) => c.id === id) ??
+          state.items.despesa.find((c) => c.id === id) ??
+          (state.itemById.item?.id === id ? state.itemById.item : undefined);
+
+        const novoTipo = Number(enviados.type);
+        const novoIcone =
+          state.icone.item.find((i) => i.id === enviados.iconId) ??
+          retornado?.icone ??
+          existente?.icone;
+        const novaCor =
+          state.cores.item.find((c) => c.id === enviados.corId) ??
+          retornado?.cor ??
+          existente?.cor;
+
+        if (existente || retornado) {
+          const base = (retornado ?? existente)!;
+          const atualizada: Category = {
+            ...base,
+            id,
+            name: enviados.name,
+            type: novoTipo,
+            iconId: enviados.iconId,
+            corId: enviados.corId,
+            isDefault: base.isDefault ?? existente?.isDefault,
+            icone: novoIcone!,
+            cor: novaCor!,
+          };
+
+          const eraReceita = existente?.type === TransactionType.Renda;
+          const ehReceita = novoTipo === TransactionType.Renda;
+
+          if (existente && eraReceita === ehReceita) {
+            const listaAlvo = ehReceita ? "receita" : "despesa";
+            state.items[listaAlvo] = state.items[listaAlvo].map((c) =>
+              c.id === id ? atualizada : c,
+            );
+          } else {
+            state.items.receita = state.items.receita.filter(
+              (c) => c.id !== id,
+            );
+            state.items.despesa = state.items.despesa.filter(
+              (c) => c.id !== id,
+            );
+            (ehReceita ? state.items.receita : state.items.despesa).push(
+              atualizada,
+            );
+          }
+
+          if (state.itemById.item?.id === id) {
+            state.itemById.item = atualizada;
+          }
+        }
+
         state.update.status = "succeeded";
         state.update.error = null;
         state.update.success = "Categoria atualizada com sucesso";

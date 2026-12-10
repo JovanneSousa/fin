@@ -18,17 +18,20 @@
 ## 2. Comandos e Regras de Qualidade
 
 ```bash
-npm run dev      # Servidor de desenvolvimento (Vite)
-npm run build    # Type-check (tsc -b) + build de produção (vite build)
-npm run lint     # ESLint em todo o projeto
-npm run preview  # Preview local do build
+npm run dev           # Servidor de desenvolvimento (Vite)
+npm run build         # Type-check (tsc -b) + build de produção (vite build)
+npm run lint          # ESLint em todo o projeto
+npm run preview       # Preview local do build
+npm test              # Vitest em modo watch
+npm run test:run      # Executa toda a suíte de testes uma única vez (CI)
+npm run test:coverage # Executa a suíte com relatório de cobertura V8
 ```
 
-**Regras estritas de TypeScript ([`tsconfig.app.json`](tsconfig.app.json)):**
+**Regras estritas de TypeScript ([`tsconfig.app.json`](tsconfig.app.json) e [`tsconfig.test.json`](tsconfig.test.json)):**
 - `strict: true`
 - `noUnusedLocals: true` e `noUnusedParameters: true`
 - `verbatimModuleSyntax: true` (use `import type { ... }` para tipos)
-- **Sempre rode `npm run build` e `npm run lint` antes de abrir PR.**
+- **Sempre rode `npm run lint`, `npm run test:run` e `npm run build` antes de abrir PR** (também validados automaticamente pelo workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ---
 
@@ -89,12 +92,9 @@ src/
 ## 6. Pontos de Atenção e Débitos Conhecidos (Leitura Obrigatória para IA)
 
 - **Contratos híbridos de Transação na `Fin-API`:** `POST api/transacoes/novo` espera `CreateTransactionRequest` em inglês (`type`, `description`, `amount`, `categoryId`, `transactionDate`, `isRecurring`, `parcelas`), enquanto o retorno e os endpoints `GET`/`PUT api/transacoes/*` ainda utilizam `TransacaoDTO` em português (`titulo`, `valor`, `categoriaId`, `dataMovimentacao`).
-- **Token no Axios:** não há interceptor global no `api.ts`; cada thunk em `transactions.ts`, `categories.ts` e `user.ts` lê `localStorage.getItem("token")` manualmente.
-- **`system` hardcoded no middleware:** [`authMiddleware.ts`](src/Store/middleware/authMiddleware.ts) envia `system: "fin"` no refresh token, enquanto [`useAuth.ts`](src/Hooks/useAuth.ts) usa `systemName` (`VITE_SYSTEM_NAME`).
-- **`authStorage.clear()` parcial:** `clear()` remove `token`, `user` e `expiresIn`, mas não remove `refreshToken` (existe `clearRefresh()` separado), `claims` ou `userId`.
-- **Recálculo de saldo e comparativo:**
-  - `createTransaction.fulfilled` e `deleteTransactions.fulfilled` atualizam `getSaldoTotal` localmente, mas `updateTransaction.fulfilled` **não** atualiza `getSaldoTotal`.
-  - Os três casos possuem `// todo recalcular valor do periodo comparativo` em [`src/Store/reducers/transactions.ts`](src/Store/reducers/transactions.ts).
+- **Autenticação & Refresh Single-Flight:** [`api.ts`](src/Services/api.ts) possui interceptors de request (aguarda `refreshAccessToken()` quando expirado e injeta o `Bearer` atualizado) e response `401` (retry único com refresh ou `logout`), compartilhando uma única Promise em [`authRefresh.ts`](src/Services/authRefresh.ts) com [`authMiddleware.ts`](src/Store/middleware/authMiddleware.ts).
+- **Datas & Fuso Horário:** filtros de período enviam datas puras `YYYY-MM-DD` geradas via [`Datas.ts`](src/Utils/Datas.ts) (`formatarDataISO` / `criarFiltro`) e a data padrão dos formulários é calculada dinamicamente via `obterDataHojeLocal()`.
+- **Suíte de Testes:** localizada em `tests/` e documentada em **[`docs/TESTS.md`](docs/TESTS.md)**.
 - **Rotas / Funcionalidades em construção:**
   - [`ReportsPage`](src/pages/ReportsPage.tsx) (`/relatorios`) é atualmente um placeholder (`"pagina de relatórios"`) e só aparece na Sidebar quando `!isMobile`.
   - `Tabs.PLANEJAMENTO` existe em [`src/Utils/Enums/Tabs.ts`](src/Utils/Enums/Tabs.ts), mas não possui rota nem item na Sidebar.

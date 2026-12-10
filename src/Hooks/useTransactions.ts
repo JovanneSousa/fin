@@ -78,6 +78,8 @@ const useTransactions = () => {
 
   const {
     getSaldoTotal: saldoTotal,
+    statusSaldoTotal,
+    loadingGetSaldoTotal,
     periodoSelecionado: { loading },
   } = useSelector((state: RootReducer) => state.transactions);
 
@@ -263,9 +265,9 @@ const useTransactions = () => {
     dispatch(fetchTransactionsPeriod({ startDate, endDate }));
   };
 
-  const buscaSaldoTotal = () => {
+  const buscaSaldoTotal = useCallback(() => {
     dispatch(fetchSaldoTotal());
-  };
+  }, [dispatch]);
 
   const onSelectMonth = (month: number) =>
     aplicarMes(new Date(mesSelecionado.getFullYear(), month, 1));
@@ -373,6 +375,8 @@ const useTransactions = () => {
     itemsPeriodo,
     itemsPeriodoComparativo,
     saldoTotal,
+    statusSaldoTotal,
+    loadingGetSaldoTotal,
     loading,
     tipo,
     mesSelecionado,

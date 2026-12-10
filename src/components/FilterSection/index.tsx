@@ -13,22 +13,41 @@ interface FilterSectionProps {
   onApplyFilters: (filters: Filters) => void;
   receita: Category[];
   despesa: Category[];
+  activeFilters: Filters;
 }
+
+const inferirTipoInicial = (
+  selectedCategories: string[],
+  receita: Category[],
+  despesa: Category[],
+): string => {
+  if (selectedCategories.length === 0) return "";
+  if (receita.some((r) => selectedCategories.includes(r.id))) return "receita";
+  if (despesa.some((d) => selectedCategories.includes(d.id))) return "despesa";
+  return "";
+};
 
 const FilterSection = ({
   onClose,
   onApplyFilters,
   despesa,
   receita,
+  activeFilters,
 }: FilterSectionProps) => {
   const theme = useTheme();
 
-  const [filterType, setFilterType] = useState<string>("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [isRecurring, setIsRecurring] = useState(false);
+  const [filterType, setFilterType] = useState<string>(() =>
+    inferirTipoInicial(activeFilters.categories, receita, despesa),
+  );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    () => activeFilters.categories,
+  );
+  const [isRecurring, setIsRecurring] = useState<boolean>(
+    () => activeFilters.recurring,
+  );
 
   const {
-    itemsPeriodo: { itemsFiltrados: items },
+    itemsPeriodo: { todosItemsPeriodo: items },
   } = useTransactions();
 
   const receitaFiltrada = receita.filter((c) => {
@@ -39,7 +58,7 @@ const FilterSection = ({
 
   const despesaFiltrada = despesa.filter((d) => {
     return items.some(
-      (i) => i.type === TransactionType.Despesa && i.categoria?.id === d.id,
+      (i) => i.type === TransactionType.Despesa && i.categoriaId === d.id,
     );
   });
 

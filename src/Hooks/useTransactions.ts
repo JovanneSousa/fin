@@ -7,7 +7,6 @@ import {
   fetchTransactionsPeriod,
   fetchTransactionsPeriodoComparativo,
   getTransacao,
-  setMesReferencia,
   updateTransaction,
   type CreateTransactionRequest,
   type Transacao,
@@ -16,7 +15,6 @@ import useCategory from "./useCategory";
 import { normalizaTexto } from "../Utils/text";
 import { TransactionType } from "../Utils/Enums/Transacao";
 import {
-  formatarDataISO,
   parseDataISO,
   primeiroDiaMes,
   ultimoDiaMes,
@@ -65,6 +63,7 @@ const useTransactions = () => {
       items: itemsComparativo,
       status: statusComparativo,
       error: errorComparativo,
+      qtdMeses: qtdMesesComparativo,
     },
     itemById: itemPorId,
     createTrancacao,
@@ -123,10 +122,10 @@ const useTransactions = () => {
     filtros: OrdenacaoTabelaTransacao,
     items: Transacao[],
   ) => {
-    if (filtros.type == "asc") {
+    if (filtros.type === "asc") {
       items.sort((a, b) => Math.abs(a.valor) - Math.abs(b.valor));
     } else {
-      items.sort((a, b) => b.valor - a.valor);
+      items.sort((a, b) => Math.abs(b.valor) - Math.abs(a.valor));
     }
   };
 
@@ -149,17 +148,17 @@ const useTransactions = () => {
     filtros: OrdenacaoTabelaTransacao,
     items: Transacao[],
   ) => {
-    if (filtros.type == "asc") {
+    if (filtros.type === "asc") {
       items.sort((a, b) => {
         const nomeA = a.categoria?.name ?? "";
         const nomeB = b.categoria?.name ?? "";
-        return nomeA.localeCompare(nomeB);
+        return nomeA.localeCompare(nomeB, "pt-BR", { sensitivity: "base" });
       });
     } else {
       items.sort((a, b) => {
         const nomeA = a.categoria?.name ?? "";
         const nomeB = b.categoria?.name ?? "";
-        return nomeB.localeCompare(nomeA);
+        return nomeB.localeCompare(nomeA, "pt-BR", { sensitivity: "base" });
       });
     }
   };
@@ -189,7 +188,9 @@ const useTransactions = () => {
       list = list.filter((i) => filtro.categories.includes(i.categoriaId));
     }
     if (filtro.recurring !== false) {
-      list = list.filter((i) => i.isRecurring === filtro.recurring);
+      list = list.filter((i) =>
+        Boolean(i.isRecurring || (i.parcelas && i.parcelas > 1)),
+      );
     }
 
     return list;
@@ -279,29 +280,13 @@ const useTransactions = () => {
       new Date(mesSelecionado.getFullYear(), mesSelecionado.getMonth() + 1, 1),
     );
   const onPrevYear = () =>
-    dispatch(
-      setMesReferencia(
-        formatarDataISO(
-          new Date(
-            mesSelecionado.getFullYear() - 1,
-            mesSelecionado.getMonth(),
-            1,
-          ),
-        ),
-      ),
+    aplicarMes(
+      new Date(mesSelecionado.getFullYear() - 1, mesSelecionado.getMonth(), 1),
     );
 
   const onNextYear = () =>
-    dispatch(
-      setMesReferencia(
-        formatarDataISO(
-          new Date(
-            mesSelecionado.getFullYear() + 1,
-            mesSelecionado.getMonth(),
-            1,
-          ),
-        ),
-      ),
+    aplicarMes(
+      new Date(mesSelecionado.getFullYear() + 1, mesSelecionado.getMonth(), 1),
     );
 
   const buscaPorId = useCallback(
@@ -334,6 +319,7 @@ const useTransactions = () => {
 
   const itemsPeriodo = {
     itemsFiltrados,
+    todosItemsPeriodo: items,
     statusPeriodo,
     errorPeriodo,
     startDate,
@@ -344,6 +330,7 @@ const useTransactions = () => {
     itemsComparativo,
     statusComparativo,
     errorComparativo,
+    qtdMeses: qtdMesesComparativo,
   };
 
   // const criarFiltroMesAtual = useCallback(() => {

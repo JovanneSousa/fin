@@ -1,24 +1,24 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import type { BaseSeletorProps } from ".";
 import ButtonPill from "../ButtonPill";
 import { SeletorSection } from "./styles";
 import { subtraiMeses, ultimoDiaMesAtual } from "../../Utils/Datas";
 
-export const ComparativoSeletor = ({ filtros }: BaseSeletorProps) => {
-  const [inicioPeriodo, setInicioPeriodo] = useState<Date>(new Date());
-  const [fimPeriodo, setFimPeriodo] = useState<Date>(new Date());
-  const [pillAtiva, setPillAtiva] = useState<string | null>("3m");
+export const ComparativoSeletor = ({
+  filtros,
+  itemsPeriodoComparativo,
+}: BaseSeletorProps) => {
   const { aplicarPeriodoComparativo } = filtros;
+  const qtdMeses = itemsPeriodoComparativo.qtdMeses;
 
-  const aplicarFiltroMesesComparativo = (qtdMeses: number) => {
+  const { inicioPeriodo, fimPeriodo } = useMemo(() => {
     const fim = ultimoDiaMesAtual();
     const inicio = subtraiMeses(fim, qtdMeses);
+    return { inicioPeriodo: inicio, fimPeriodo: fim };
+  }, [qtdMeses]);
 
-    setFimPeriodo(fim);
-    setInicioPeriodo(inicio);
-
-    aplicarPeriodoComparativo(qtdMeses);
-    setPillAtiva(`${qtdMeses}m`);
+  const aplicarFiltroMesesComparativo = (meses: number) => {
+    aplicarPeriodoComparativo(meses);
   };
 
   return (
@@ -46,19 +46,19 @@ export const ComparativoSeletor = ({ filtros }: BaseSeletorProps) => {
           radius={false}
           children="3 Meses"
           onClick={() => aplicarFiltroMesesComparativo(3)}
-          className={pillAtiva === "3m" ? "is-active" : ""}
+          className={qtdMeses === 3 ? "is-active" : ""}
         />
         <ButtonPill
           radius={false}
           children="6 Meses"
           onClick={() => aplicarFiltroMesesComparativo(6)}
-          className={pillAtiva === "6m" ? "is-active" : ""}
+          className={qtdMeses === 6 ? "is-active" : ""}
         />
         <ButtonPill
           radius={false}
           children="1 Ano"
           onClick={() => aplicarFiltroMesesComparativo(12)}
-          className={pillAtiva === "12m" ? "is-active" : ""}
+          className={qtdMeses === 12 ? "is-active" : ""}
         />
       </div>
     </SeletorSection>

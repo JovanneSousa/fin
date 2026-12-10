@@ -55,7 +55,8 @@ export const PillStyled = styled.button.withConfig({
   &.months {
     border: 2px solid ${colors.verde};
     color: ${colors.verde};
-    &:hover {
+    &:hover,
+    &.is-active {
       background-color: ${colors.verde};
       color: ${({ theme }) => theme.defaultBackgroundColor};
     }

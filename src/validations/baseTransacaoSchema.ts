@@ -1,7 +1,5 @@
 import * as yup from "yup";
 
-export const hoje = new Date().toISOString().split("T")[0];
-
 export const baseTransacaoSchema = yup.object({
   description: yup
     .string()

@@ -26,6 +26,7 @@ export interface TopoTabelaTransacaoProps {
     tipoFiltro: "todos" | "despesa" | "receita";
 
     setIsFilterActive: (active: boolean) => void;
+    hasActiveFilters: boolean;
   };
 }
 

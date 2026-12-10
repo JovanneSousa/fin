@@ -62,9 +62,13 @@ const TransacaoTabela = () => {
     busca,
     setBusca,
     setFiltersModal,
+    filtroModal,
     ordenacaoTabela,
     toggleOrdenacaoTabela,
   } = filtros;
+
+  const hasActiveFilters =
+    filtroModal.categories.length > 0 || filtroModal.recurring;
 
   const {
     itemsPaginados,
@@ -90,9 +94,14 @@ const TransacaoTabela = () => {
       {isMobile && (
         <th className="icone">
           <StyledArrowFilter
-            isActive={ordenacaoTabela.isActive == "data"}
+            isActive={ordenacaoTabela.isActive === "data"}
             icon={faArrowDown}
-            className={ordenacaoTabela.type == "desc" ? "" : "rotate"}
+            className={
+              ordenacaoTabela.isActive === "data" &&
+              ordenacaoTabela.type === "asc"
+                ? "rotate"
+                : ""
+            }
             onClick={() => toggleOrdenacaoTabela("data")}
           />
         </th>
@@ -101,9 +110,14 @@ const TransacaoTabela = () => {
         <th key={t.key}>
           {t.label}{" "}
           <StyledArrowFilter
-            isActive={ordenacaoTabela.isActive == t.key}
+            isActive={ordenacaoTabela.isActive === t.key}
             icon={faArrowDown}
-            className={ordenacaoTabela.type == "desc" ? "" : "rotate"}
+            className={
+              ordenacaoTabela.isActive === t.key &&
+              ordenacaoTabela.type === "asc"
+                ? "rotate"
+                : ""
+            }
             onClick={() => toggleOrdenacaoTabela(t.key)}
           />
         </th>
@@ -223,6 +237,7 @@ const TransacaoTabela = () => {
 
           busca,
           setIsFilterActive,
+          hasActiveFilters,
           setBusca,
         }}
       />
@@ -247,12 +262,18 @@ const TransacaoTabela = () => {
         />
       </Modal>
       <Modal isOpen={isFilterActive} onClose={() => setIsFilterActive(false)}>
-        <FilterSection
-          despesa={despesa}
-          receita={receita}
-          onClose={() => setIsFilterActive(false)}
-          onApplyFilters={(f) => setFiltersModal(f)}
-        />
+        {isFilterActive && (
+          <FilterSection
+            despesa={despesa}
+            receita={receita}
+            activeFilters={filtroModal}
+            onClose={() => setIsFilterActive(false)}
+            onApplyFilters={(f) => {
+              setFiltersModal(f);
+              paginacao.primeiraPagina();
+            }}
+          />
+        )}
       </Modal>
       <RodapeTabelas paginacao={paginacao} />
     </TableWrapper>

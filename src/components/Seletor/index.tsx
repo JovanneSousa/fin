@@ -17,6 +17,10 @@ export type BaseSeletorProps = {
     aplicarPeriodoComparativo: (qtdMeses: number) => void;
   };
 
+  itemsPeriodoComparativo: {
+    qtdMeses: number;
+  };
+
   // aplicarMes: (date: Date) => void;
 };
 

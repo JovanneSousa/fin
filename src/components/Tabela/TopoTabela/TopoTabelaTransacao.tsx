@@ -19,6 +19,7 @@ const TopoTabelaTransacao = ({
 
     busca,
     setIsFilterActive,
+    hasActiveFilters,
     setBusca,
   },
   tipo,
@@ -84,7 +85,7 @@ const TopoTabelaTransacao = ({
             <Button
               className="transacao"
               onClick={() => setIsFilterActive(true)}
-              bgColor={theme.lightGray}
+              bgColor={hasActiveFilters ? colors.verde : theme.lightGray}
               icon="filter"
             />
           </div>

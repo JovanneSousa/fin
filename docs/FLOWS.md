@@ -32,11 +32,11 @@ flowchart TD
     D -- Não --> E[Dispatch logout]
     D -- Sim --> F[Dispatch refreshUsuario]
     F --> G[POST api/auth/refresh-token]
-    G -- Sucesso --> H[authStorage.saveToken novo accessToken]
+    G -- Sucesso --> H[authStorage.save novo LoginResponse completo]
     G -- Erro --> E
 ```
 
-> **Atenção:** `authMiddleware.ts` envia `system: "fin"` hardcoded no payload do refresh, e `authStorage.clear()` no `logout` remove `token`, `user` e `expiresIn` (sem limpar `refreshToken`).
+> **Coordenação Single-Flight:** [`authRefresh.ts`](../src/Services/authRefresh.ts) compartilha uma única Promise de refresh entre o interceptor do [`api.ts`](../src/Services/api.ts) (que aguarda a renovação antes do envio e faz retry único em `401`) e o [`authMiddleware.ts`](../src/Store/middleware/authMiddleware.ts), usando `systemName` (`VITE_SYSTEM_NAME`). No `logout`, [`authStorage.clear()`](../src/Services/authStorage.ts) remove todas as 6 chaves do `localStorage` e todos os slices de domínio são resetados.
 
 ---
 

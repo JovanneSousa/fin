@@ -2,7 +2,7 @@ import Button from "../Button";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { receitaSchema } from "../../validations/receitaSchema";
-import { hoje } from "../../validations/baseTransacaoSchema";
+import { obterDataHojeLocal } from "../../Utils/Datas";
 import Formulario from "../Formulario";
 import type { ChildrenFormProps } from ".";
 import { StyledIconForm } from "../Formulario/styles";
@@ -33,10 +33,11 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
   } = useForm<ReceitaFormData>({
     resolver: yupResolver(receitaSchema),
     defaultValues: {
-      transactionDate: hoje,
+      transactionDate: obterDataHojeLocal(),
     },
   });
 
@@ -45,7 +46,10 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       ...data,
       type: TransactionType.Renda,
     };
-    criaTransacao(payload).then(() => reset());
+    criaTransacao(payload).then(() => {
+      reset();
+      setValue("transactionDate", obterDataHojeLocal());
+    });
   };
 
   return (

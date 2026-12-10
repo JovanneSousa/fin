@@ -1,10 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "./reducers/auth";
+import authReducer, { logout, syncRefreshedSession } from "./reducers/auth";
 import categoriesReducer from "./reducers/categories";
 import transactionsReducer from "./reducers/transactions";
 import usuariosReducer from "./reducers/user";
 import themeReducer from "./reducers/theme";
 import { authMiddleware } from "./middleware/authMiddleware";
+import { configureAuthSessionCallbacks } from "../Services/authRefresh";
 
 export const store = configureStore({
   reducer: {
@@ -16,6 +17,17 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(authMiddleware),
+});
+
+configureAuthSessionCallbacks({
+  onRefreshSuccess: (token) => {
+    store.dispatch(syncRefreshedSession(token));
+  },
+  onAuthFailure: () => {
+    if (store.getState().auth.isAuthenticated) {
+      store.dispatch(logout());
+    }
+  },
 });
 
 export type RootReducer = ReturnType<typeof store.getState>;

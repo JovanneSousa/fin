@@ -14,10 +14,11 @@ import Feedback from "../../Feedback";
 import Loader from "../../Loader";
 import LegendaItem from "./LegendaItem";
 import { colors } from "../../../styles/cores";
+import { parseDataISO } from "../../../Utils/Datas";
 
 const GraficoBarras = () => {
   const {
-    itemsPeriodo: { itemsFiltrados, statusPeriodo, errorPeriodo },
+    itemsPeriodo: { itemsFiltrados, statusPeriodo, errorPeriodo, startDate },
   } = useTransactions();
 
   const { receitaTotal, despesaTotal } = useMemo(() => {
@@ -34,10 +35,14 @@ const GraficoBarras = () => {
   const nomeMes = useMemo(() => {
     if (!itemsFiltrados.length) return "";
 
+    const referencia = startDate
+      ? parseDataISO(startDate)
+      : parseDataISO(itemsFiltrados[0].dataMovimentacao);
+
     return new Intl.DateTimeFormat("pt-BR", {
       month: "long",
-    }).format(new Date(itemsFiltrados[0].dataMovimentacao));
-  }, [itemsFiltrados]);
+    }).format(referencia);
+  }, [itemsFiltrados, startDate]);
 
   const data = {
     name: nomeMes,

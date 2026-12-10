@@ -1,15 +1,30 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import api from "../../Services/api";
 import type { Category, ErrorResponse } from "./categories";
 import axios from "axios";
-import { subtraiMeses, ultimoDiaMesAtual } from "../../Utils/Datas";
-import { logarUsuario } from "./auth";
+import {
+  afetaSaldoAtual,
+  estaNoPeriodo,
+  formatarDataISO,
+  primeiroDiaMes,
+  subtraiMeses,
+  ultimoDiaMesAtual,
+} from "../../Utils/Datas";
+import { logarUsuario, logout } from "./auth";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 
 export interface TransactionFilter {
   startDate: string;
   endDate: string;
+  silent?: boolean;
 }
+
+export type ComparativoParams =
+  | number
+  | {
+      qtdMeses: number;
+      silent?: boolean;
+    };
 
 export type ResponsePayload<T> = {
   success: boolean | null;
@@ -26,6 +41,7 @@ export type Transacao = {
   type?: TransactionType;
   categoria?: Category;
   parcelas?: number | undefined;
+  parcelaAtual?: number | undefined;
 };
 
 export type CreateTransactionRequest = {
@@ -50,6 +66,9 @@ interface TransactionState {
     loading: boolean;
     error: string | null;
     status: "idle" | "loading" | "succeeded" | "failed";
+    startDate: string | null;
+    endDate: string | null;
+    mesReferencia: string;
   };
 
   periodoComparativo: {
@@ -57,6 +76,7 @@ interface TransactionState {
     loading: boolean;
     error: string | null;
     status: "idle" | "loading" | "succeeded" | "failed";
+    qtdMeses: number;
   };
 
   itemById: {
@@ -67,6 +87,8 @@ interface TransactionState {
 
   getSaldoTotal: number | null;
   loadingGetSaldoTotal: boolean;
+  statusSaldoTotal: "idle" | "loading" | "succeeded" | "failed";
+  errorSaldoTotal: string | null;
 
   createTrancacao: {
     status: "idle" | "loading" | "succeeded" | "failed";
@@ -91,6 +113,9 @@ export const initialState: TransactionState = {
     loading: false,
     error: null,
     status: "idle",
+    startDate: null,
+    endDate: null,
+    mesReferencia: formatarDataISO(primeiroDiaMes()),
   },
 
   periodoComparativo: {
@@ -98,6 +123,7 @@ export const initialState: TransactionState = {
     loading: false,
     error: null,
     status: "idle",
+    qtdMeses: 3,
   },
 
   createTrancacao: {
@@ -114,6 +140,8 @@ export const initialState: TransactionState = {
 
   getSaldoTotal: null,
   loadingGetSaldoTotal: false,
+  statusSaldoTotal: "idle",
+  errorSaldoTotal: null,
 
   itemById: {
     status: "idle",
@@ -126,52 +154,22 @@ export const initialState: TransactionState = {
   successDelete: null,
 };
 
-export const createTransaction = createAsyncThunk<
-  ResponsePayload<Transacao>,
-  CreateTransactionRequest,
-  { rejectValue: string }
->("transactions/create", async (transaction, { rejectWithValue }) => {
-  try {
-    const token = localStorage.getItem("token");
+type TransactionsRootState = {
+  transactions: TransactionState;
+};
 
-    const response = await api.post("api/transacoes/novo", transaction, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+const envolveRecorrencia = (
+  transacao?: Pick<Transacao, "isRecurring" | "parcelas"> | null,
+): boolean =>
+  Boolean(transacao?.isRecurring || (transacao?.parcelas && transacao.parcelas > 1));
 
-    return response.data;
-  } catch (err: unknown) {
-    if (axios.isAxiosError<ErrorResponse>(err)) {
-      const data = err.response?.data.errors[0];
-      if (data) return rejectWithValue(data);
-    }
-    return rejectWithValue("Erro inesperado ao criar transação");
-  }
-});
+const impactoNoSaldo = (transacao: Pick<Transacao, "type" | "valor">): number =>
+  transacao.type === TransactionType.Renda ? transacao.valor : -transacao.valor;
 
-export const updateTransaction = createAsyncThunk<
-  ResponsePayload<Transacao>,
-  Transacao,
-  { rejectValue: string }
->("transactions/update", async (transaction, { rejectWithValue }) => {
-  try {
-    const token = localStorage.getItem("token");
-
-    const response = await api.put(
-      `api/transacoes/${transaction.id}`,
-      transaction,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-    return response.data;
-  } catch (err: unknown) {
-    if (axios.isAxiosError<ErrorResponse>(err)) {
-      const data = err.response?.data.errors[0];
-      if (data) return rejectWithValue(data);
-    }
-    return rejectWithValue("Erro ao atualizar transação");
-  }
-});
+const extrairComparativoParams = (params: ComparativoParams) =>
+  typeof params === "number"
+    ? { qtdMeses: params, silent: false }
+    : { qtdMeses: params.qtdMeses, silent: Boolean(params.silent) };
 
 export const fetchSaldoTotal = createAsyncThunk<
   ResponsePayload<number>,
@@ -227,14 +225,16 @@ export const fetchTransactionsPeriod = createAsyncThunk<
 
 export const fetchTransactionsPeriodoComparativo = createAsyncThunk<
   ResponsePayload<SaldoMes[]>,
-  number,
+  ComparativoParams,
   { rejectValue: string }
 >("transactions/periodoComparativo", async (params, { rejectWithValue }) => {
   try {
     const token = localStorage.getItem("token");
+    const { qtdMeses } = extrairComparativoParams(params);
 
-    const endDate = ultimoDiaMesAtual().toISOString();
-    const startDate = subtraiMeses(ultimoDiaMesAtual(), params).toISOString();
+    const fim = ultimoDiaMesAtual();
+    const endDate = formatarDataISO(fim);
+    const startDate = formatarDataISO(subtraiMeses(fim, qtdMeses));
 
     const response = await api.get(
       `api/transacoes/saldo-mes?startDate=${startDate}&endDate=${endDate}`,
@@ -246,6 +246,115 @@ export const fetchTransactionsPeriodoComparativo = createAsyncThunk<
     return rejectWithValue("Erro ao carregar período comparativo");
   }
 });
+
+export const createTransaction = createAsyncThunk<
+  ResponsePayload<Transacao>,
+  CreateTransactionRequest,
+  { rejectValue: string; state: TransactionsRootState }
+>(
+  "transactions/create",
+  async (transaction, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await api.post("api/transacoes/novo", transaction, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const { periodoSelecionado, periodoComparativo } =
+        getState().transactions;
+
+      void dispatch(fetchSaldoTotal());
+      void dispatch(
+        fetchTransactionsPeriodoComparativo({
+          qtdMeses: periodoComparativo.qtdMeses,
+          silent: true,
+        }),
+      );
+
+      if (
+        (envolveRecorrencia(transaction) ||
+          envolveRecorrencia(response.data?.data)) &&
+        periodoSelecionado.startDate &&
+        periodoSelecionado.endDate
+      ) {
+        void dispatch(
+          fetchTransactionsPeriod({
+            startDate: periodoSelecionado.startDate,
+            endDate: periodoSelecionado.endDate,
+            silent: true,
+          }),
+        );
+      }
+
+      return response.data;
+    } catch (err: unknown) {
+      if (axios.isAxiosError<ErrorResponse>(err)) {
+        const data = err.response?.data.errors[0];
+        if (data) return rejectWithValue(data);
+      }
+      return rejectWithValue("Erro inesperado ao criar transação");
+    }
+  },
+);
+
+export const updateTransaction = createAsyncThunk<
+  ResponsePayload<Transacao>,
+  Transacao,
+  { rejectValue: string; state: TransactionsRootState }
+>(
+  "transactions/update",
+  async (transaction, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem("token");
+      const { periodoSelecionado, periodoComparativo, itemById } =
+        getState().transactions;
+      const anterior =
+        periodoSelecionado.items.find((t) => t.id === transaction.id) ??
+        (itemById.item?.id === transaction.id ? itemById.item : null);
+
+      const response = await api.put(
+        `api/transacoes/${transaction.id}`,
+        transaction,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      void dispatch(fetchSaldoTotal());
+      void dispatch(
+        fetchTransactionsPeriodoComparativo({
+          qtdMeses: periodoComparativo.qtdMeses,
+          silent: true,
+        }),
+      );
+
+      if (
+        (envolveRecorrencia(anterior) ||
+          envolveRecorrencia(transaction) ||
+          envolveRecorrencia(response.data?.data)) &&
+        periodoSelecionado.startDate &&
+        periodoSelecionado.endDate
+      ) {
+        void dispatch(
+          fetchTransactionsPeriod({
+            startDate: periodoSelecionado.startDate,
+            endDate: periodoSelecionado.endDate,
+            silent: true,
+          }),
+        );
+      }
+
+      return response.data;
+    } catch (err: unknown) {
+      if (axios.isAxiosError<ErrorResponse>(err)) {
+        const data = err.response?.data.errors[0];
+        if (data) return rejectWithValue(data);
+      }
+      return rejectWithValue("Erro ao atualizar transação");
+    }
+  },
+);
 
 export const getTransacao = createAsyncThunk<
   ResponsePayload<Transacao>,
@@ -271,14 +380,38 @@ export const getTransacao = createAsyncThunk<
 export const deleteTransactions = createAsyncThunk<
   string,
   string,
-  { rejectValue: string }
->("transactions/delete", async (id, { rejectWithValue }) => {
+  { rejectValue: string; state: TransactionsRootState }
+>("transactions/delete", async (id, { dispatch, getState, rejectWithValue }) => {
   try {
     const token = localStorage.getItem("token");
+    const { periodoSelecionado, periodoComparativo } = getState().transactions;
+    const alvo = periodoSelecionado.items.find((item) => item.id === id);
 
     await api.delete(`api/transacoes/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
+
+    void dispatch(fetchSaldoTotal());
+    void dispatch(
+      fetchTransactionsPeriodoComparativo({
+        qtdMeses: periodoComparativo.qtdMeses,
+        silent: true,
+      }),
+    );
+
+    if (
+      envolveRecorrencia(alvo) &&
+      periodoSelecionado.startDate &&
+      periodoSelecionado.endDate
+    ) {
+      void dispatch(
+        fetchTransactionsPeriod({
+          startDate: periodoSelecionado.startDate,
+          endDate: periodoSelecionado.endDate,
+          silent: true,
+        }),
+      );
+    }
 
     return id;
   } catch (err: unknown) {
@@ -303,6 +436,9 @@ const transactionSlice = createSlice({
     limpaGetPeriodoSelecionado(state) {
       state.periodoSelecionado = initialState.periodoSelecionado;
     },
+    setMesReferencia(state, action: PayloadAction<string>) {
+      state.periodoSelecionado.mesReferencia = action.payload;
+    },
     limpaPeriodoComparativo(state) {
       state.periodoComparativo = initialState.periodoComparativo;
     },
@@ -322,20 +458,32 @@ const transactionSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(logarUsuario.fulfilled, () => initialState)
+      .addCase(logout, () => initialState)
       .addCase(createTransaction.pending, (state) => {
         state.createTrancacao.status = "loading";
         state.createTrancacao.error = null;
       })
       .addCase(createTransaction.fulfilled, (state, action) => {
+        const novaTransacao = action.payload.data;
         state.createTrancacao.status = "succeeded";
-        state.periodoSelecionado.items.push(action.payload.data);
-        // todo recalcular valor do periodo comparativo
         state.createTrancacao.success = "Transação criada com sucesso";
-        if (state.getSaldoTotal != null) {
-          state.getSaldoTotal +=
-            action.payload.data.type === TransactionType.Renda
-              ? action.payload.data.valor
-              : -action.payload.data.valor;
+
+        if (
+          estaNoPeriodo(
+            novaTransacao.dataMovimentacao,
+            state.periodoSelecionado.startDate,
+            state.periodoSelecionado.endDate,
+          )
+        ) {
+          state.periodoSelecionado.items.push(novaTransacao);
+        }
+
+        if (
+          state.getSaldoTotal !== null &&
+          !envolveRecorrencia(novaTransacao) &&
+          afetaSaldoAtual(novaTransacao.dataMovimentacao)
+        ) {
+          state.getSaldoTotal += impactoNoSaldo(novaTransacao);
         }
       })
       .addCase(createTransaction.rejected, (state, action) => {
@@ -349,12 +497,51 @@ const transactionSlice = createSlice({
         state.updateTransacao.error = null;
       })
       .addCase(updateTransaction.fulfilled, (state, action) => {
+        const atualizada = action.payload.data;
+        const anterior =
+          state.periodoSelecionado.items.find((t) => t.id === atualizada.id) ??
+          (state.itemById.item?.id === atualizada.id
+            ? state.itemById.item
+            : undefined);
+
         state.updateTransacao.status = "succeeded";
-        state.periodoSelecionado.items = state.periodoSelecionado.items.map(
-          (t) => (t.id === action.payload.data.id ? action.payload.data : t),
-        );
-        // todo recalcular valor do periodo comparativo
         state.updateTransacao.success = "Transação atualizada com sucesso";
+
+        const pertenceAoPeriodo = estaNoPeriodo(
+          atualizada.dataMovimentacao,
+          state.periodoSelecionado.startDate,
+          state.periodoSelecionado.endDate,
+        );
+
+        if (pertenceAoPeriodo) {
+          const existeNaLista = state.periodoSelecionado.items.some(
+            (t) => t.id === atualizada.id,
+          );
+          state.periodoSelecionado.items = existeNaLista
+            ? state.periodoSelecionado.items.map((t) =>
+                t.id === atualizada.id ? atualizada : t,
+              )
+            : [...state.periodoSelecionado.items, atualizada];
+        } else {
+          state.periodoSelecionado.items =
+            state.periodoSelecionado.items.filter(
+              (t) => t.id !== atualizada.id,
+            );
+        }
+
+        if (
+          state.getSaldoTotal !== null &&
+          anterior &&
+          !envolveRecorrencia(anterior) &&
+          !envolveRecorrencia(atualizada)
+        ) {
+          if (afetaSaldoAtual(anterior.dataMovimentacao)) {
+            state.getSaldoTotal -= impactoNoSaldo(anterior);
+          }
+          if (afetaSaldoAtual(atualizada.dataMovimentacao)) {
+            state.getSaldoTotal += impactoNoSaldo(atualizada);
+          }
+        }
       })
       .addCase(updateTransaction.rejected, (state, action) => {
         state.updateTransacao.status = "failed";
@@ -362,15 +549,39 @@ const transactionSlice = createSlice({
           action.payload || "Erro ao atualizar transação";
       })
 
+      .addCase(fetchSaldoTotal.pending, (state) => {
+        state.loadingGetSaldoTotal = true;
+        state.errorSaldoTotal = null;
+        if (state.getSaldoTotal === null) {
+          state.statusSaldoTotal = "loading";
+        }
+      })
       .addCase(fetchSaldoTotal.fulfilled, (state, action) => {
         state.loadingGetSaldoTotal = false;
+        state.statusSaldoTotal = "succeeded";
         state.getSaldoTotal = action.payload.data;
       })
+      .addCase(fetchSaldoTotal.rejected, (state, action) => {
+        state.loadingGetSaldoTotal = false;
+        state.statusSaldoTotal = "failed";
+        state.errorSaldoTotal =
+          action.payload || "Erro ao carregar saldo atual";
+      })
 
-      .addCase(fetchTransactionsPeriod.pending, (state) => {
-        state.periodoSelecionado.loading = true;
+      .addCase(fetchTransactionsPeriod.pending, (state, action) => {
+        const isSilentRefresh =
+          Boolean(action.meta.arg.silent) &&
+          state.periodoSelecionado.status === "succeeded";
+
         state.periodoSelecionado.error = null;
-        state.periodoSelecionado.status = "loading";
+        state.periodoSelecionado.startDate = action.meta.arg.startDate;
+        state.periodoSelecionado.endDate = action.meta.arg.endDate;
+        state.periodoSelecionado.mesReferencia = action.meta.arg.startDate;
+
+        if (!isSilentRefresh) {
+          state.periodoSelecionado.loading = true;
+          state.periodoSelecionado.status = "loading";
+        }
       })
       .addCase(fetchTransactionsPeriod.fulfilled, (state, action) => {
         state.periodoSelecionado.loading = false;
@@ -384,10 +595,18 @@ const transactionSlice = createSlice({
         state.periodoSelecionado.status = "failed";
       })
 
-      .addCase(fetchTransactionsPeriodoComparativo.pending, (state) => {
-        state.periodoComparativo.loading = true;
+      .addCase(fetchTransactionsPeriodoComparativo.pending, (state, action) => {
+        const { qtdMeses, silent } = extrairComparativoParams(action.meta.arg);
+        const isSilentRefresh =
+          silent && state.periodoComparativo.status === "succeeded";
+
+        state.periodoComparativo.qtdMeses = qtdMeses;
         state.periodoComparativo.error = null;
-        state.periodoComparativo.status = "loading";
+
+        if (!isSilentRefresh) {
+          state.periodoComparativo.loading = true;
+          state.periodoComparativo.status = "loading";
+        }
       })
       .addCase(
         fetchTransactionsPeriodoComparativo.rejected,
@@ -426,19 +645,20 @@ const transactionSlice = createSlice({
       })
       .addCase(deleteTransactions.fulfilled, (state, action) => {
         const transacao = state.periodoSelecionado.items.find(
-          (item) => item.id == action.payload,
+          (item) => item.id === action.payload,
         );
         state.loadingDelete = false;
         state.periodoSelecionado.items = state.periodoSelecionado.items.filter(
-          (item) => item.id !== transacao?.id,
+          (item) => item.id !== action.payload,
         );
-        // todo recalcular valor do periodo comparativo
         state.successDelete = "Transação excluida com sucesso";
-        if (state.getSaldoTotal != null && transacao) {
-          state.getSaldoTotal +=
-            transacao.type === TransactionType.Renda
-              ? -transacao.valor
-              : transacao.valor;
+        if (
+          state.getSaldoTotal !== null &&
+          transacao &&
+          !envolveRecorrencia(transacao) &&
+          afetaSaldoAtual(transacao.dataMovimentacao)
+        ) {
+          state.getSaldoTotal -= impactoNoSaldo(transacao);
         }
       })
       .addCase(deleteTransactions.rejected, (state, action) => {
@@ -455,5 +675,6 @@ export const {
   limpaGetPeriodoSelecionado,
   limpaPeriodoComparativo,
   limpaUpdateError,
+  setMesReferencia,
 } = transactionSlice.actions;
 export default transactionSlice.reducer;

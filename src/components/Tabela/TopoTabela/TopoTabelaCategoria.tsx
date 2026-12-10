@@ -1,4 +1,4 @@
-import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Button from "../../Button";
 import { StyledIcon, StyledTopoTabela } from "../styles";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
@@ -9,6 +9,7 @@ import { colors } from "../../../styles/cores";
 const TopoTabelaCategoria = ({
   props: {
     fechaBusca,
+    limpaBusca,
     isMobile,
     isSearching,
     abreBusca,
@@ -22,13 +23,14 @@ const TopoTabelaCategoria = ({
 }: TopoTabelaCategoriaProps) => {
   const { abreModal } = useFormNew();
   const theme = useTheme();
+  const temBuscaAtiva = busca.trim().length > 0;
 
   return (
     <StyledTopoTabela
-      isMobile
+      isMobile={isMobile}
       onClick={fechaBusca}
       page={tipo}
-      isSearching={isSearching}
+      isSearching={isSearching || temBuscaAtiva}
     >
       <div
         className={`button-container seletor ${!isMobile || (isMobile && !isSearching) ? "" : "hidden"}`}
@@ -50,7 +52,7 @@ const TopoTabelaCategoria = ({
           Receita
         </Button>
       </div>
-      <form>
+      <form onSubmit={(e) => e.preventDefault()}>
         <div className="button-container">
           {!isMobile && (
             <Button
@@ -63,7 +65,13 @@ const TopoTabelaCategoria = ({
               Nova Categoria
             </Button>
           )}
-          <div className="input-wrapper" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="input-wrapper"
+            onClick={(e) => {
+              e.stopPropagation();
+              abreBusca();
+            }}
+          >
             <input
               className="search"
               id="busca"
@@ -72,9 +80,20 @@ const TopoTabelaCategoria = ({
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
-            <label htmlFor="busca">
-              <StyledIcon onClick={abreBusca} icon={faMagnifyingGlass} />
-            </label>
+            {temBuscaAtiva ? (
+              <StyledIcon
+                title="Limpar busca"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  limpaBusca();
+                }}
+                icon={faXmark}
+              />
+            ) : (
+              <label htmlFor="busca">
+                <StyledIcon onClick={abreBusca} icon={faMagnifyingGlass} />
+              </label>
+            )}
           </div>
         </div>
       </form>

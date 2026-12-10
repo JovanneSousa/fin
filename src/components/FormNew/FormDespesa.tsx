@@ -5,7 +5,7 @@ import {
   despesaSchema,
   type DespesaFormData,
 } from "../../validations/despesaSchema";
-import { hoje } from "../../validations/baseTransacaoSchema";
+import { obterDataHojeLocal } from "../../Utils/Datas";
 import Formulario from "../Formulario";
 import { faCalculator, faTags } from "@fortawesome/free-solid-svg-icons";
 import { StyledIconForm } from "../Formulario/styles";
@@ -27,11 +27,12 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
     watch,
   } = useForm({
     resolver: yupResolver(despesaSchema),
     defaultValues: {
-      transactionDate: hoje,
+      transactionDate: obterDataHojeLocal(),
     },
   });
 
@@ -41,7 +42,10 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
       type: TransactionType.Despesa,
       parcelas: data.isRecurring ? data.parcelas : undefined,
     };
-    criaTransacao(payload).then(() => reset());
+    criaTransacao(payload).then(() => {
+      reset();
+      setValue("transactionDate", obterDataHojeLocal());
+    });
   };
 
   const isParcelado = watch("isRecurring");

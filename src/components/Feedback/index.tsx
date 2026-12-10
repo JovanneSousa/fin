@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   clearError as clearErrorCategories,
   limpaCreate,
+  limpaDelete,
   limpaUpdate,
 } from "../../Store/reducers/categories";
 import {
@@ -36,7 +37,7 @@ type FeedbackProps = {
 
 export type FeedbackMessageType = {
   transactions?: "create" | "fetch" | "fetchComparativo" | "update";
-  categorys?: "create" | "update";
+  categorys?: "create" | "update" | "delete";
 };
 
 export const Feedback = ({
@@ -66,6 +67,7 @@ export const Feedback = ({
         create: limpaCreate,
         fetch: clearErrorCategories,
         update: limpaUpdate,
+        delete: limpaDelete,
       },
     }),
     [],

@@ -1,9 +1,10 @@
 import type { TransactionFilter } from "../Store/reducers/transactions";
+import { formatarDataISO } from "./Datas";
 
 export const criarFiltro = (
   inicio: Date,
-  fim: Date
+  fim: Date,
 ): TransactionFilter => ({
-  startDate: inicio.toISOString(),
-  endDate: fim.toISOString(),
+  startDate: formatarDataISO(inicio),
+  endDate: formatarDataISO(fim),
 });

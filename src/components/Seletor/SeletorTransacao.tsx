@@ -72,7 +72,7 @@ const SeletorTransacao = ({
       <div className="month-container">
         {MESES.map((m, i) => (
           <ButtonPill
-            className="months"
+            className={`months ${mesSelecionado.getMonth() === i ? "is-active" : ""}`}
             key={m}
             onClick={() => {
               onSelectMonth(i);

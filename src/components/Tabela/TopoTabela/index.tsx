@@ -5,6 +5,7 @@ type BaseProps = {
   isMobile: boolean;
   isSearching: boolean;
   fechaBusca: () => void;
+  limpaBusca: () => void;
   abreBusca: () => void;
   busca: string;
   setBusca: (value: string) => void;
@@ -25,6 +26,7 @@ export interface TopoTabelaTransacaoProps {
     tipoFiltro: "todos" | "despesa" | "receita";
 
     setIsFilterActive: (active: boolean) => void;
+    hasActiveFilters: boolean;
   };
 }
 

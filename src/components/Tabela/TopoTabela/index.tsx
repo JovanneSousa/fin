@@ -5,6 +5,7 @@ type BaseProps = {
   isMobile: boolean;
   isSearching: boolean;
   fechaBusca: () => void;
+  limpaBusca: () => void;
   abreBusca: () => void;
   busca: string;
   setBusca: (value: string) => void;

@@ -7,20 +7,23 @@ export const usePaginacao = <T>(itemsFiltrados: T[]) => {
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [qtdRegistros, setQtdRegistros] = useState<QtdRegistros>(5);
 
-  const inicio = (paginaAtual - 1) * qtdRegistros;
+  const totalPaginas = Math.ceil(itemsFiltrados.length / qtdRegistros);
+  const paginaSegura =
+    totalPaginas === 0 ? 1 : Math.min(paginaAtual, totalPaginas);
+
+  const inicio = (paginaSegura - 1) * qtdRegistros;
   const fim = inicio + qtdRegistros;
 
   const itemsPaginados = itemsFiltrados.slice(inicio, fim);
-  const totalPaginas = Math.ceil(itemsFiltrados.length / qtdRegistros);
-  const estaNaPrimeiraPagina = paginaAtual === 1;
-  const estaNaUltimaPagina = paginaAtual === totalPaginas;
+  const estaNaPrimeiraPagina = paginaSegura === 1;
+  const estaNaUltimaPagina = totalPaginas <= 1 || paginaSegura === totalPaginas;
 
   const paginaAnterior = () => {
-    setPaginaAtual((prev) => Math.max(prev - 1, 1));
+    setPaginaAtual((prev) => Math.max(Math.min(prev, totalPaginas) - 1, 1));
   };
 
   const proximaPagina = () => {
-    setPaginaAtual((prev) => Math.min(prev + 1, totalPaginas));
+    setPaginaAtual((prev) => Math.min(prev + 1, Math.max(totalPaginas, 1)));
   };
 
   const primeiraPagina = () => {
@@ -28,7 +31,7 @@ export const usePaginacao = <T>(itemsFiltrados: T[]) => {
   };
 
   const ultimaPagina = () => {
-    setPaginaAtual(totalPaginas);
+    setPaginaAtual(Math.max(totalPaginas, 1));
   };
 
   const changeQtdRegistros = (qtd: QtdRegistros) => {
@@ -51,8 +54,8 @@ export const usePaginacao = <T>(itemsFiltrados: T[]) => {
     tamanhoPadraoLinha,
     linhasTotais: itemsFiltrados.length,
     linhasAtuais: {
-      inicio: (paginaAtual - 1) * qtdRegistros + 1,
-      fim: Math.min(paginaAtual * qtdRegistros, itemsFiltrados.length),
+      inicio: itemsFiltrados.length === 0 ? 0 : (paginaSegura - 1) * qtdRegistros + 1,
+      fim: Math.min(paginaSegura * qtdRegistros, itemsFiltrados.length),
     },
   };
 

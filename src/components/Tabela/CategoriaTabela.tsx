@@ -17,19 +17,31 @@ import ContainerCor from "../ContainerCor";
 import { TableSkeletonRow } from "../Loader/TableSkeletonLoader";
 import Feedback from "../Feedback";
 import TopoTabela from "./TopoTabela";
+import Modal from "../ModalContainer";
+import { DeleteSection } from "../Delete/styles";
+import Button from "../Button";
+import { useTheme } from "styled-components";
+import { colors } from "../../styles/cores";
 
 export const CategoriaTabela = () => {
+  const theme = useTheme();
   const {
     categorias,
+    valorBusca,
+    setValorBusca,
     abreBusca,
     fechaBusca,
+    limpaBusca,
     isSearching,
     abrirDetalhes,
-    deletarCategoria,
+    categoriaParaExcluir,
+    deleteCategoriaState,
+    abrirModalExclusao,
+    fecharModalExclusao,
+    confirmarExclusao,
   } = useCategoryTable();
 
   const [filter, setFilter] = useState<"receita" | "despesa">("despesa");
-  const [valorBusca, setValorBusca] = useState("");
 
   const {
     despesaPaginada: {
@@ -45,71 +57,51 @@ export const CategoriaTabela = () => {
     },
   } = categorias;
 
+  const listaAtiva = filter === "despesa" ? despesa : receita;
   const isLoading = categorias.status == "loading";
   const isError = categorias.status == "failed";
-  const isEmpty =
-    categorias.status == "succeeded" &&
-    (despesa.length == 0 || receita.length == 0);
+  const isEmpty = categorias.status == "succeeded" && listaAtiva.length == 0;
   const errorMessage = categorias.error;
   const qtdRegistros = qtdRegistrosDespesa || qtdRegistrosReceita;
+
+  const handleSetFilter = (novoFiltro: "receita" | "despesa") => {
+    setFilter(novoFiltro);
+    categorias.despesaPaginada.primeiraPagina();
+    categorias.receitaPaginada.primeiraPagina();
+  };
 
   const conteudoTabela = () => {
     if (isError) return <Feedback error={errorMessage} noButton={true} />;
 
     if (isLoading)
       return Array.from({ length: qtdRegistros }).map((_, index) => (
-        <TableSkeletonRow key={index} columns={5} />
+        <TableSkeletonRow key={index} columns={4} />
       ));
 
     if (isEmpty)
       return <Feedback info="Nenhum item encontrado" noButton={true} />;
 
-    if (filter == "despesa")
-      return despesa.map((d) => (
-        <tr key={d.id}>
-          <td>{d.name}</td>
-          <td>
-            <Icone tipoIcone={d.icone.url} />
-          </td>
-          <td>
-            <ContainerCor cor={d.cor.url} />
-          </td>
-          <td>
-            <div className="button-container">
-              <DetailBox onClick={() => abrirDetalhes(d.id)}>
-                <FontAwesomeIcon icon={faCircleInfo} size="lg" />
-              </DetailBox>
-              <CloseBox onClick={() => deletarCategoria(d.id)}>
-                <FontAwesomeIcon icon={faCircleXmark} size="lg" />
-              </CloseBox>
-            </div>
-          </td>
-        </tr>
-      ));
-    if (filter == "receita")
-      return receita.map((d) => (
-        <tr key={d.id}>
-          <td>{d.name}</td>
-          <td>
-            <Icone tipoIcone={d.icone.url} />
-          </td>
-          <td>
-            <ContainerCor cor={d.cor.url} />
-          </td>
-          <td>
-            <div className="button-container">
-              <div className="button-container">
-                <DetailBox onClick={() => abrirDetalhes(d.id)}>
-                  <FontAwesomeIcon icon={faCircleInfo} size="lg" />
-                </DetailBox>
-                <CloseBox onClick={() => deletarCategoria(d.id)}>
-                  <FontAwesomeIcon icon={faCircleXmark} size="lg" />
-                </CloseBox>
-              </div>
-            </div>
-          </td>
-        </tr>
-      ));
+    return listaAtiva.map((item) => (
+      <tr key={item.id}>
+        <td>{item.name}</td>
+        <td>
+          {item.icone && <Icone tipoIcone={item.icone.url} />}
+        </td>
+        <td>
+          {item.cor && <ContainerCor cor={item.cor.url} />}
+        </td>
+        <td>
+          <div className="button-container">
+            <DetailBox onClick={() => abrirDetalhes(item.id)}>
+              <FontAwesomeIcon icon={faCircleInfo} size="lg" />
+            </DetailBox>
+            <CloseBox onClick={() => abrirModalExclusao(item)}>
+              <FontAwesomeIcon icon={faCircleXmark} size="lg" />
+            </CloseBox>
+          </div>
+        </td>
+      </tr>
+    ));
   };
 
   return (
@@ -119,18 +111,19 @@ export const CategoriaTabela = () => {
         props={{
           abreBusca,
           fechaBusca,
+          limpaBusca,
           filter,
           isMobile,
           isSearching,
-          setFilter,
+          setFilter: handleSetFilter,
           busca: valorBusca,
           setBusca: setValorBusca,
         }}
       />
       <StyledTable
         isMobile={isMobile}
-        tableHeight={tamanhoPadraoLinha.toString()}
-        rowHeight={
+        rowHeight={tamanhoPadraoLinha.toString()}
+        tableHeight={
           filter == "despesa" ? alturaTabelaDespesa : alturaTabelaReceita
         }
       >
@@ -144,6 +137,46 @@ export const CategoriaTabela = () => {
         </thead>
         <tbody>{conteudoTabela()}</tbody>
       </StyledTable>
+      <Modal
+        isOpen={categoriaParaExcluir !== null}
+        onClose={fecharModalExclusao}
+      >
+        <DeleteSection>
+          {categoriaParaExcluir && (
+            <>
+              {deleteCategoriaState.errorDelete && (
+                <Feedback
+                  type="form"
+                  typeMessage={{ categorys: "delete" }}
+                  error={deleteCategoriaState.errorDelete}
+                />
+              )}
+              <p className="title-delete">Deseja excluir a categoria: </p>
+              <p className="desp-name">{categoriaParaExcluir.name} ?</p>
+              <div className="button-container">
+                <Button
+                  type="button"
+                  onClick={fecharModalExclusao}
+                  bgColor={theme.lightGray}
+                  children="Cancelar"
+                  padding="small"
+                />
+                <Button
+                  bgColor={colors.vermelho}
+                  children={
+                    deleteCategoriaState.loadingDelete
+                      ? "Excluindo..."
+                      : "Excluir"
+                  }
+                  padding="small"
+                  type="button"
+                  onClick={confirmarExclusao}
+                />
+              </div>
+            </>
+          )}
+        </DeleteSection>
+      </Modal>
       <RodapeTabelas
         paginacao={
           filter == "despesa"

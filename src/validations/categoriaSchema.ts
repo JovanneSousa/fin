@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { TransactionType } from "../Utils/Enums/Transacao";
 
 export const categoriaSchema = yup.object({
   name: yup
@@ -10,7 +11,10 @@ export const categoriaSchema = yup.object({
   type: yup
     .number()
     .required("O campo Tipo é obrigatório")
-    .oneOf([0, 1], "Tipo inválido: use 0 para Despesa ou 1 para Receita"),
+    .oneOf(
+      [TransactionType.Renda, TransactionType.Despesa],
+      "Tipo inválido: use 0 para Receita ou 1 para Despesa",
+    ),
 
   corId: yup.string().required("O campo de cor da categoria é obrigatório"),
   iconId: yup.string().required("O campo de ícone da categoria é obrigatório"),

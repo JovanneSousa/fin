@@ -196,16 +196,13 @@ const useTransactions = () => {
   };
 
   const hydratedItems = useMemo(() => {
+    const categoriaMap = new Map(
+      [...categorias.receita, ...categorias.despesa].map((c) => [c.id, c]),
+    );
+
     return filtro.map((item) => {
-      if (!item.categoria) {
-        const source =
-          item.type === TransactionType.Renda
-            ? categorias.receita
-            : categorias.despesa;
-        const categoria = source.find((c) => c.id === item.categoriaId);
-        return { ...item, categoria };
-      }
-      return item;
+      const categoriaViva = categoriaMap.get(item.categoriaId);
+      return categoriaViva ? { ...item, categoria: categoriaViva } : item;
     });
   }, [filtro, categorias.receita, categorias.despesa]);
 

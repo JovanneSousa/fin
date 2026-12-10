@@ -1,4 +1,4 @@
-import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Button from "../../Button";
 import Seletor from "../../Seletor";
 import { StyledIcon, StyledTopoTabela } from "../styles";
@@ -11,6 +11,7 @@ const TopoTabelaTransacao = ({
   props: {
     changeType,
     fechaBusca,
+    limpaBusca,
     isMobile,
     isSearching,
     tipoFiltro,
@@ -24,6 +25,7 @@ const TopoTabelaTransacao = ({
 }: TopoTabelaTransacaoProps) => {
   const { abreModal } = useFormNew();
   const theme = useTheme();
+  const temBuscaAtiva = busca.trim().length > 0;
 
   const button = {
     receita: (
@@ -53,7 +55,7 @@ const TopoTabelaTransacao = ({
   return (
     <StyledTopoTabela
       isMobile={isMobile}
-      isSearching={isSearching}
+      isSearching={isSearching || temBuscaAtiva}
       onClick={fechaBusca}
       page={tipo}
     >
@@ -101,9 +103,20 @@ const TopoTabelaTransacao = ({
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
-            <label htmlFor="busca">
-              <StyledIcon icon={faMagnifyingGlass} />
-            </label>
+            {temBuscaAtiva ? (
+              <StyledIcon
+                title="Limpar busca"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  limpaBusca();
+                }}
+                icon={faXmark}
+              />
+            ) : (
+              <label htmlFor="busca">
+                <StyledIcon icon={faMagnifyingGlass} />
+              </label>
+            )}
           </div>
         </div>
       </div>

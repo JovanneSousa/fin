@@ -14,12 +14,15 @@ const CardCategories = ({ type }: CardProps) => {
   const {
     itemsPeriodo: { itemsFiltrados: items, statusPeriodo },
     saldoTotal,
+    statusSaldoTotal,
     buscaSaldoTotal,
   } = useTransactions();
 
   useEffect(() => {
-    if (type === tiposCard.saldoAtual && !saldoTotal) buscaSaldoTotal();
-  }, [type, saldoTotal, buscaSaldoTotal]);
+    if (type === tiposCard.saldoAtual && statusSaldoTotal === "idle") {
+      buscaSaldoTotal();
+    }
+  }, [type, statusSaldoTotal, buscaSaldoTotal]);
 
   const valorTotal = useMemo(() => {
     let receita = 0;
@@ -50,10 +53,21 @@ const CardCategories = ({ type }: CardProps) => {
     </>
   );
 
+  const isSaldoCard = type === tiposCard.saldoAtual;
+  const isLoadingCard = isSaldoCard
+    ? statusSaldoTotal === "loading" ||
+      (statusSaldoTotal === "idle" && saldoTotal === null)
+    : statusPeriodo === "loading";
+  const isReadyCard = isSaldoCard
+    ? statusSaldoTotal === "succeeded" ||
+      statusSaldoTotal === "failed" ||
+      saldoTotal !== null
+    : statusPeriodo === "succeeded";
+
   return (
     <CardStyled className={`${config.className} shadow`}>
-      {statusPeriodo == "loading" && LoaderCard}
-      {statusPeriodo == "succeeded" && (
+      {isLoadingCard && LoaderCard}
+      {!isLoadingCard && isReadyCard && (
         <>
           <div className="content">
             <p>{config.title}</p>

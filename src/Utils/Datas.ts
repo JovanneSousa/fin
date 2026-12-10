@@ -23,6 +23,24 @@ export const ultimoDiaMesAtual = (): Date => ultimoDiaMes(new Date());
 export const subtraiMeses = (data: Date, qtd: number): Date =>
   new Date(data.getFullYear(), data.getMonth() - (qtd - 1), 1);
 
+export const extrairDataISO = (dataMovimentacao: string): string =>
+  dataMovimentacao.split("T")[0];
+
+export const estaNoPeriodo = (
+  dataMovimentacao: string,
+  startDate: string | null,
+  endDate: string | null,
+): boolean => {
+  if (!startDate || !endDate) return false;
+  const dataISO = extrairDataISO(dataMovimentacao);
+  return dataISO >= startDate && dataISO <= endDate;
+};
+
+export const afetaSaldoAtual = (dataMovimentacao: string): boolean => {
+  const fimMesAtualISO = formatarDataISO(ultimoDiaMesAtual());
+  return extrairDataISO(dataMovimentacao) <= fimMesAtualISO;
+};
+
 export const formataDataExtenso = (dataPuro: Date | string): string => {
   const data = typeof dataPuro === "string" ? parseDataISO(dataPuro) : dataPuro;
 

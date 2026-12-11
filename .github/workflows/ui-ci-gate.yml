@@ -152,7 +152,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_GATE_MODEL: ${{ vars.AI_GATE_MODEL || 'gemini-2.5-flash' }}
-          AI_GATE_ENFORCE: ${{ vars.AI_GATE_ENFORCE || 'advisory' }}
+          AI_GATE_ENFORCE: ${{ vars.AI_GATE_ENFORCE || 'main' }}
           UI_DIFF_BASE: ${{ github.base_ref != '' && format('origin/{0}', github.base_ref) || 'origin/preview' }}
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: npm run ai:ui-gate

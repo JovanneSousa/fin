@@ -2,19 +2,32 @@
   "description": "Waivers temporários e auditáveis para dívidas legadas de WCAG 2.1 AA rastreadas na Issue #27. Cada entrada deve ser removida na respectiva Onda de adequação.",
   "waivers": [
     {
-      "surface": "*",
+      "surface": "dashboard",
       "theme": "dark",
       "ruleId": "color-contrast",
-      "reason": "Textos legados de Sidebar, Gráficos e Tabelas ainda usam colors.verde/colors.vermelho estáticos sobre fundo escuro (migrarão para var(--color-income)/var(--color-expense) nas Ondas 2–4). Tema Light já está 100% zerado.",
-      "wave": "Ondas 2, 3 e 4 (Issue #27)"
+      "reason": "Legendas de gráficos no Dashboard ainda usam colors.verde/colors.vermelho estáticos sobre fundo escuro (migrarão para var(--color-income)/var(--color-expense) na Onda 3).",
+      "wave": "Onda 3 (Issue #27)"
     },
     {
-      "surface": "auth-login",
-      "theme": "*",
-      "ruleId": "image-alt",
-      "selector": "img",
-      "reason": "Imagem legada da Colorlib em Auth/index.tsx sem atributo alt (será removida/substituída).",
-      "wave": "Onda 2 (Issue #27)"
+      "surface": "modal-nova-despesa",
+      "theme": "dark",
+      "ruleId": "color-contrast",
+      "reason": "Elementos de fundo do Dashboard atrás do modal ainda usam cores estáticas de legenda no dark mode (resolvido junto com o Dashboard na Onda 3).",
+      "wave": "Onda 3 (Issue #27)"
+    },
+    {
+      "surface": "transacoes",
+      "theme": "dark",
+      "ruleId": "color-contrast",
+      "reason": "Células .receita/.despesa em TransacaoTabela ainda usam colors.verde/colors.vermelho estáticos sobre fundo escuro (migrarão na Onda 4).",
+      "wave": "Onda 4 (Issue #27)"
+    },
+    {
+      "surface": "categorias",
+      "theme": "dark",
+      "ruleId": "color-contrast",
+      "reason": "Controles de tabela em CategoriaTabela ainda usam cores estáticas no dark mode (migrarão na Onda 4).",
+      "wave": "Onda 4 (Issue #27)"
     },
     {
       "surface": "transacoes",

@@ -51,9 +51,22 @@ export const FilterContainer = styled.div`
     align-items: center;
     justify-content: space-between;
 
+    .recorrencia-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .filter-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
     button {
       width: auto;
       min-width: 140px;
+      flex-shrink: 0;
     }
   }
 

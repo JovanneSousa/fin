@@ -5,14 +5,23 @@ import type { AppDispatch } from "../Store";
 import useTransactions from "./useTransactions";
 import { usePaginacao } from "./usePaginacao";
 import { useFormNew } from "../contexts/FormNew/useFormNew";
+import { primeiroDiaMes, ultimoDiaMesAtual } from "../Utils/Datas";
 
 export const useTransactionTable = () => {
   const dispatch = useDispatch<AppDispatch>();
   const {
-    itemsPeriodo: { itemsFiltrados, statusPeriodo, errorPeriodo },
+    itemsPeriodo: {
+      itemsFiltrados,
+      todosItemsPeriodo,
+      statusPeriodo,
+      errorPeriodo,
+      startDate,
+      endDate,
+    },
     setTipo,
     tipo,
     filtros,
+    fetchPeriodo,
     categorias: { receita, despesa },
   } = useTransactions();
 
@@ -23,28 +32,34 @@ export const useTransactionTable = () => {
   const [itemSelecionado, setItemSelecionado] = useState<Transacao | null>(
     null,
   );
-  const [isSearching, setIsSearching] = useState(false);
-
-  const abreBusca = () => {
-    setIsSearching(true);
-  };
 
   const atualizaBusca = (valor: string) => {
     filtros.setBusca(valor);
-    setIsSearching(true);
     paginacao.primeiraPagina();
-  };
-
-  const fechaBusca = () => {
-    if (isSearching && !filtros.busca.trim()) {
-      setIsSearching(false);
-    }
   };
 
   const limpaBusca = () => {
     filtros.setBusca("");
-    setIsSearching(false);
     paginacao.primeiraPagina();
+  };
+
+  const limparTodosFiltros = () => {
+    filtros.setBusca("");
+    setTipo("todos");
+    filtros.setFiltersModal({ categories: [], recurring: false });
+    paginacao.primeiraPagina();
+  };
+
+  const recarregarPeriodo = () => {
+    if (startDate && endDate) {
+      fetchPeriodo(startDate, endDate);
+      return;
+    }
+    filtros.aplicarPeriodo(primeiroDiaMes(), ultimoDiaMesAtual());
+  };
+
+  const abrirNovaTransacao = (modalTipo: "despesa" | "receita") => {
+    abreModal(modalTipo);
   };
 
   const abrirDetalhes = (id: string) => {
@@ -52,29 +67,38 @@ export const useTransactionTable = () => {
     abreModal("editTransacao");
   };
 
-  const changeType = (tipo: "todos" | "receita" | "despesa") => {
-    setTipo(tipo);
+  const changeType = (novoTipo: "todos" | "receita" | "despesa") => {
+    setTipo(novoTipo);
     paginacao.primeiraPagina();
   };
+
+  const temFiltroAtivo = Boolean(
+    filtros.busca.trim() ||
+      tipo !== "todos" ||
+      filtros.filtroModal.categories.length > 0 ||
+      filtros.filtroModal.recurring,
+  );
 
   return {
     receita,
     despesa,
     isDeleteModalOpen,
     itemSelecionado,
-    isSearching,
     tipo,
     paginacao,
     statusPeriodo,
     errorPeriodo,
+    todosItemsPeriodo,
+    temFiltroAtivo,
     filtros: {
       ...filtros,
       setBusca: atualizaBusca,
     },
     abrirDetalhes,
-    fechaBusca,
     limpaBusca,
-    abreBusca,
+    limparTodosFiltros,
+    recarregarPeriodo,
+    abrirNovaTransacao,
     setIsDeleteModalOpen,
     setItemSelecionado,
     changeType,

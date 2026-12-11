@@ -1,8 +1,8 @@
 import styled from "styled-components";
-import { colors } from "../../styles/cores";
 
 interface CorProps {
   cor: string;
+  $interactive: boolean;
 }
 
 export const ContainerStyledCor = styled.div.withConfig({
@@ -10,16 +10,28 @@ export const ContainerStyledCor = styled.div.withConfig({
 })<CorProps>`
   width: 34px;
   height: 34px;
+  min-width: 34px;
+  padding: 0;
   border-radius: 50%;
   background-color: ${({ cor }) => cor};
-  cursor: pointer;
-  color: ${colors.branco};
-  display: flex;
+  cursor: ${({ $interactive }) => ($interactive ? "pointer" : "default")};
+  color: var(--text-on-brand);
+  display: inline-flex;
   align-items: center;
-  border: 2px solid ${({ cor }) => cor};
   justify-content: center;
+  border: 2px solid ${({ cor }) => cor};
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
   &:hover {
-    border: 2px solid ${colors.preto};
+    border-color: ${({ $interactive, cor }) =>
+      $interactive ? "var(--text-primary)" : cor};
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 `;

@@ -1,7 +1,6 @@
 import styled, { css } from "styled-components";
 import type { FormularioProps } from ".";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { colors } from "../../styles/cores";
 
 interface IconProps {
   size: "small" | "default";
@@ -9,12 +8,12 @@ interface IconProps {
 
 const iconPosition = {
   small: css`
-    left: 12px;
-    top: 55%;
+    left: 14px;
+    top: 46px;
   `,
   default: css`
-    left: 24px;
-    top: 40%;
+    left: 20px;
+    top: 50px;
   `,
 };
 
@@ -23,16 +22,16 @@ const estilos = {
     input,
     select,
     .input-span {
-      padding: 16px 48px;
-      border-radius: 32px;
+      padding: 14px 44px;
+      border-radius: var(--radius-md);
     }
   `,
   small: css`
     input,
     select,
     .input-span {
-      padding: 12px 40px;
-      border-radius: 16px;
+      padding: 11px 40px;
+      border-radius: var(--radius-md);
     }
   `,
 };
@@ -42,9 +41,10 @@ export const StyledIconForm = styled(FontAwesomeIcon).withConfig({
 })<IconProps>`
   position: absolute;
   transform: translateY(-50%);
-  color: ${({ theme }) => theme.gray};
-  font-size: 16px;
-  transition: color 0.5s ease;
+  color: var(--text-muted);
+  font-size: 15px;
+  pointer-events: none;
+  transition: color var(--transition-fast);
 
   ${({ size }) => iconPosition[size]}
 `;
@@ -52,40 +52,46 @@ export const StyledIconForm = styled(FontAwesomeIcon).withConfig({
 export const StyledForm = styled.form.withConfig({
   shouldForwardProp: (props) => !["size"].includes(props),
 })<FormularioProps>`
-  padding: 8px;
+  padding: var(--space-1) 0;
   ${({ size }) => estilos[size]}
 
   .input-wrapper {
     display: flex;
     flex-direction: column;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-3);
     position: relative;
 
     i {
       position: absolute;
-      left: 24px;
-      top: 40%;
+      left: 20px;
+      top: 46px;
       transform: translateY(-50%);
-      color: ${({ theme }) => theme.gray};
-      font-size: 16px;
-      transition: color 0.5s ease;
+      color: var(--text-muted);
+      font-size: 15px;
+      pointer-events: none;
+      transition: color var(--transition-fast);
     }
 
     span {
-      color: ${colors.vermelho};
-      margin: 0 6px 6px;
-      height: 8px;
+      color: var(--color-expense);
+      margin-top: var(--space-1);
+      min-height: 16px;
+      line-height: 1.35;
       font-size: 12px;
+      display: block;
     }
   }
 
   label {
-    padding-bottom: 8px;
+    padding-bottom: var(--space-2);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator {
     position: absolute;
-    left: 10px;
+    left: 12px;
     cursor: pointer;
   }
 
@@ -93,21 +99,33 @@ export const StyledForm = styled.form.withConfig({
   select,
   .input-span {
     font-size: 16px;
-    border: none;
+    border: 1px solid var(--border-subtle);
     outline: none;
-    background-color: ${({ theme }) => theme.lightGray};
-    color: ${({ theme }) => theme.gray};
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
     font-weight: 500;
     width: 100%;
-    transition: box-shadow 0.5s ease;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      background-color var(--transition-fast);
 
-    &:focus {
-      box-shadow: 0 0 12px ${colors.verde};
+    &:focus,
+    &:focus-visible {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     &:focus + i,
-    &:focus + svg {
-      color: ${colors.verde};
+    &:focus + svg,
+    &:focus-visible + i,
+    &:focus-visible + svg {
+      color: var(--brand-accent);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
   }
 
@@ -117,58 +135,70 @@ export const StyledForm = styled.form.withConfig({
 
   .input-check,
   .container-check {
-    label {
-      padding: 0;
-    }
-    input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-    }
     display: flex;
     align-items: center;
-    width: auto;
-    padding: 8px 12px;
-    font-size: 16px;
-    border-radius: 8px;
-    background-color: ${({ theme }) => theme.lightGray};
-    color: ${({ theme }) => theme.gray};
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    font-size: 15px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
     font-weight: 500;
     cursor: pointer;
-    gap: 8px;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
 
-    &:checked {
-      background-color: ${colors.verde};
+    label {
+      padding: 0;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      accent-color: var(--brand-primary);
+      cursor: pointer;
     }
   }
 
   .container-check {
     overflow: hidden;
     display: block;
-    max-height: 50px;
-    transition: max-height ease 0.3s;
+    max-height: 52px;
+    transition: max-height var(--transition-normal);
 
     &.open {
-      max-height: 140px;
+      max-height: 180px;
     }
 
     & > .input-check {
-      padding-left: 0;
-      margin-top: 0;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background-color: transparent;
     }
+
     .parcelas {
-      margin-top: 8px;
+      margin-top: var(--space-2);
       visibility: hidden;
 
       &.open {
         visibility: visible;
       }
+
       label {
-        font-size: 12px;
+        font-size: 13px;
         display: block;
-        padding: 8px 0;
+        padding: var(--space-2) 0 var(--space-1);
+        color: var(--text-secondary);
       }
+
       input {
-        background-color: ${({ theme }) => theme.lighterGray};
+        background-color: var(--bg-surface);
+        padding: var(--space-2) var(--space-3);
       }
     }
   }

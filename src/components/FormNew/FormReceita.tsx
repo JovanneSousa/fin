@@ -10,7 +10,6 @@ import { faCalculator, faTags } from "@fortawesome/free-solid-svg-icons";
 import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import { colors } from "../../styles/cores";
 import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
 
 type ReceitaFormData = {
@@ -62,7 +61,12 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       </div>
       <div className="input-wrapper">
         <label htmlFor="value">Valor</label>
-        <input id="value" type="text" {...register("amount")} />
+        <input
+          id="value"
+          className="tabular-nums"
+          type="text"
+          {...register("amount")}
+        />
         <StyledIconForm size={size} icon={faCalculator} />
         <span>{errors.amount?.message}</span>
       </div>
@@ -94,12 +98,9 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
         <label htmlFor="recurrency">Receita Recorrente</label>
         <span>{errors.isRecurring?.message}</span>
       </div>
-      <Button
-        padding="small"
-        bgColor={colors.verde}
-        type="submit"
-        children="Adicionar Transação"
-      />
+      <Button padding="small" variant="primary" type="submit">
+        Adicionar Transação
+      </Button>
     </Formulario>
   );
 };

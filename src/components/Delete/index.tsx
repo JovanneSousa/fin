@@ -6,8 +6,6 @@ import {
 import Button from "../Button";
 import { type AppDispatch } from "../../Store";
 import { DeleteSection } from "./styles";
-import { useTheme } from "styled-components";
-import { colors } from "../../styles/cores";
 
 interface DeleteProps {
   item: Transacao | null;
@@ -15,37 +13,39 @@ interface DeleteProps {
 }
 
 const Delete = ({ item, onClose }: DeleteProps) => {
-  const theme = useTheme();
   const dispatch = useDispatch<AppDispatch>();
 
   return (
     <DeleteSection>
       {item && (
         <>
-          <p className="title-delete">Deseja excluir a transação: </p>
+          <p className="title-delete">Deseja excluir a transação:</p>
           <p className="desp-name">{item.titulo} ?</p>
           <div className="button-container">
             <Button
               type="button"
               onClick={onClose}
-              bgColor={theme.lightGray}
-              children="Cancelar"
+              variant="secondary"
               padding="small"
-            />
+            >
+              Cancelar
+            </Button>
             <Button
-              bgColor={colors.vermelho}
-              children="Excluir"
+              variant="danger"
               padding="small"
               type="button"
               onClick={() => {
                 dispatch(deleteTransactions(item.id!));
                 onClose();
               }}
-            />
+            >
+              Excluir
+            </Button>
           </div>
         </>
       )}
     </DeleteSection>
   );
 };
+
 export default Delete;

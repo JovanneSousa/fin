@@ -1,79 +1,72 @@
 import styled from "styled-components";
-import { colors } from "../../styles/cores";
 import { breakpoints } from "../../styles/utilStyles";
 
 export const FilterContainer = styled.div`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
-  padding: 24px;
-  border-radius: 8px;
+  background-color: var(--bg-surface);
+  padding: var(--space-5) var(--space-6) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  min-width: 500px;
+  gap: var(--space-5);
+  width: 100%;
 
-  p {
-    font-size: 18px;
-    font-weight: bold;
-    color: ${({ theme }) => theme.darkGray};
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
   }
 
   button {
-    margin-top: 8px;
     width: 100%;
+    margin-top: 0;
   }
 
   .filtros {
     display: flex;
-    justify-content: space-around;
-    gap: 8px;
-  }
-
-  .container-title-filter {
-    display: flex;
-    justify-content: space-between;
-
-    button {
-      margin: 0;
-      max-width: 40px;
-    }
+    gap: var(--space-2);
   }
 
   .container-cat-filter {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
     scrollbar-width: thin;
-    scrollbar-color: ${colors.verde} ${({ theme }) => theme.lighterGray};
+    scrollbar-color: var(--brand-primary) var(--bg-elevated);
 
     @media (max-width: ${breakpoints.tablet}) {
-      grid-template-columns: 1fr 1fr;
-      grid-auto-rows: 50px;
-      max-height: calc(50px * 4 + 8px * 3);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: 224px;
       overflow-y: auto;
     }
   }
 
   .container-recorrencia {
     display: flex;
-    gap: 32px;
+    gap: var(--space-4);
     align-items: center;
     justify-content: space-between;
-    margin-top: 8px;
 
     button {
-      width: 100%;
-      margin: 0;
+      width: auto;
+      min-width: 140px;
     }
   }
 
   .buttons-container {
     display: flex;
-    gap: 20px;
+    gap: var(--space-3);
     width: 100%;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-subtle);
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    gap: 10px;
-    min-width: auto;
+    padding: var(--space-4);
+    gap: var(--space-4);
   }
 `;

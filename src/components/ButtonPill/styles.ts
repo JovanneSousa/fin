@@ -1,6 +1,4 @@
 import styled, { css } from "styled-components";
-import { colors } from "../../styles/cores";
-import { breakpoints } from "../../styles/utilStyles";
 
 interface PillProps {
   radius: boolean;
@@ -9,56 +7,66 @@ interface PillProps {
 export const PillStyled = styled.button.withConfig({
   shouldForwardProp: (prop) => !["radius"].includes(prop),
 })<PillProps>`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
-  color: ${({ theme }) => theme.darkGray};
-  display: flex;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 8px 16px;
-  font-size: 16px;
+  padding: var(--space-2) var(--space-4);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
   border: none;
-  border-bottom: 2px solid ${({ theme }) => theme.defaultBackgroundColor};
+  border-bottom: 2px solid transparent;
 
-  &:hover,
-  &.is-active {
-    color: ${colors.verde};
-    border-color: ${colors.verde};
-    border-bottom: 2px solid ${colors.verde};
+  &:hover:not(:disabled) {
+    color: var(--brand-accent);
+    border-bottom-color: var(--brand-accent);
   }
 
   &.is-active {
-    background-color: ${colors.verde};
-    color: ${({ theme }) => theme.lighterGray};
+    background-color: var(--brand-primary);
+    color: var(--text-on-brand);
+    border-bottom-color: var(--brand-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 
   ${({ radius }: PillProps) =>
     radius &&
     css`
-      border-radius: 10px;
-      border: 1px solid ${({ theme }) => theme.lightGray};
-      &:hover {
-        @media (max-width: ${breakpoints.tablet}) {
-          background-color: ${colors.verde};
-          color: ${({ theme }) => theme.lighterGray};
-          border-color: ${colors.verde};
-        }
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+
+      &:hover:not(:disabled) {
+        border-color: var(--brand-accent);
       }
 
       &.is-active {
-        background-color: ${colors.verde};
-        color: ${({ theme }) => theme.lighterGray};
+        background-color: var(--brand-primary);
+        color: var(--text-on-brand);
+        border-color: var(--brand-primary);
       }
     `}
 
   &.months {
-    border: 2px solid ${colors.verde};
-    color: ${colors.verde};
-    &:hover,
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+
+    &:hover:not(:disabled),
     &.is-active {
-      background-color: ${colors.verde};
-      color: ${({ theme }) => theme.defaultBackgroundColor};
+      background-color: var(--brand-primary);
+      color: var(--text-on-brand);
+      border-color: var(--brand-primary);
     }
   }
 `;

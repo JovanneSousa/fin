@@ -1,8 +1,11 @@
 import { createGlobalStyle } from "styled-components";
 import { breakpoints } from "./utilStyles";
 import { colors } from "./cores";
+import { cssTokens } from "./tokens";
 
 export const GlobalStyle = createGlobalStyle`
+${cssTokens}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -140,5 +143,20 @@ form, .pag-wrapper, div {
       justify-content: space-between;
       gap: 16px;
         border-radius: 16px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 `;

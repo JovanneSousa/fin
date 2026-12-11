@@ -1,31 +1,40 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
-import { colors } from "../../styles/cores";
-
-export const StyledIconAwesome = styled(FontAwesomeIcon)`
-  background-color: red;
-`;
 
 interface BackgroundIconProps {
   background?: string;
+  $interactive: boolean;
 }
 
 export const BackgroundIcon = styled.span.withConfig({
   shouldForwardProp: (props) => !["background"].includes(props),
 })<BackgroundIconProps>`
-  background-color: ${({ background, theme }) => background ?? theme.lightGray};
-  color: ${({ background, theme }) =>
-    background ? colors.branco : theme.gray};
-  padding: 8px;
+  background-color: ${({ background }) => background ?? "var(--bg-elevated)"};
+  color: ${({ background }) =>
+    background ? "var(--text-on-brand)" : "var(--text-secondary)"};
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: 50%;
   margin: 0;
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ${({ $interactive }) => ($interactive ? "pointer" : "default")};
   transition:
-    background-color ease 0.3s,
-    color ease 0.3s;
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
   &.is-active {
-    background-color: ${({ theme }) => theme.gray};
-    color: ${({ theme }) => theme.defaultBackgroundColor};
+    background-color: var(--brand-primary);
+    color: var(--text-on-brand);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 `;

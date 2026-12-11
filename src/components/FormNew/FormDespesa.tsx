@@ -13,7 +13,6 @@ import type { ChildrenFormProps } from ".";
 import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import { colors } from "../../styles/cores";
 import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
 
 const FormDespesa = ({ size }: ChildrenFormProps) => {
@@ -60,13 +59,18 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
       </div>
       <div className="input-wrapper">
         <label htmlFor="value">Valor</label>
-        <input id="value" type="text" {...register("amount")} />
+        <input
+          id="value"
+          className="tabular-nums"
+          type="text"
+          {...register("amount")}
+        />
         <StyledIconForm size={size} icon={faCalculator} />
         <span>{errors.amount?.message}</span>
       </div>
       <div className="input-wrapper">
-        <label htmlFor="">Categoria</label>
-        <select {...register("categoryId")}>
+        <label htmlFor="cat-despesa">Categoria</label>
+        <select id="cat-despesa" {...register("categoryId")}>
           <option value="">Selecione uma categoria</option>
           {despesa.map((des) => (
             <option key={des.id} value={des.id}>
@@ -94,7 +98,7 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
           <span>{errors.parcelas?.message}</span>
         </div>
       </div>
-      <Button padding="small" bgColor={colors.verde} type="submit">
+      <Button padding="small" variant="primary" type="submit">
         Adicionar Transação
       </Button>
     </Formulario>

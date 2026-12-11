@@ -1,6 +1,5 @@
 import { createGlobalStyle } from "styled-components";
 import { breakpoints } from "./utilStyles";
-import { colors } from "./cores";
 import { cssTokens } from "./tokens";
 
 export const GlobalStyle = createGlobalStyle`
@@ -91,58 +90,47 @@ body {
 }
 
 .shadow {
-      box-shadow:    0 0 15px rgba(0, 0, 0, 0.12),
-    0 0 6px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
 }
 
 form, .pag-wrapper, div {
     .input-wrapper {
       display: flex;
       flex-direction: column;
-      margin-bottom: 16px;
+      margin-bottom: var(--space-4);
     }
 
-
-     input,
-    select, 
+    input,
+    select,
     .input-span {
-      padding: 12px;
+      padding: var(--space-3);
       font-size: 16px;
-      border: none;
+      border: 1px solid var(--border-subtle);
       outline: none;
-      border-radius: 32px;
-      background-color: ${({ theme }) => theme.lightGray};
-      color: ${({ theme }) => theme.gray};
+      border-radius: var(--radius-md);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
       font-weight: 500;
       width: 100%;
-      transition: box-shadow 0.5s ease;
+      transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 
-      &:focus {
-        box-shadow: 0 0 12px ${colors.verde};
+      &:focus,
+      &:focus-visible {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px var(--focus-ring);
       }
-    } 
+    }
   }
 
   .input-check {
   }
 
-  
-
   tspan {
     @media (max-width: ${breakpoints.tablet}) {
       font-size: 10px;
     }
-  }
-
-  .feedback-container {
-    position: absolute;
-      inset: 0;
-      background-color: ${({ theme }) => theme.defaultBackgroundColor};
-      pointer-events: "none";
-      z-index: 2;
-      justify-content: space-between;
-      gap: 16px;
-        border-radius: 16px;
   }
 
   .tabular-nums {

@@ -2,23 +2,23 @@ import type { DefaultTheme } from "styled-components";
 import { themeTokens } from "./tokens";
 
 export const lightTheme: DefaultTheme = {
-  textColor: "#000",
-  defaultBackgroundColor: "#fff",
-  gray: "#666666",
-  lightGray: "#e6e6e6",
-  lighterGray: "#f5f5f5",
-  shiningGray: "#f9f9f9",
-  darkGray: "#333333",
+  textColor: "#111827",
+  defaultBackgroundColor: "#ffffff",
+  gray: "#475569",
+  lightGray: "#e2e8f0",
+  lighterGray: "#f1f5f9",
+  shiningGray: "#f8fafc",
+  darkGray: "#1e293b",
   tokens: themeTokens,
 };
 
 export const darkTheme: DefaultTheme = {
-  textColor: "#eaeaea",
-  defaultBackgroundColor: "#141414",
-  gray: "#b3b3b3",
-  lightGray: "#1F1F1F",
-  lighterGray: "#1F1F1F",
-  shiningGray: "#0A0A0A",
-  darkGray: "#eaeaea",
+  textColor: "#f1f5f9",
+  defaultBackgroundColor: "#161d24",
+  gray: "#cbd5e1",
+  lightGray: "#273340",
+  lighterGray: "#1f2933",
+  shiningGray: "#0f1419",
+  darkGray: "#f1f5f9",
   tokens: themeTokens,
 };

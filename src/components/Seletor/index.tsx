@@ -14,28 +14,31 @@ export type BaseSeletorProps = {
 
   filtros: {
     onSelectMonth: (month: number) => void;
+    aplicarPeriodo: (inicio: Date, fim: Date) => void;
     aplicarPeriodoComparativo: (qtdMeses: number) => void;
   };
 
   itemsPeriodoComparativo: {
     qtdMeses: number;
   };
-
-  // aplicarMes: (date: Date) => void;
 };
 
 interface SeletorProps {
-  page: string;
+  page: "main" | "transacoes" | "comparativo";
 }
 
 const Seletor = ({ page }: SeletorProps) => {
   const seletor = useTransactions();
 
-  if (page == "transacoes") return <SeletorTransacao {...seletor} />;
+  if (page === "main") {
+    return <SeletorTransacao {...seletor} variant="dashboard" />;
+  }
 
-  if (page == "comparativo") return <ComparativoSeletor {...seletor} />;
+  if (page === "transacoes") {
+    return <SeletorTransacao {...seletor} variant="table" />;
+  }
 
-  // return <DefaultSeletor {...seletor} />;
+  return <ComparativoSeletor {...seletor} />;
 };
 
 export default Seletor;

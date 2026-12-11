@@ -22,44 +22,44 @@ export const ComparativoSeletor = ({
   };
 
   return (
-    <SeletorSection
-      className="shadow"
-      page="comparativo"
-      positionTitle="space-between"
-    >
+    <SeletorSection page="comparativo" positionTitle="space-between">
       <div className="container-title">
-        <div className="title-mes">
-          <p>
-            <strong>
-              {inicioPeriodo.toLocaleString("pt-BR", { month: "long" })}{" "}
-            </strong>{" "}
-            de {inicioPeriodo.getFullYear()} até{" "}
-            <strong>
-              {fimPeriodo.toLocaleString("pt-BR", { month: "long" })}
-            </strong>{" "}
-            de {fimPeriodo.getFullYear()}
-          </p>
-        </div>
+        <p className="comparativo-range tabular-nums">
+          <strong>
+            {inicioPeriodo.toLocaleString("pt-BR", { month: "long" })}
+          </strong>{" "}
+          de {inicioPeriodo.getFullYear()} até{" "}
+          <strong>
+            {fimPeriodo.toLocaleString("pt-BR", { month: "long" })}
+          </strong>{" "}
+          de {fimPeriodo.getFullYear()}
+        </p>
       </div>
-      <div className="container-pill">
+      <div className="container-pill" role="group" aria-label="Intervalo do comparativo">
         <ButtonPill
           radius={false}
-          children="3 Meses"
+          aria-pressed={qtdMeses === 3}
           onClick={() => aplicarFiltroMesesComparativo(3)}
           className={qtdMeses === 3 ? "is-active" : ""}
-        />
+        >
+          3 Meses
+        </ButtonPill>
         <ButtonPill
           radius={false}
-          children="6 Meses"
+          aria-pressed={qtdMeses === 6}
           onClick={() => aplicarFiltroMesesComparativo(6)}
           className={qtdMeses === 6 ? "is-active" : ""}
-        />
+        >
+          6 Meses
+        </ButtonPill>
         <ButtonPill
           radius={false}
-          children="1 Ano"
+          aria-pressed={qtdMeses === 12}
           onClick={() => aplicarFiltroMesesComparativo(12)}
           className={qtdMeses === 12 ? "is-active" : ""}
-        />
+        >
+          1 Ano
+        </ButtonPill>
       </div>
     </SeletorSection>
   );

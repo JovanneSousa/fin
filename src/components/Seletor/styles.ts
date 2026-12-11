@@ -1,5 +1,4 @@
 import styled, { css } from "styled-components";
-import { colors } from "../../styles/cores";
 import { breakpoints } from "../../styles/utilStyles";
 
 interface SeletorSectionProps {
@@ -11,31 +10,35 @@ interface SeletorSectionProps {
 const styles = {
   comparativo: css`
     flex-direction: row;
-    padding: 8px 24px;
-    margin-bottom: 0;
+    align-items: center;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    gap: var(--space-4);
 
-    .container-title p {
-      color: ${({ theme }) => theme.darkGray};
+    @media (max-width: ${breakpoints.tablet}) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
     }
   `,
   transacoes: css`
     flex-direction: column;
-    padding: 16px 24px;
-    margin-bottom: 0;
-
-    .container-pill {
-      gap: 8px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid ${({ theme }) => theme.lightGray};
-    }
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-lg);
   `,
   default: css`
     flex-direction: column;
-    padding: 24px;
-    margin-bottom: 16px;
-    .container-pill {
-      padding-bottom: 16px;
-      border-bottom: 1px solid ${({ theme }) => theme.lightGray};
+    padding: var(--space-3) var(--space-5);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    @media (max-width: ${breakpoints.tablet}) {
+      padding: var(--space-3) var(--space-4);
     }
   `,
 };
@@ -45,146 +48,157 @@ export const SeletorSection = styled.section.withConfig({
     !["positionTitle", "page", "isSelecting"].includes(prop),
 })<SeletorSectionProps>`
   width: 100%;
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
-  border-radius: 16px;
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  ${({ page, isSelecting }) =>
-    page === "transacoes" &&
-    css`
-      overflow: hidden;
-      max-height: ${isSelecting ? "250px" : "84px"};
-      transition: max-height 0.7s ease;
-    `}
+  gap: var(--space-3);
 
   ${({ page }) => styles[page]}
 
-  .month-container {
+  .selector-bar {
     display: flex;
-    justify-content: center;
-    gap: 14px;
+    align-items: center;
+    justify-content: ${({ positionTitle }) => positionTitle};
+    gap: var(--space-3);
     flex-wrap: wrap;
+    width: 100%;
 
-    opacity: ${({ isSelecting }) => (isSelecting ? "1" : "0")};
-    transform: ${({ isSelecting }) =>
-      isSelecting ? "translateY(0)" : "translateY(-8px)"};
+    @media (max-width: ${breakpoints.tablet}) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
+    }
+  }
 
-    pointer-events: ${({ isSelecting }) => (isSelecting ? "auto" : "none")};
+  .period-context {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
 
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
+  .period-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .period-hint {
+    font-size: 12px;
+    color: var(--text-muted);
   }
 
   .title-mes {
     display: flex;
     align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-    justify-content: ${({ positionTitle }) => positionTitle};
-    color: ${colors.verde};
+    justify-content: ${({ positionTitle }) =>
+      positionTitle === "center" ? "center" : "flex-end"};
+    gap: var(--space-2);
+    flex-wrap: wrap;
 
-    p {
-      cursor: pointer;
-      padding: 0 8px;
+    button.prev,
+    button.next {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0;
+      margin: 0;
+      color: var(--color-income);
     }
 
     @media (max-width: ${breakpoints.tablet}) {
-      padding-bottom: 8px;
+      justify-content: center;
+    }
+  }
+
+  .month-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-transform: capitalize;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+
+    strong {
+      font-weight: 700;
+      color: var(--color-income);
+    }
+
+    .calendar-icon,
+    .chevron-icon {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform var(--transition-fast);
+    }
+
+    &.is-open .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    &:hover {
+      border-color: var(--border-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+  }
+
+  .current-month-btn {
+    width: auto;
+    margin: 0;
+    font-size: 13px;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .month-container {
+    display: ${({ isSelecting }) => (isSelecting ? "grid" : "none")};
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+
+    @media (max-width: ${breakpoints.tablet}) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
   .container-title {
-    display: flex;
-    justify-content: space-between;
+    min-width: 0;
+  }
 
-    @media (max-width: ${breakpoints.tablet}) {
-      display: block;
+  .comparativo-range {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: capitalize;
+
+    strong {
+      color: var(--text-primary);
+      font-weight: 600;
     }
   }
 
   .container-pill {
     display: flex;
-    font-size: 14px;
+    align-items: center;
+    gap: var(--space-1);
+    flex-wrap: wrap;
 
     button {
-      @media (max-width: ${breakpoints.tablet}) {
-        font-size: 14px;
-      }
-    }
-  }
-
-  .input-container {
-    display: flex;
-    gap: 20px;
-
-    .input-wrapper {
-      width: 100%;
-    }
-
-    @media (max-width: ${breakpoints.tablet}) {
-      display: block;
-    }
-  }
-
-  .input-mes {
-    position: relative;
-    display: inline-block;
-
-    label {
-      color: ${({ theme }) => theme.gray};
-      padding-bottom: 8px;
-
-      @media (max-width: ${breakpoints.tablet}) {
-        display: block;
-      }
-    }
-
-    .icon-left {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
-      color: ${({ theme }) => theme.gray};
-    }
-
-    select {
-      background-color: ${({ theme }) => theme.defaultBackgroundColor};
-      border: 1px solid ${({ theme }) => theme.lightGray};
-      padding: 8px 0;
-      padding-left: 32px;
-      border-radius: 8px;
-      font-size: 14px;
-      z-index: 0;
-
-      &:focus {
-        outline: 2px solid ${colors.verde};
-      }
-
-      @media (max-width: ${breakpoints.tablet}) {
-        width: 100%;
-      }
-    }
-
-    @media (max-width: ${breakpoints.tablet}) {
-      text-align: center;
-      width: 100%;
-    }
-  }
-
-  @media (max-width: ${breakpoints.tablet}) {
-    gap: 8px;
-  }
-
-  .content {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.5s ease;
-
-    &.is-active {
-      max-height: 500px;
+      padding: var(--space-1) var(--space-3);
+      font-size: 13px;
+      border-radius: var(--radius-sm);
     }
   }
 `;

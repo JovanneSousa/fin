@@ -185,8 +185,10 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     expect(screen.getByText("Transporte")).toBeInTheDocument();
 
     // Tenta excluir categoria vinculada a transações e valida exibição do erro da API no modal
-    const deleteIcons = document.querySelectorAll('[data-icon="circle-xmark"]');
-    await user.click(deleteIcons[0]);
+    const deleteButtons = screen.getAllByRole("button", {
+      name: /Excluir categoria/i,
+    });
+    await user.click(deleteButtons[0]);
     expect(screen.getByText(/Deseja excluir a categoria/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() => {
@@ -196,9 +198,11 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     });
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
-    // Alterna para aba Receita (vazia) -> exibe feedback de vazio
+    // Alterna para aba Receita (vazia) -> exibe feedback de vazio com CTA
     await user.click(screen.getByRole("button", { name: "Receita" }));
-    expect(screen.getByText(/Nenhum item encontrado/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Nenhuma categoria cadastrada nesta aba/i),
+    ).toBeInTheDocument();
   });
 
   it("EditCategory (Bug 3.1): exibe opções corretas (0=Receita, 1=Despesa) e bloqueia Nome/Tipo em categoria padrão", () => {

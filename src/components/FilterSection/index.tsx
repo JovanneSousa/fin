@@ -126,7 +126,12 @@ const FilterSection = ({
       )}
 
       <div className="container-recorrencia">
-        <p className="filter-label">Recorrência</p>
+        <div className="recorrencia-info">
+          <p className="filter-label">Recorrência</p>
+          <span className="filter-hint">
+            Inclui lançamentos fixos e compras parceladas
+          </span>
+        </div>
         <ButtonPill
           aria-pressed={isRecurring}
           className={isRecurring ? "is-active" : ""}

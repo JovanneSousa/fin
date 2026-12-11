@@ -1,16 +1,18 @@
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faCircleExclamation,
+  faInbox,
+  faPenToSquare,
+  faTrashCan,
+} from "@fortawesome/free-solid-svg-icons";
 import { useCategoryTable } from "../../Hooks/useCategoryTable";
 import {
-  CloseBox,
-  DetailBox,
+  RowActionButton,
   StyledTable,
+  TableStateBox,
   TableWrapper,
 } from "./styles";
-import {
-  faCircleInfo,
-  faCircleXmark,
-} from "@fortawesome/free-solid-svg-icons";
-import { useState } from "react";
 import RodapeTabelas from "./RodapeTabelas";
 import Icone from "../Icone";
 import ContainerCor from "../ContainerCor";
@@ -25,11 +27,11 @@ export const CategoriaTabela = () => {
   const {
     categorias,
     valorBusca,
+    temBuscaAtiva,
     setValorBusca,
-    abreBusca,
-    fechaBusca,
     limpaBusca,
-    isSearching,
+    recarregarCategorias,
+    abrirNovaCategoria,
     abrirDetalhes,
     categoriaParaExcluir,
     deleteCategoriaState,
@@ -43,21 +45,19 @@ export const CategoriaTabela = () => {
   const {
     despesaPaginada: {
       itemsPaginados: despesa,
-      linhas: { alturaLinha: alturaTabelaDespesa, tamanhoPadraoLinha },
       qtdRegistros: qtdRegistrosDespesa,
       isMobile,
     },
     receitaPaginada: {
       itemsPaginados: receita,
-      linhas: { alturaLinha: alturaTabelaReceita },
       qtdRegistros: qtdRegistrosReceita,
     },
   } = categorias;
 
   const listaAtiva = filter === "despesa" ? despesa : receita;
-  const isLoading = categorias.status == "loading";
-  const isError = categorias.status == "failed";
-  const isEmpty = categorias.status == "succeeded" && listaAtiva.length == 0;
+  const isLoading = categorias.status === "loading";
+  const isError = categorias.status === "failed";
+  const isEmpty = categorias.status === "succeeded" && listaAtiva.length === 0;
   const errorMessage = categorias.error;
   const qtdRegistros = qtdRegistrosDespesa || qtdRegistrosReceita;
 
@@ -68,33 +68,109 @@ export const CategoriaTabela = () => {
   };
 
   const conteudoTabela = () => {
-    if (isError) return <Feedback error={errorMessage} noButton={true} />;
+    if (isError) {
+      return (
+        <tr className="table-state-row">
+          <td colSpan={4}>
+            <TableStateBox role="alert">
+              <FontAwesomeIcon
+                icon={faCircleExclamation}
+                className="state-icon is-error"
+                aria-hidden="true"
+              />
+              <p className="state-message is-error">
+                {errorMessage || "Não foi possível carregar as categorias."}
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                padding="small"
+                onClick={recarregarCategorias}
+              >
+                Tentar novamente
+              </Button>
+            </TableStateBox>
+          </td>
+        </tr>
+      );
+    }
 
-    if (isLoading)
+    if (isLoading) {
       return Array.from({ length: qtdRegistros }).map((_, index) => (
         <TableSkeletonRow key={index} columns={4} />
       ));
+    }
 
-    if (isEmpty)
-      return <Feedback info="Nenhum item encontrado" noButton={true} />;
+    if (isEmpty) {
+      return (
+        <tr className="table-state-row">
+          <td colSpan={4}>
+            <TableStateBox role="status">
+              <FontAwesomeIcon
+                icon={faInbox}
+                className="state-icon"
+                aria-hidden="true"
+              />
+              <p className="state-message">
+                {temBuscaAtiva
+                  ? "Nenhuma categoria encontrada para a busca atual."
+                  : "Nenhuma categoria cadastrada nesta aba."}
+              </p>
+              {temBuscaAtiva ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  padding="small"
+                  onClick={limpaBusca}
+                >
+                  Limpar busca
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="primary"
+                  padding="small"
+                  icon="plus"
+                  onClick={abrirNovaCategoria}
+                >
+                  Nova Categoria
+                </Button>
+              )}
+            </TableStateBox>
+          </td>
+        </tr>
+      );
+    }
 
     return listaAtiva.map((item) => (
       <tr key={item.id}>
         <td>{item.name}</td>
-        <td>
+        <td className="col-icone">
           {item.icone && <Icone tipoIcone={item.icone.url} />}
         </td>
-        <td>
+        <td className="col-cor">
           {item.cor && <ContainerCor cor={item.cor.url} />}
         </td>
         <td>
           <div className="button-container">
-            <DetailBox onClick={() => abrirDetalhes(item.id)}>
-              <FontAwesomeIcon icon={faCircleInfo} size="lg" />
-            </DetailBox>
-            <CloseBox onClick={() => abrirModalExclusao(item)}>
-              <FontAwesomeIcon icon={faCircleXmark} size="lg" />
-            </CloseBox>
+            <RowActionButton
+              type="button"
+              $tone="edit"
+              aria-label={`Editar categoria ${item.name}`}
+              title="Editar categoria"
+              onClick={() => abrirDetalhes(item.id)}
+            >
+              <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
+            </RowActionButton>
+            <RowActionButton
+              type="button"
+              $tone="delete"
+              aria-label={`Excluir categoria ${item.name}`}
+              title="Excluir categoria"
+              onClick={() => abrirModalExclusao(item)}
+            >
+              <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+            </RowActionButton>
           </div>
         </td>
       </tr>
@@ -102,34 +178,25 @@ export const CategoriaTabela = () => {
   };
 
   return (
-    <TableWrapper className="shadow">
+    <TableWrapper>
       <TopoTabela
         tipo="categorias"
         props={{
-          abreBusca,
-          fechaBusca,
           limpaBusca,
           filter,
           isMobile,
-          isSearching,
           setFilter: handleSetFilter,
           busca: valorBusca,
           setBusca: setValorBusca,
         }}
       />
-      <StyledTable
-        isMobile={isMobile}
-        rowHeight={tamanhoPadraoLinha.toString()}
-        tableHeight={
-          filter == "despesa" ? alturaTabelaDespesa : alturaTabelaReceita
-        }
-      >
+      <StyledTable isMobile={isMobile}>
         <thead>
           <tr>
             <th>Nome</th>
-            <th>Icone</th>
-            <th>Cor</th>
-            <th>Ações</th>
+            <th className="col-icone">Ícone</th>
+            <th className="col-cor">Cor</th>
+            <th className="col-acoes">Ações</th>
           </tr>
         </thead>
         <tbody>{conteudoTabela()}</tbody>
@@ -178,7 +245,7 @@ export const CategoriaTabela = () => {
       </Modal>
       <RodapeTabelas
         paginacao={
-          filter == "despesa"
+          filter === "despesa"
             ? categorias.despesaPaginada
             : categorias.receitaPaginada
         }

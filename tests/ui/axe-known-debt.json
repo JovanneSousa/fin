@@ -1,42 +1,5 @@
 {
-  "description": "Waivers temporários e auditáveis para dívidas legadas de WCAG 2.1 AA rastreadas na Issue #27. Cada entrada deve ser removida na respectiva Onda de adequação.",
-  "waivers": [
-    {
-      "surface": "transacoes",
-      "theme": "dark",
-      "ruleId": "color-contrast",
-      "reason": "Células .receita/.despesa em TransacaoTabela ainda usam colors.verde/colors.vermelho estáticos sobre fundo escuro (migrarão na Onda 4).",
-      "wave": "Onda 4 (Issue #27)"
-    },
-    {
-      "surface": "categorias",
-      "theme": "dark",
-      "ruleId": "color-contrast",
-      "reason": "Controles de tabela em CategoriaTabela ainda usam cores estáticas no dark mode (migrarão na Onda 4).",
-      "wave": "Onda 4 (Issue #27)"
-    },
-    {
-      "surface": "transacoes",
-      "theme": "*",
-      "ruleId": "button-name",
-      "reason": "Botões icon-only de filtro (.transacao) e paginação (.prev/.next) ainda sem aria-label.",
-      "wave": "Onda 4 (Issue #27)"
-    },
-    {
-      "surface": "categorias",
-      "theme": "*",
-      "ruleId": "button-name",
-      "reason": "Botões icon-only de paginação (.prev/.next) ainda sem aria-label.",
-      "wave": "Onda 4 (Issue #27)"
-    },
-    {
-      "surface": "transacoes",
-      "theme": "*",
-      "ruleId": "select-name",
-      "selector": "#tipo",
-      "reason": "Select de filtro de tipo (#tipo) em TopoTabelaTransacao ainda sem label/aria-label.",
-      "wave": "Onda 4 (Issue #27)"
-    }
-  ],
+  "description": "Waivers temporários e auditáveis para dívidas legadas de WCAG 2.1 AA rastreadas na Issue #27. Dívida zerada na Onda 4.",
+  "waivers": [],
   "overflowWaivers": []
 }

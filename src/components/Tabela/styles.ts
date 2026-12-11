@@ -1,310 +1,680 @@
-import styled from "styled-components";
-import { hexToRgb } from "../../Utils";
+import styled, { css } from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { colors } from "../../styles/cores";
 import { breakpoints } from "../../styles/utilStyles";
 
 interface TableProps {
-  rowHeight: string;
+  rowHeight?: string;
   isMobile: boolean;
-  tableHeight: string;
+  tableHeight?: string;
 }
 
 export const TableWrapper = styled.div`
-  border-radius: 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
+  width: 100%;
 `;
 
 export const StyledTable = styled.table.withConfig({
   shouldForwardProp: (props) =>
     !["rowHeight", "isMobile", "tableHeight"].includes(props),
 })<TableProps>`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
+  background-color: var(--bg-surface);
   font-size: 14px;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   width: 100%;
-  color: ${({ theme }) => theme.gray};
+  table-layout: fixed;
+  color: var(--text-primary);
 
   .button-container {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     justify-content: center;
+    align-items: center;
 
     &.categorias {
-      justify-content: start;
+      justify-content: flex-start;
+      gap: var(--space-3);
+      min-width: 0;
+
+      p {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
-  }
-
-  tbody tr td {
-    border-bottom: 2px solid ${({ theme }) => theme.lightGray};
-  }
-
-  tbody {
-    display: block;
-    overflow: hidden;
-    height: ${({ tableHeight }) => tableHeight};
-    transition: height 250ms ease;
-  }
-
-  .icone {
-    width: 50px;
-    text-align: center;
-  }
-
-  tr {
-    height: ${({ rowHeight }) => `${rowHeight}px`};
-    transition: background-color ease 0.3s;
-  }
-
-  thead,
-  tbody tr {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
   }
 
   thead th {
-    background-color: ${({ theme }) => theme.lighterGray};
-  }
-
-  .data-wrapper {
-    background-color: ${({ theme }) => theme.shiningGray};
+    background-color: var(--bg-elevated);
+    color: var(--text-secondary);
     font-size: 12px;
-    height: 16px;
-
-    td {
-      height: 16px;
-      border: none;
-    }
-  }
-
-  th,
-  td {
-    height: 56px;
-    padding: ${({ isMobile }) => (isMobile ? "4px 8px" : "0 18px")};
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-subtle);
+    height: 46px;
+    padding: 0 var(--space-4);
     text-align: left;
+    vertical-align: middle;
   }
 
-  td {
+  th.col-data {
+    width: 124px;
+  }
+
+  th.col-categoria {
+    width: 210px;
+  }
+
+  th.col-valor {
+    width: 152px;
+  }
+
+  th.col-icone {
+    width: 72px;
+    text-align: center;
+  }
+
+  th.col-cor {
+    width: 72px;
+    text-align: center;
+  }
+
+  th.col-acoes {
+    width: 108px;
+    text-align: center;
+  }
+
+  tbody td {
+    border-bottom: 1px solid var(--border-subtle);
+    min-height: 56px;
+    height: 56px;
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    vertical-align: middle;
+    color: var(--text-primary);
+    overflow-wrap: break-word;
+
     p {
       display: flex;
       align-items: center;
     }
   }
 
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr {
+    transition: background-color var(--transition-fast);
+  }
+
+  .icone,
+  .col-icone,
+  .col-cor {
+    text-align: center;
+  }
+
+  .th-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: transparent;
+    border: none;
+    padding: var(--space-1) var(--space-2);
+    margin-left: calc(var(--space-2) * -1);
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+  }
+
+  .data-wrapper {
+    background-color: var(--bg-elevated);
+
+    td {
+      height: 28px;
+      min-height: 28px;
+      padding: var(--space-1) var(--space-3);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+  }
+
+  .table-state-row td {
+    height: auto;
+    padding: var(--space-6) var(--space-4);
+    border-bottom: none;
+    text-align: center;
+  }
+
   .despesa {
-    color: ${colors.vermelho};
+    color: var(--color-expense);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .receita {
-    color: ${colors.verde};
+    color: var(--color-income);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .cat {
     font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .sem-categoria {
+    color: var(--text-muted);
+    font-style: italic;
   }
 
   @media (min-width: ${breakpoints.desktop}) {
-    tr {
-      &:hover {
-        background-color: ${({ theme }) => theme.shiningGray};
-      }
+    tbody tr:not(.data-wrapper):not(.table-state-row):hover {
+      background-color: var(--bg-elevated);
     }
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    thead {
-      background-color: ${({ theme }) => theme.lightGray};
+    font-size: 13px;
 
-      tr,
-      th {
-        background-color: ${({ theme }) => theme.lightGray};
-      }
+    thead th {
+      padding: var(--space-2);
+      height: 42px;
     }
 
-    tr td,
-    tr {
-      border: none;
+    tbody td {
+      padding: var(--space-2);
+      height: auto;
+      min-height: 56px;
+    }
+
+    th.col-icone {
+      width: 44px;
+    }
+
+    th.col-cor {
+      width: 46px;
+    }
+
+    th.col-valor {
+      width: 96px;
+    }
+
+    th.col-acoes {
+      width: 112px;
+      text-align: right;
+    }
+
+    .button-container {
+      justify-content: flex-end;
+    }
+  }
+
+  @media (max-width: 380px) {
+    font-size: 12px;
+
+    thead th,
+    tbody td {
+      padding: 6px 4px;
+    }
+
+    th.col-icone {
+      width: 38px;
+    }
+
+    th.col-cor {
+      width: 40px;
+    }
+
+    th.col-valor {
+      width: 82px;
+    }
+
+    th.col-acoes {
+      width: 104px;
     }
   }
 `;
 
-export const CloseBox = styled.div`
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+export const TableStateBox = styled.div`
+  width: 100%;
+  min-height: 156px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: ${colors.vermelho};
-  transition: all 0.3s ease;
-  cursor: pointer;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
 
-  &:hover {
-    background-color: rgba(${hexToRgb(colors.vermelho)}, 0.2);
+  .state-icon {
+    font-size: 24px;
+    color: var(--text-muted);
+
+    &.is-error {
+      color: var(--color-expense);
+    }
+  }
+
+  .state-message {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    max-width: 360px;
+
+    &.is-error {
+      color: var(--color-expense);
+      font-weight: 500;
+    }
+  }
+
+  button {
+    width: auto;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: 14px;
   }
 `;
 
-export const DetailBox = styled.div`
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: flex;
+interface RowActionButtonProps {
+  $tone: "edit" | "delete";
+}
+
+export const RowActionButton = styled.button<RowActionButtonProps>`
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: ${colors.azul};
-  transition: all 0.3s ease;
+  font-size: 15px;
   cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 
-  &:hover {
-    background-color: rgba(${hexToRgb(colors.azul)}, 0.2);
+  ${({ $tone }) =>
+    $tone === "edit"
+      ? css`
+          color: var(--text-secondary);
+
+          &:hover:not(:disabled) {
+            background-color: var(--bg-elevated);
+            border-color: var(--border-subtle);
+            color: var(--brand-accent);
+          }
+        `
+      : css`
+          color: var(--color-expense);
+
+          &:hover:not(:disabled) {
+            background-color: var(--color-expense-soft);
+            border-color: var(--color-expense);
+          }
+        `}
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    font-size: 16px;
   }
 `;
 
 const PerifericosTabela = styled.div`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
+  background-color: var(--bg-surface);
   width: 100%;
-  padding: 16px;
+  padding: var(--space-4);
 
   button {
     margin: 0;
-
-    &.transacao {
-      height: 44px;
-      width: 44px;
-      border-radius: 50%;
-    }
   }
 
   .input-wrapper {
     margin: 0;
     justify-content: center;
   }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    padding: var(--space-3);
+  }
 `;
 
 export const RodapeTabela = styled(PerifericosTabela)`
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  gap: 16px;
+  color: var(--text-secondary);
+  gap: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
 
   .pag-wrapper {
     display: flex;
-    gap: 16px;
+    gap: var(--space-4);
     align-items: center;
+    flex-wrap: wrap;
 
     .input-wrapper {
       flex-direction: row;
       align-items: center;
-      gap: 16px;
+      gap: var(--space-2);
 
       label {
         white-space: nowrap;
+        font-size: 13px;
+        color: var(--text-secondary);
       }
+
+      select {
+        width: auto;
+        min-width: 72px;
+        padding: var(--space-2) var(--space-3);
+        font-size: 14px;
+        min-height: 38px;
+      }
+    }
+  }
+
+  .pag-counter {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .pag-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    button {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0;
     }
   }
 
   @media (max-width: ${breakpoints.tablet}) {
     flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
 
-    .input-wrapper {
-      margin: 0;
+    .pag-wrapper {
+      justify-content: space-between;
+
+      .input-wrapper select {
+        font-size: 16px;
+        min-height: 44px;
+      }
+    }
+
+    .pag-controls {
+      justify-content: center;
+
+      button {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+      }
     }
   }
 `;
 
-interface Props {
-  isSearching: boolean;
+interface TopoProps {
   page: "categorias" | "transacoes";
-  isMobile: boolean;
 }
 
 export const StyledTopoTabela = styled(PerifericosTabela).withConfig({
-  shouldForwardProp: (prop) => !["isSearching", "isMobile"].includes(prop),
-})<Props>`
+  shouldForwardProp: (prop) => !["page"].includes(prop),
+})<TopoProps>`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-direction: ${({ page }) => (page == "transacoes" ? "column" : "row")};
+  flex-direction: column;
+  gap: var(--space-3);
   padding: ${({ page }) =>
-    page == "categorias" ? "24px" : "16px 16px 0 16px"};
+    page === "categorias" ? "var(--space-4)" : "var(--space-4) var(--space-4) 0"};
+  border-bottom: 1px solid var(--border-subtle);
 
-  .filter-section {
+  .toolbar-row {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-  }
-
-  div.tipo {
-    display: flex;
+    gap: var(--space-3);
     width: 100%;
-    justify-content: ${({ isMobile, isSearching }) =>
-      isMobile && isSearching ? "flex-end" : "space-between"};
+    flex-wrap: wrap;
   }
 
-  .seletor {
-    max-width: 200px;
-
-    opacity: ${({ isMobile, isSearching }) =>
-      !isMobile || (isMobile && !isSearching) ? "1" : "0"};
-
-    pointer-events: ${({ isMobile, isSearching }) =>
-      !isMobile || (isMobile && !isSearching) ? "auto" : "none"};
-
-    transition:
-      opacity 0.2s ease,
-      max-width 0.3s ease;
-
-    &.hidden {
-      max-width: 0;
-      opacity: 0;
-      pointer-events: none;
-    }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
   }
 
-  .input-wrapper {
-    position: relative;
-    input {
-      padding-right: 32px;
-      transition: width ease 0.3s;
-      width: ${({ isSearching }) => (isSearching ? "420px" : "32px")};
-      max-width: ${({ isMobile }) => (isMobile ? "80vw" : "auto")};
-    }
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1 1 280px;
+    justify-content: flex-end;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .type-select-wrapper {
+    min-width: 144px;
+
     select {
+      min-height: 40px;
+      padding: var(--space-2) var(--space-3);
+      font-size: 14px;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+
       option {
-        color: ${colors.preto};
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
       }
-      &.receita {
-        background-color: ${colors.verde};
-        color: ${colors.branco};
-        option {
-          background-color: ${colors.verdeClaro};
-        }
+    }
+  }
+
+  .category-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    button {
+      width: auto;
+      min-height: 40px;
+      padding: var(--space-2) var(--space-4);
+      font-size: 14px;
+    }
+  }
+
+  .toolbar-cta {
+    width: auto;
+    min-height: 40px;
+    padding: var(--space-2) var(--space-4);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  button.transacao {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    position: relative;
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    padding: ${({ page }) =>
+      page === "categorias"
+        ? "var(--space-3)"
+        : "var(--space-3) var(--space-3) 0"};
+
+    .toolbar-row {
+      gap: var(--space-2);
+    }
+
+    .toolbar-left {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .toolbar-right {
+      width: 100%;
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+
+    .type-select-wrapper {
+      flex: 1 1 auto;
+
+      select {
+        font-size: 16px;
+        min-height: 44px;
       }
-      &.despesa {
-        background-color: ${colors.vermelho};
-        color: ${colors.branco};
-        option {
-          background-color: ${colors.vermelhoClaro};
-        }
+    }
+
+    .category-tabs {
+      width: 100%;
+
+      button {
+        flex: 1;
+        min-height: 44px;
       }
+    }
+
+    .toolbar-cta {
+      min-height: 44px;
+    }
+
+    button.transacao {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
     }
   }
 `;
 
-export const StyledIcon = styled(FontAwesomeIcon)`
-  cursor: pointer;
-  position: absolute;
-  right: 12px;
-  top: 30%;
+export const SearchFieldWrapper = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  max-width: 420px;
+  min-width: 0;
 
-  &:hover {
-    color: ${colors.verde};
+  input.search {
+    width: 100%;
+    min-height: 40px;
+    padding: var(--space-2) 40px var(--space-2) var(--space-3);
+    font-size: 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+  }
+
+  .search-indicator {
+    position: absolute;
+    right: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+
+    &:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    flex: 1 1 100%;
+    max-width: 100%;
+
+    input.search {
+      font-size: 16px;
+      min-height: 44px;
+      padding-right: 44px;
+    }
+
+    .search-clear-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+    }
   }
 `;
 
@@ -315,15 +685,13 @@ interface StyledArrowFilterProps {
 export const StyledArrowFilter = styled(FontAwesomeIcon).withConfig({
   shouldForwardProp: (props) => !["isActive"].includes(props),
 })<StyledArrowFilterProps>`
-  opacity: ${({ isActive }) => Number(isActive)};
-  cursor: pointer;
+  opacity: ${({ isActive }) => (isActive ? 1 : 0.45)};
+  color: ${({ isActive }) =>
+    isActive ? "var(--brand-accent)" : "var(--text-muted)"};
   transition:
-    opacity ease 0.3s,
-    transform ease 0.5s;
-
-  &:hover {
-    opacity: 1;
-  }
+    opacity var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-base);
 
   &.rotate {
     transform: rotate(-180deg);

@@ -21,7 +21,7 @@ ${cssTokens}
   overflow-y: scroll;
 
   @media (max-width: ${breakpoints.tablet}) {
-    padding-bottom: 64px;
+    padding-bottom: 76px;
   }
 }
 

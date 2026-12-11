@@ -3,12 +3,11 @@ import {
   faArrowTrendUp,
   faTags,
 } from "@fortawesome/free-solid-svg-icons";
-import { colors } from "../../styles/cores";
 import Button from "../Button";
 import * as S from "./styles";
 import useIsMobile from "../../Hooks/useIsMobile";
 import useClickOutside from "../../Hooks/useClickOutside";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormNew } from "../../contexts/FormNew/useFormNew";
 import type { ModalTypes } from "../../contexts/FormNew/FormNewContext";
 
@@ -31,58 +30,95 @@ const ButtonNovo = ({ isOpen }: ButtonNovoProps) => {
     },
   ]);
 
+  useEffect(() => {
+    if (!isNewOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsNewOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isNewOpen]);
+
   const handleOpenModal = (type: ModalTypes) => {
     abreModal(type);
     setIsNewOpen(false);
   };
 
+  const showLabel = !isMobile && isOpen;
+
   return (
     <S.ButtonContainer>
-      {!isMobile && isOpen ? (
-        <Button
-          className="shadow"
-          onClick={() => setIsNewOpen(true)}
-          padding="small"
-          type="button"
-          bgColor={colors.verde}
-          icon="plus"
-        >
-          Novo
-        </Button>
-      ) : (
-        <Button
-          className="shadow"
-          onClick={() => setIsNewOpen(true)}
-          padding="small"
-          type="button"
-          bgColor={colors.verde}
-          icon="plus"
-        />
-      )}
+      <Button
+        className={isMobile ? "mobile-fab" : "desktop-new-btn"}
+        onClick={() => setIsNewOpen((prev) => !prev)}
+        padding="small"
+        type="button"
+        variant="primary"
+        icon="plus"
+        aria-label={showLabel ? undefined : "Novo lançamento"}
+        aria-haspopup="menu"
+        aria-expanded={isNewOpen}
+        title="Novo lançamento"
+      >
+        {showLabel ? "Novo" : null}
+      </Button>
+
       <div
         ref={referencia}
-        className={`menu-novo shadow ${isNewOpen ? "new-active" : ""}`}
+        role="menu"
+        aria-label="Opções de novo cadastro"
+        className={`menu-novo ${isNewOpen ? "new-active" : ""}`}
       >
         <ul>
-          <li onClick={() => handleOpenModal("despesa")}>
-            <S.StyledIcon
-              color={colors.vermelho}
-              padding={"zero"}
-              icon={faArrowTrendDown}
-            />
-            Despesa
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-novo-item"
+              onClick={() => handleOpenModal("despesa")}
+            >
+              <S.StyledIcon
+                color="var(--color-expense)"
+                padding="zero"
+                icon={faArrowTrendDown}
+                aria-hidden="true"
+              />
+              <span>Despesa</span>
+            </button>
           </li>
-          <li onClick={() => handleOpenModal("receita")}>
-            <S.StyledIcon
-              color={colors.verde}
-              padding={"zero"}
-              icon={faArrowTrendUp}
-            />
-            Receita
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-novo-item"
+              onClick={() => handleOpenModal("receita")}
+            >
+              <S.StyledIcon
+                color="var(--color-income)"
+                padding="zero"
+                icon={faArrowTrendUp}
+                aria-hidden="true"
+              />
+              <span>Receita</span>
+            </button>
           </li>
-          <li onClick={() => handleOpenModal("categoria")}>
-            <S.StyledIcon color={colors.azul} padding={"zero"} icon={faTags} />
-            Categoria
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-novo-item"
+              onClick={() => handleOpenModal("categoria")}
+            >
+              <S.StyledIcon
+                color="var(--color-balance)"
+                padding="zero"
+                icon={faTags}
+                aria-hidden="true"
+              />
+              <span>Categoria</span>
+            </button>
           </li>
         </ul>
       </div>

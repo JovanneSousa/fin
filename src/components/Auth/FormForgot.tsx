@@ -1,11 +1,12 @@
 import { useForm } from "react-hook-form";
 import Button from "../Button";
 import Formulario from "../Formulario";
+import { StyledIconForm } from "../Formulario/styles";
+import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { authSchema } from "../../validations/baseAuthSchema";
 import * as yup from "yup";
 import useAuth from "../../Hooks/useAuth";
-import { colors } from "../../styles/cores";
 
 export type ForgotFormData = yup.InferType<typeof authSchema>;
 
@@ -24,20 +25,29 @@ const FormForgot = () => {
   };
 
   return (
-    <Formulario onSubmit={handleSubmit(onSubmit)} size="default">
+    <Formulario onSubmit={handleSubmit(onSubmit)} size="small">
       <div className="input-wrapper">
-        <input type="email" placeholder="Email" {...loginInput("email")} />
-        <i className="fa fa-envelope" aria-hidden="true"></i>
+        <label htmlFor="forgot-email">E-mail</label>
+        <input
+          id="forgot-email"
+          type="email"
+          placeholder="seu@email.com"
+          autoComplete="email"
+          {...loginInput("email")}
+        />
+        <StyledIconForm size="small" icon={faEnvelope} aria-hidden="true" />
         <span>{errors.email?.message}</span>
       </div>
 
-      <Button
-        padding="big"
-        bgColor={colors.verde}
-        children="Enviar"
-        type="submit"
-      />
-      {error && <span className="error-message-span">{error}</span>}
+      <Button padding="medium" variant="primary" type="submit">
+        Enviar link de recuperação
+      </Button>
+
+      {error && (
+        <span className="auth-error" role="alert">
+          {error}
+        </span>
+      )}
     </Formulario>
   );
 };

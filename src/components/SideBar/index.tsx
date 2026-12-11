@@ -10,8 +10,6 @@ import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ButtonNovo from "./ButtonNovo";
 import useIsMobile from "../../Hooks/useIsMobile";
-import InputToggle from "../InputToggle";
-import { useTheme } from "styled-components";
 import { Tabs } from "../../Utils/Enums/Tabs";
 
 interface SideBarProps {
@@ -19,66 +17,112 @@ interface SideBarProps {
 }
 
 const Sidebar = ({ activeTab }: SideBarProps) => {
-  const theme = useTheme();
   const [isOpen, setIsOpen] = useState(true);
   const isMobile = useIsMobile();
 
   return (
-    <S.SideBarSection className="shadow" isOpen={isOpen}>
+    <S.SideBarSection isOpen={isOpen}>
       <S.Logo>
-        <img src="/FinanceBackup.svg" alt="icone do site" />
+        <img src="/FinanceBackup.svg" alt="Logo FinControl" />
         <div className="text-container">
-          <h1>FinControl</h1>
+          <span className="brand-name">FinControl</span>
           <p>Controle financeiro</p>
         </div>
       </S.Logo>
-      <div
+
+      <button
+        type="button"
         className={`toggle ${isOpen ? "open" : "closed"}`}
+        aria-label={isOpen ? "Recolher menu lateral" : "Expandir menu lateral"}
+        aria-expanded={isOpen}
+        title={isOpen ? "Recolher menu" : "Expandir menu"}
         onClick={() => setIsOpen(!isOpen)}
       >
-        <FontAwesomeIcon icon={faAngleLeft} />
-      </div>
+        <FontAwesomeIcon icon={faAngleLeft} aria-hidden="true" />
+      </button>
+
       {!isMobile && <ButtonNovo isOpen={isOpen} />}
 
-      <nav>
+      <nav aria-label="Navegação principal">
         <ul className="ul-menu">
-          <li className={activeTab == Tabs.DASHBOARD ? "is-active" : ""}>
-            <S.StyledLink isOpen={isOpen} to={"/dashboard"}>
-              <S.StyledIcon padding="default" size="lg" icon={faHouse} />
-              {isOpen && <p className="text-container">Dashboard</p>}
+          <li className={activeTab === Tabs.DASHBOARD ? "is-active" : ""}>
+            <S.StyledLink
+              isOpen={isOpen}
+              to="/dashboard"
+              aria-current={activeTab === Tabs.DASHBOARD ? "page" : undefined}
+            >
+              <S.StyledIcon
+                padding="default"
+                size="lg"
+                icon={faHouse}
+                aria-hidden="true"
+              />
+              {(isOpen || isMobile) && (
+                <span className="nav-label">
+                  {isMobile ? "Início" : "Dashboard"}
+                </span>
+              )}
             </S.StyledLink>
           </li>
-          <li className={activeTab == Tabs.TRANSACOES ? "is-active" : ""}>
-            <S.StyledLink isOpen={isOpen} to={"/transacoes"}>
-              <S.StyledIcon padding="default" size="lg" icon={faListUl} />
-              {isOpen && <p className="text-container">Transações</p>}
+
+          <li className={activeTab === Tabs.TRANSACOES ? "is-active" : ""}>
+            <S.StyledLink
+              isOpen={isOpen}
+              to="/transacoes"
+              aria-current={activeTab === Tabs.TRANSACOES ? "page" : undefined}
+            >
+              <S.StyledIcon
+                padding="default"
+                size="lg"
+                icon={faListUl}
+                aria-hidden="true"
+              />
+              {(isOpen || isMobile) && (
+                <span className="nav-label">Transações</span>
+              )}
             </S.StyledLink>
           </li>
+
           {isMobile && (
-            <li>
+            <li className="mobile-new-slot">
               <ButtonNovo isOpen={isOpen} />
             </li>
           )}
-          <li className={activeTab == Tabs.CATEGORIAS ? "is-active" : ""}>
-            <S.StyledLink isOpen={isOpen} to={"/categorias"}>
-              <S.StyledIcon padding="default" size="lg" icon={faTags} />
-              {isOpen && <p className="text-container">Categorias</p>}
+
+          <li className={activeTab === Tabs.CATEGORIAS ? "is-active" : ""}>
+            <S.StyledLink
+              isOpen={isOpen}
+              to="/categorias"
+              aria-current={activeTab === Tabs.CATEGORIAS ? "page" : undefined}
+            >
+              <S.StyledIcon
+                padding="default"
+                size="lg"
+                icon={faTags}
+                aria-hidden="true"
+              />
+              {(isOpen || isMobile) && (
+                <span className="nav-label">Categorias</span>
+              )}
             </S.StyledLink>
           </li>
-          {!isMobile && (
-            <li className={activeTab == Tabs.RELATORIOS ? "is-active" : ""}>
-              <S.StyledLink isOpen={isOpen} to={"/relatorios"}>
-                <S.StyledIcon padding="default" size="lg" icon={faChartPie} />
-                {isOpen && <p className="text-container">Relatórios</p>}
-              </S.StyledLink>
-            </li>
-          )}
-          <li>
-            <InputToggle
+
+          <li className={activeTab === Tabs.RELATORIOS ? "is-active" : ""}>
+            <S.StyledLink
               isOpen={isOpen}
-              background={theme.defaultBackgroundColor}
-              label={!isMobile && isOpen ? "Modo Escuro" : ""}
-            />
+              to="/relatorios"
+              aria-current={activeTab === Tabs.RELATORIOS ? "page" : undefined}
+            >
+              <S.StyledIcon
+                padding="default"
+                size="lg"
+                icon={faChartPie}
+                aria-hidden="true"
+              />
+              {(isOpen || isMobile) && (
+                <span className="nav-label">Relatórios</span>
+              )}
+            </S.StyledLink>
           </li>
         </ul>
       </nav>

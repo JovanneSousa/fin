@@ -8,9 +8,6 @@ import {
   mockTransacoes,
 } from "../../mocks/fixtures";
 
-const TRANSPARENT_PNG_BASE64 =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
-
 export interface SeedSessionOptions {
   theme: "light" | "dark";
   authenticated: boolean;
@@ -50,17 +47,6 @@ export async function seedFinSession(
 }
 
 export async function installFinApiMocks(page: Page) {
-  const transparentPng = Buffer.from(TRANSPARENT_PNG_BASE64, "base64");
-
-  // Evita dependência de rede externa para o asset legado da Colorlib em /auth
-  await page.route("https://colorlib.com/**", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "image/png",
-      body: transparentPng,
-    });
-  });
-
   // Mocks determinísticos de Auth.Api
   await page.route("**/api/auth/**", async (route) => {
     const url = route.request().url();

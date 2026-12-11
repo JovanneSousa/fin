@@ -1,49 +1,85 @@
 import styled from "styled-components";
-import { colors } from "../../../styles/cores";
+import { breakpoints } from "../../../styles/utilStyles";
+import { ChartCard } from "../styles";
 
 interface ContainerCorProps {
   bg: string;
 }
 
-export const GraficoRoscaContainer = styled.section`
+export const GraficoRoscaContainer = styled(ChartCard)`
   grid-area: b;
 
-  padding: 8px;
-
-  .infos-container,
-  .legenda-container,
-  .legenda-item {
-    width: 100%;
+  .segmented-toggle {
     display: flex;
-    justify-content: space-between;
+    gap: var(--space-2);
+
+    .toggle-btn {
+      width: auto;
+      margin: 0;
+      padding: var(--space-1) var(--space-3);
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
   }
 
   .infos-container {
-    gap: 16px;
-    padding: 16px 24px;
-    border-radius: 16px;
-    background-color: ${({ theme }) => theme.defaultBackgroundColor};
+    width: 100%;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--space-4);
+
+    @media (max-width: ${breakpoints.tablet}) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .chart-area {
+    width: 100%;
+    min-width: 0;
   }
 
   .legenda-container {
+    width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: var(--space-2);
 
     .legenda-item {
-      padding-bottom: 8px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 14px;
 
-      p {
-        gap: 8px;
+      .cat-name-group {
         display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+      }
+
+      .cat-name {
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .receita {
-        color: ${colors.verde};
+        color: var(--color-income);
+        font-weight: 600;
+        white-space: nowrap;
       }
 
       .despesa {
-        color: ${colors.vermelho};
+        color: var(--color-expense);
+        font-weight: 600;
+        white-space: nowrap;
       }
     }
   }
@@ -52,9 +88,10 @@ export const GraficoRoscaContainer = styled.section`
 export const ContainerCor = styled.span.withConfig({
   shouldForwardProp: (prop) => !["bg"].includes(prop),
 })<ContainerCorProps>`
-  margin: 0 auto;
-  width: 20px;
-  height: 20px;
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
   border-radius: 50%;
   background-color: ${({ bg }) => bg};
+  flex-shrink: 0;
 `;

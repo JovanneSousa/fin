@@ -1,53 +1,66 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { colors } from "../../styles/cores";
 import { breakpoints } from "../../styles/utilStyles";
+
+interface PropsOpen {
+  isOpen: boolean;
+}
 
 export const SideBarSection = styled.aside.withConfig({
   shouldForwardProp: (prop) => !["isOpen"].includes(prop),
 })<PropsOpen>`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
-  padding: 8px 0;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-3) 0;
   position: relative;
-  z-index: 2;
-  width: ${({ isOpen }) => (isOpen ? "270px" : "84px")};
-  transition: width 0.3s ease;
+  z-index: var(--z-sidebar);
+  width: ${({ isOpen }) => (isOpen ? "260px" : "80px")};
+  flex-shrink: 0;
+  transition: width var(--transition-normal);
 
   .text-container {
     opacity: ${({ isOpen }) => (isOpen ? 1 : 0)};
     transform: translateX(${({ isOpen }) => (isOpen ? "0" : "-8px")});
     transition:
-      opacity 0.2s ease,
-      transform 0.3s ease;
+      opacity var(--transition-fast),
+      transform var(--transition-normal);
     white-space: nowrap;
-  }
-
-  &:hover {
-    .toggle {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    overflow: hidden;
   }
 
   .toggle {
     position: absolute;
-    right: -16px;
-    top: 68px;
-    background-color: ${({ theme }) => theme.defaultBackgroundColor};
-    padding: 4px;
-    border: 1px solid ${({ theme }) => theme.lightGray};
-    border-radius: 16px;
+    right: -14px;
+    top: 64px;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
     align-items: center;
-    align-self: flex-end;
+    justify-content: center;
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    z-index: 1;
-
-    opacity: 0;
-    pointer-events: none;
+    z-index: 2;
     transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      transform var(--transition-normal),
+      box-shadow var(--transition-fast);
+
+    &:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
 
     &.open {
       transform: rotate(0deg);
@@ -58,21 +71,41 @@ export const SideBarSection = styled.aside.withConfig({
     }
   }
 
-  ul {
-    li {
+  nav .ul-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    > li {
       display: flex;
-      cursor: pointer;
-      border-left: 5px solid ${({ theme }) => theme.defaultBackgroundColor};
-      transition: all ease 0.3s;
+      border-left: 3px solid transparent;
+      color: var(--text-secondary);
+      transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast);
 
       &.is-active {
-        border-left: 5px solid ${colors.verde};
-        color: ${colors.verde};
+        border-left-color: var(--color-income);
+        color: var(--color-income);
+        background-color: var(--bg-elevated);
+        font-weight: 600;
       }
-      &:hover {
-        background-color: ${({ theme }) => theme.lightGray};
+
+      &:hover:not(.mobile-new-slot) {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+      }
+
+      &.is-active:hover {
+        color: var(--color-income);
       }
     }
+  }
+
+  .nav-label {
+    font-size: 14px;
+    white-space: nowrap;
   }
 
   @media (max-width: ${breakpoints.tablet}) {
@@ -81,53 +114,59 @@ export const SideBarSection = styled.aside.withConfig({
     bottom: 0;
     left: 0;
     padding: 0;
-
     width: 100%;
+    height: 64px;
+    border-right: none;
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
     display: flex;
     align-items: center;
 
-    nav,
-    .ul-menu {
-      display: flex;
-      width: 100%;
-      justify-content: space-between;
+    .toggle {
+      display: none;
+    }
 
-      li {
-        border-left: none !important;
-        border-bottom: 5px solid ${({ theme }) => theme.defaultBackgroundColor};
-        transition: all ease 0.3s;
+    nav {
+      width: 100%;
+      height: 100%;
+    }
+
+    nav .ul-menu {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      gap: 0;
+
+      > li {
+        height: 100%;
+        border-left: none;
+        border-top: 2px solid transparent;
+        justify-content: center;
+        align-items: center;
 
         &.is-active {
-          border-bottom: 5px solid ${colors.verde};
-          color: ${colors.verde};
+          border-left: none;
+          border-top-color: var(--color-income);
+          background-color: transparent;
+          color: var(--color-income);
         }
+
         &:hover {
-          background-color: inherit;
+          background-color: transparent;
         }
       }
     }
 
-    .text-container {
-      display: none;
-    }
-  }
-
-  @media (min-width: ${breakpoints.tablet}) {
-    ul {
+    .nav-label {
+      font-size: 10px;
+      line-height: 1.1;
+      max-width: 100%;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
-`;
-
-export const Label = styled.p.withConfig({
-  shouldForwardProp: (prop) => !["isOpen"].includes(prop),
-})<PropsOpen>`
-  opacity: ${({ isOpen }) => (isOpen ? 1 : 0)};
-  transform: translateX(${({ isOpen }) => (isOpen ? "0" : "-8px")});
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
-  white-space: nowrap;
 `;
 
 interface StyledIconProps {
@@ -138,53 +177,91 @@ interface StyledIconProps {
 export const StyledIcon = styled(FontAwesomeIcon).withConfig({
   shouldForwardProp: (prop) => !["padding", "color"].includes(prop),
 })<StyledIconProps>`
-  padding: ${({ padding }) => (padding == "zero" ? "0 24px" : "12px 24px")};
+  padding: ${({ padding }) => (padding === "zero" ? "0" : "12px 22px")};
   color: ${({ color }) => (color ? color : "inherit")};
+
+  @media (max-width: ${breakpoints.tablet}) {
+    padding: 0;
+    font-size: 16px;
+  }
 `;
 
 export const ButtonContainer = styled.div`
-  padding: 12px;
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
   position: relative;
 
-  button {
+  .desktop-new-btn {
     margin: 0;
-    position: relative;
+    height: 42px;
+  }
+
+  .mobile-fab {
+    margin: 0;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-radius: var(--radius-md);
   }
 
   .menu-novo {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    background-color: ${({ theme }) => theme.defaultBackgroundColor};
-    width: 266px;
-    z-index: 1;
-    border-radius: 16px;
-    padding: 8px 0;
+    top: calc(100% - 4px);
+    left: var(--space-3);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-lg);
+    width: 220px;
+    z-index: var(--z-dropdown);
+    border-radius: var(--radius-md);
+    padding: var(--space-2);
 
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
     transition:
-      opacity 0.25s ease,
-      transform 0.25s ease,
-      visibility 0.25s ease;
+      opacity var(--transition-fast),
+      transform var(--transition-fast),
+      visibility var(--transition-fast);
     visibility: hidden;
 
     ul {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
       width: 100%;
-      li {
-        padding: 8px;
-        border: 0;
-        width: 100%;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
 
-        &:hover {
-          background-color: ${({ theme }) => theme.lightGray};
-        }
+      li {
+        border: none;
+        width: 100%;
+      }
+    }
+
+    .menu-novo-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border: none;
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--transition-fast);
+
+      &:hover {
+        background-color: var(--bg-elevated);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand-accent);
+        outline-offset: 2px;
       }
     }
 
@@ -197,38 +274,54 @@ export const ButtonContainer = styled.div`
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    width: 64px;
-    height: 64px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
 
     .menu-novo {
-      top: -150px;
-      left: -100px;
+      top: auto;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translate(-50%, 6px);
+
+      &.new-active {
+        transform: translate(-50%, 0);
+      }
     }
   }
 `;
 
 export const Logo = styled.div`
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
-  padding: 0 12px;
+  padding: var(--space-1) var(--space-4) var(--space-3);
 
   img {
-    max-width: 60px;
-    max-height: 60px;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
   }
 
   p {
-    color: ${({ theme }) => theme.gray};
+    font-size: 12px;
+    color: var(--text-muted);
   }
+
   @media (max-width: ${breakpoints.tablet}) {
     display: none;
   }
 `;
-
-interface PropsOpen {
-  isOpen: boolean;
-}
 
 export const StyledLink = styled(Link).withConfig({
   shouldForwardProp: (prop) => !["isOpen"].includes(prop),
@@ -239,4 +332,17 @@ export const StyledLink = styled(Link).withConfig({
   width: 100%;
   height: 100%;
   align-items: center;
+  border-radius: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: -2px;
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 2px;
+  }
 `;

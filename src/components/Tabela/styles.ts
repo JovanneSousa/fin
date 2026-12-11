@@ -357,31 +357,6 @@ export const RowActionButton = styled.button<RowActionButtonProps>`
   }
 `;
 
-/**
- * Aliases temporários removidos assim que TransacaoTabela e CategoriaTabela migrarem para RowActionButton.
- */
-export const CloseBox = styled.div`
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-expense);
-  cursor: pointer;
-`;
-
-export const DetailBox = styled.div`
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-balance);
-  cursor: pointer;
-`;
-
 const PerifericosTabela = styled.div`
   background-color: var(--bg-surface);
   width: 100%;
@@ -701,10 +676,6 @@ export const SearchFieldWrapper = styled.div`
       min-width: 36px;
     }
   }
-`;
-
-export const StyledIcon = styled(FontAwesomeIcon)`
-  color: var(--text-muted);
 `;
 
 interface StyledArrowFilterProps {

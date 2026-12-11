@@ -15,7 +15,6 @@ export const useCategoryTable = () => {
 
   const { abreModal } = useFormNew();
 
-  const [isSearching, setIsSearching] = useState(false);
   const [valorBusca, setValorBusca] = useState("");
   const [categoriaParaExcluir, setCategoriaParaExcluir] =
     useState<Category | null>(null);
@@ -35,10 +34,6 @@ export const useCategoryTable = () => {
   const despesaPaginada = usePaginacao(despesaFiltrada);
   const receitaPaginada = usePaginacao(receitaFiltrada);
 
-  const abreBusca = () => {
-    setIsSearching(true);
-  };
-
   const abrirDetalhes = (id: string) => {
     buscaPorId(id);
     abreModal("editCategoria");
@@ -46,22 +41,22 @@ export const useCategoryTable = () => {
 
   const atualizaBusca = (valor: string) => {
     setValorBusca(valor);
-    setIsSearching(true);
     despesaPaginada.primeiraPagina();
     receitaPaginada.primeiraPagina();
-  };
-
-  const fechaBusca = () => {
-    if (isSearching && !valorBusca.trim()) {
-      setIsSearching(false);
-    }
   };
 
   const limpaBusca = () => {
     setValorBusca("");
-    setIsSearching(false);
     despesaPaginada.primeiraPagina();
     receitaPaginada.primeiraPagina();
+  };
+
+  const recarregarCategorias = () => {
+    items.buscaCategorias();
+  };
+
+  const abrirNovaCategoria = () => {
+    abreModal("categoria");
   };
 
   const abrirModalExclusao = (categoria: Category) => {
@@ -84,16 +79,17 @@ export const useCategoryTable = () => {
     }
   };
 
+  const temBuscaAtiva = valorBusca.trim().length > 0;
   const categorias = { ...items, despesaPaginada, receitaPaginada };
 
   return {
     categorias,
     valorBusca,
-    isSearching,
+    temBuscaAtiva,
     abrirDetalhes,
-    abreBusca,
-    fechaBusca,
     limpaBusca,
+    recarregarCategorias,
+    abrirNovaCategoria,
     setValorBusca: atualizaBusca,
     deletarCategoria,
     categoriaParaExcluir,

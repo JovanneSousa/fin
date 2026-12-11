@@ -24,49 +24,48 @@ type IconTypes =
   | "plus"
   | "filter";
 
-export interface ButtonProps {
+export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
-  type?: "button" | "submit" | "reset";
-  bgColor: string;
+  variant?: ButtonVariant;
+  bgColor?: string;
   padding?: "big" | "medium" | "small";
-  onClick?: () => void;
   icon?: IconTypes;
-  className?: string;
-  disabled?: boolean;
 }
 
 const icone = {
-  left: <FontAwesomeIcon icon={faChevronLeft} />,
-  right: <FontAwesomeIcon icon={faChevronRight} />,
-  doubleLeft: <FontAwesomeIcon icon={faAngleDoubleLeft} />,
-  doubleRight: <FontAwesomeIcon icon={faAngleDoubleRight} />,
-  down: <FontAwesomeIcon icon={faChevronDown} />,
-  up: <FontAwesomeIcon icon={faChevronUp} />,
-  close: <FontAwesomeIcon icon={faClose} />,
-  plus: <FontAwesomeIcon icon={faPlus} />,
-  filter: <FontAwesomeIcon icon={faFilter} />,
+  left: <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />,
+  right: <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />,
+  doubleLeft: <FontAwesomeIcon icon={faAngleDoubleLeft} aria-hidden="true" />,
+  doubleRight: <FontAwesomeIcon icon={faAngleDoubleRight} aria-hidden="true" />,
+  down: <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />,
+  up: <FontAwesomeIcon icon={faChevronUp} aria-hidden="true" />,
+  close: <FontAwesomeIcon icon={faClose} aria-hidden="true" />,
+  plus: <FontAwesomeIcon icon={faPlus} aria-hidden="true" />,
+  filter: <FontAwesomeIcon icon={faFilter} aria-hidden="true" />,
 };
 
 const Button = ({
   children,
   type = "button",
+  variant,
   bgColor,
   padding = "small",
-  onClick,
   icon,
-  className,
-  disabled,
+  ...rest
 }: ButtonProps) => {
   return (
     <ButtonStyled
-      className={className}
-      onClick={onClick}
       type={type}
+      variant={variant}
       bgColor={bgColor}
       padding={padding}
-      disabled={disabled}
+      {...rest}
     >
-      {icon && icone[icon]} {children}
+      {icon && icone[icon]}
+      {children}
     </ButtonStyled>
   );
 };

@@ -1,10 +1,8 @@
-import React from "react";
+import type React from "react";
 import { PillStyled } from "./styles";
 
-interface PillProps {
-  children: string;
-  className?: string;
-  onClick?: () => void;
+interface PillProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: React.ReactNode;
   radius?: boolean;
 }
 
@@ -13,9 +11,17 @@ const ButtonPill: React.FC<PillProps> = ({
   className,
   onClick,
   radius = true,
+  type = "button",
+  ...rest
 }) => {
   return (
-    <PillStyled radius={radius} onClick={onClick} className={className}>
+    <PillStyled
+      type={type}
+      radius={radius}
+      onClick={onClick}
+      className={className}
+      {...rest}
+    >
       {children}
     </PillStyled>
   );

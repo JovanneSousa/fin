@@ -111,5 +111,5 @@ src/
 
 - **Fluxo padrão:** `branch-funcionalidade` → **PR** → `preview` → **PR** → `main`
 - **Exceções diretas na `main`:** `hotfix`, `docs` ou ajustes urgentes (sempre sincronizar `main` → `preview` depois para evitar conflitos).
-- **Commits:** Conventional Commits (`feat`, `fix`, `hotfix`, `docs`, `refactor`, `style`, `chore`, `test`).
+- **Commits:** Conventional Commits (`feat`, `fix`, `hotfix`, `docs`, `refactor`, `style`, `chore`, `test`), **sempre em commits atômicos** (uma mudança lógica coesa e autocontida por commit, sem misturar escopos distintos, garantindo `git revert <hash>` seguro).
 - **PRs:** usar o template em [`.github/pull_request_template.md`](.github/pull_request_template.md).

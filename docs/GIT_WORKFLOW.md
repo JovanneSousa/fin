@@ -72,6 +72,13 @@ docs(context): mapear fluxos existentes e criar CONTEXT.md ai-first
 refactor(transacoes): extrair helpers de ordenação de useTransactions
 ```
 
+### Política de Commits Atômicos (Reversão Segura)
+Todo trabalho na branch deve ser dividido em **commits atômicos** — cada commit representa **uma única mudança lógica coesa e autocontida**:
+- **Um propósito por commit:** não misture no mesmo commit alterações de naturezas distintas (ex.: separar `docs`, `refactor`, `style`, `feat`, `fix`, `test` e `chore/ci` em commits independentes).
+- **Estado íntegro a cada commit:** cada commit deve deixar o projeto compilável e sem quebrar o `build`/testes existentes, permitindo usar `git bisect` e **`git revert <hash>`** de forma cirúrgica sem desfazer outras entregas do PR.
+- **Revisão mais clara:** facilita o code review por camada (ex.: 1 commit de tokens/estilos, 1 commit de componente, 1 commit de testes, 1 commit de CI/docs).
+- **Na prática:** prefira `git add <arquivos-especificos>` (ou `git add -p`) em vez de `git add .` quando houver mudanças de escopos diferentes no working tree.
+
 ---
 
 ## 4. Padrão de Título e Descrição de Pull Request (PR)

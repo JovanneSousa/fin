@@ -8,7 +8,7 @@ export const BarContainer = styled(ChartCard)`
   .chart-month-badge {
     font-size: 12px;
     font-weight: 500;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     background-color: var(--bg-elevated);
     padding: 3px 10px;
     border-radius: var(--radius-pill);

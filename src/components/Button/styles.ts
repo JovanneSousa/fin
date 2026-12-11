@@ -30,7 +30,7 @@ const variantStyles: Record<ButtonVariant, ReturnType<typeof css>> = {
     }
   `,
   danger: css`
-    background-color: var(--color-expense);
+    background-color: var(--color-expense-bg);
     color: var(--text-on-brand);
     border: 1px solid transparent;
 

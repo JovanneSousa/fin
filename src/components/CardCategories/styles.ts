@@ -100,7 +100,7 @@ export const CardStyled = styled.article<{
     padding: 2px 8px;
     border-radius: var(--radius-pill);
     background-color: var(--bg-elevated);
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 500;
     line-height: 1.2;

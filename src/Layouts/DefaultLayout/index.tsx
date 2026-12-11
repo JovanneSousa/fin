@@ -9,6 +9,14 @@ import useTransactions from "../../Hooks/useTransactions";
 import { subtraiMeses, ultimoDiaMesAtual } from "../../Utils/Datas";
 import { Tabs } from "../../Utils/Enums/Tabs";
 
+const MODAL_TITLES = {
+  receita: "Nova Receita",
+  despesa: "Nova Despesa",
+  categoria: "Nova Categoria",
+  editCategoria: "Editar Categoria",
+  editTransacao: "Editar Transação",
+} as const;
+
 const DefaultLayout = () => {
   const mainRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
@@ -63,7 +71,12 @@ const DefaultLayout = () => {
           <Outlet />
         </div>
       </div>
-      <Modal onClose={fechaModal} isOpen={isOpenModal !== null}>
+      <Modal
+        onClose={fechaModal}
+        isOpen={isOpenModal !== null}
+        title={isOpenModal ? MODAL_TITLES[isOpenModal] : undefined}
+        maxWidth="480px"
+      >
         {isOpenModal && <FormNew onClose={fechaModal} typeForm={isOpenModal} />}
       </Modal>
     </>

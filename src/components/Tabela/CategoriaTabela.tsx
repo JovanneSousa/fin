@@ -20,11 +20,8 @@ import TopoTabela from "./TopoTabela";
 import Modal from "../ModalContainer";
 import { DeleteSection } from "../Delete/styles";
 import Button from "../Button";
-import { useTheme } from "styled-components";
-import { colors } from "../../styles/cores";
 
 export const CategoriaTabela = () => {
-  const theme = useTheme();
   const {
     categorias,
     valorBusca,
@@ -140,6 +137,8 @@ export const CategoriaTabela = () => {
       <Modal
         isOpen={categoriaParaExcluir !== null}
         onClose={fecharModalExclusao}
+        title="Confirmar exclusão"
+        maxWidth="420px"
       >
         <DeleteSection>
           {categoriaParaExcluir && (
@@ -157,21 +156,21 @@ export const CategoriaTabela = () => {
                 <Button
                   type="button"
                   onClick={fecharModalExclusao}
-                  bgColor={theme.lightGray}
-                  children="Cancelar"
+                  variant="secondary"
                   padding="small"
-                />
+                >
+                  Cancelar
+                </Button>
                 <Button
-                  bgColor={colors.vermelho}
-                  children={
-                    deleteCategoriaState.loadingDelete
-                      ? "Excluindo..."
-                      : "Excluir"
-                  }
+                  variant="danger"
                   padding="small"
                   type="button"
                   onClick={confirmarExclusao}
-                />
+                >
+                  {deleteCategoriaState.loadingDelete
+                    ? "Excluindo..."
+                    : "Excluir"}
+                </Button>
               </div>
             </>
           )}

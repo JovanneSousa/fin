@@ -252,6 +252,8 @@ const TransacaoTabela = () => {
       <Modal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
+        title="Confirmar exclusão"
+        maxWidth="420px"
       >
         <Delete
           onClose={() => {
@@ -261,7 +263,12 @@ const TransacaoTabela = () => {
           item={itemSelecionado}
         />
       </Modal>
-      <Modal isOpen={isFilterActive} onClose={() => setIsFilterActive(false)}>
+      <Modal
+        isOpen={isFilterActive}
+        onClose={() => setIsFilterActive(false)}
+        title="Filtros e Ordenação"
+        maxWidth="540px"
+      >
         {isFilterActive && (
           <FilterSection
             despesa={despesa}

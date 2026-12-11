@@ -5,8 +5,6 @@ import useTransactions, { type Filters } from "../../Hooks/useTransactions";
 import { FilterContainer } from "./styles";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Category } from "../../Store/reducers/categories";
-import { colors } from "../../styles/cores";
-import { useTheme } from "styled-components";
 
 interface FilterSectionProps {
   onClose: () => void;
@@ -34,8 +32,6 @@ const FilterSection = ({
   receita,
   activeFilters,
 }: FilterSectionProps) => {
-  const theme = useTheme();
-
   const [filterType, setFilterType] = useState<string>(() =>
     inferirTipoInicial(activeFilters.categories, receita, despesa),
   );
@@ -70,21 +66,11 @@ const FilterSection = ({
 
   return (
     <FilterContainer>
-      <div className="container-title-filter">
-        <p>Filtros e Ordenação</p>
-        <Button
-          bgColor={colors.transparent}
-          padding="small"
-          children="X"
-          type="button"
-          onClick={onClose}
-        />
-      </div>
-
-      <div>
-        <p>Tipos</p>
+      <div className="filter-group">
+        <p className="filter-label">Tipos</p>
         <div className="filtros">
           <ButtonPill
+            aria-pressed={filterType === "receita"}
             className={filterType === "receita" ? "is-active" : ""}
             onClick={() =>
               setFilterType(filterType === "receita" ? "" : "receita")
@@ -93,6 +79,7 @@ const FilterSection = ({
             Receitas
           </ButtonPill>
           <ButtonPill
+            aria-pressed={filterType === "despesa"}
             className={filterType === "despesa" ? "is-active" : ""}
             onClick={() =>
               setFilterType(filterType === "despesa" ? "" : "despesa")
@@ -103,13 +90,14 @@ const FilterSection = ({
         </div>
       </div>
 
-      {filterType != "" && (
-        <>
-          <p>Categorias</p>
+      {filterType !== "" && (
+        <div className="filter-group">
+          <p className="filter-label">Categorias</p>
           <div className="container-cat-filter">
             {filterType === "receita" &&
               receitaFiltrada.map((r) => (
                 <ButtonPill
+                  aria-pressed={selectedCategories.includes(r.id)}
                   className={
                     selectedCategories.includes(r.id) ? "is-active" : ""
                   }
@@ -123,6 +111,7 @@ const FilterSection = ({
             {filterType === "despesa" &&
               despesaFiltrada.map((d) => (
                 <ButtonPill
+                  aria-pressed={selectedCategories.includes(d.id)}
                   className={
                     selectedCategories.includes(d.id) ? "is-active" : ""
                   }
@@ -133,12 +122,13 @@ const FilterSection = ({
                 </ButtonPill>
               ))}
           </div>
-        </>
+        </div>
       )}
 
       <div className="container-recorrencia">
-        <p>Recorrência</p>
+        <p className="filter-label">Recorrência</p>
         <ButtonPill
+          aria-pressed={isRecurring}
           className={isRecurring ? "is-active" : ""}
           onClick={() => setIsRecurring(!isRecurring)}
         >
@@ -150,7 +140,7 @@ const FilterSection = ({
         <Button
           padding="small"
           type="button"
-          bgColor={theme.lightGray}
+          variant="secondary"
           onClick={() => {
             setFilterType("");
             setSelectedCategories([]);
@@ -162,10 +152,9 @@ const FilterSection = ({
         <Button
           padding="small"
           type="button"
-          bgColor={colors.verde}
+          variant="primary"
           onClick={() => {
             onApplyFilters({
-              // type: filterType,
               categories: selectedCategories,
               recurring: isRecurring,
             });

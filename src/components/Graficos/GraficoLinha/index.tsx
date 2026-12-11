@@ -1,12 +1,23 @@
 import { useMemo } from "react";
-import { Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
+import {
+  Line,
+  LineChart,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
 import Seletor from "../../Seletor";
-import { GraficoLinhaContainer, StyledLineChart, TitleLinha } from "./styles";
+import { GraficoLinhaContainer } from "./styles";
+import { ChartStateBox } from "../styles";
 import useTransactions from "../../../Hooks/useTransactions";
+import { useFormNew } from "../../../contexts/FormNew/useFormNew";
 import Loader from "../../Loader";
-import Feedback from "../../Feedback";
+import Button from "../../Button";
 import useIsMobile from "../../../Hooks/useIsMobile";
-import { colors } from "../../../styles/cores";
+import { formatCurrency } from "../../../Utils";
 
 const GraficoLinha = () => {
   const {
@@ -14,8 +25,11 @@ const GraficoLinha = () => {
       itemsComparativo: items,
       statusComparativo,
       errorComparativo,
+      qtdMeses,
     },
+    filtros: { aplicarPeriodoComparativo },
   } = useTransactions();
+  const { abreModal } = useFormNew();
   const isMobile = useIsMobile();
 
   const data = useMemo(() => {
@@ -36,90 +50,117 @@ const GraficoLinha = () => {
     });
   }, [items]);
 
-  const isLoading = statusComparativo == "loading";
-  const isError = statusComparativo == "failed";
-  const isEmpty = statusComparativo == "succeeded" && items.length == 0;
-  const hasData = statusComparativo == "succeeded" && items.length > 0;
-
-  const heigth = !isMobile ? "350px" : "250px";
+  const isLoading = statusComparativo === "loading";
+  const isError = statusComparativo === "failed";
+  const isEmpty = statusComparativo === "succeeded" && items.length === 0;
+  const hasData = statusComparativo === "succeeded" && items.length > 0;
 
   return (
     <GraficoLinhaContainer>
-      <TitleLinha graph="line" className="title">
-        <p>Comparativo Mensal</p>
-        <Seletor page="comparativo" />
-      </TitleLinha>
+      <div className="chart-header line-header">
+        <h2>Comparativo Mensal</h2>
+        <div className="comparativo-controls">
+          <Seletor page="comparativo" />
+        </div>
+      </div>
 
-      <div className="infos-container shadow">
+      <div className="infos-container">
         {isLoading && <Loader />}
 
-        {isError && <Feedback error={errorComparativo} noButton={true} />}
+        {isError && (
+          <ChartStateBox role="alert">
+            <p className="error-msg">
+              {errorComparativo || "Não foi possível carregar o comparativo mensal."}
+            </p>
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => aplicarPeriodoComparativo(qtdMeses)}
+            >
+              Tentar novamente
+            </Button>
+          </ChartStateBox>
+        )}
 
-        {isEmpty && <Feedback info="Nenhum dado encontrado" noButton={true} />}
+        {isEmpty && (
+          <ChartStateBox>
+            <p>Nenhum dado comparativo encontrado para o intervalo selecionado.</p>
+            <Button
+              variant="primary"
+              type="button"
+              icon="plus"
+              onClick={() => abreModal("despesa")}
+            >
+              Nova transação
+            </Button>
+          </ChartStateBox>
+        )}
 
         {hasData && (
-          <StyledLineChart
-            style={{
-              width: "100%",
-              height: heigth,
-              aspectRatio: 1.618,
-            }}
-            responsive
-            data={data}
-            margin={{
-              top: 5,
-              right: 0,
-              left: 0,
-              bottom: 5,
-            }}
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis tickMargin={12} fontSize={"14px"} dataKey="mes" />
-            <YAxis
-              width="auto"
-              fontSize={"14px"}
-              tickFormatter={(value) =>
-                value.toLocaleString("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                })
-              }
-              className="responsive-graph"
-            />
-            <Tooltip
-              formatter={(value) =>
-                value.toLocaleString("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                })
-              }
-            />
-            <Legend iconType="triangle" />
-            <Line
-              type="linear"
-              dataKey="receita"
-              strokeWidth={2}
-              stroke={colors.verde}
-              activeDot={{ r: 6 }}
-              dot={false}
-              animationDuration={600}
-              animationEasing="ease-out"
-              connectNulls
-              z={2}
-            />
-            <Line
-              type="linear"
-              strokeWidth={2}
-              dataKey="despesa"
-              stroke={colors.vermelho}
-              activeDot={{ r: 6 }}
-              dot={false}
-              animationDuration={600}
-              animationEasing="ease-out"
-              connectNulls
-              z={2}
-            />
-          </StyledLineChart>
+          <div className="line-chart-wrapper">
+            <ResponsiveContainer width="100%" height={isMobile ? 240 : 320}>
+              <LineChart
+                data={data}
+                margin={{
+                  top: 8,
+                  right: 12,
+                  left: 0,
+                  bottom: 8,
+                }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border-subtle)"
+                />
+                <XAxis
+                  tickMargin={10}
+                  tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
+                  axisLine={{ stroke: "var(--border-subtle)" }}
+                  tickLine={false}
+                  dataKey="mes"
+                />
+                <YAxis
+                  width={isMobile ? 64 : 84}
+                  tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(value) => formatCurrency(Number(value))}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--border-subtle)",
+                    borderRadius: "var(--radius-md)",
+                    color: "var(--text-primary)",
+                  }}
+                  formatter={(value) => formatCurrency(Number(value))}
+                />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="receita"
+                  name="Receitas"
+                  strokeWidth={2.5}
+                  stroke="var(--color-income)"
+                  activeDot={{ r: 6 }}
+                  dot={{ r: 3 }}
+                  animationDuration={500}
+                  connectNulls
+                />
+                <Line
+                  type="monotone"
+                  dataKey="despesa"
+                  name="Despesas"
+                  strokeWidth={2.5}
+                  stroke="var(--color-expense)"
+                  activeDot={{ r: 6 }}
+                  dot={{ r: 3 }}
+                  animationDuration={500}
+                  connectNulls
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         )}
       </div>
     </GraficoLinhaContainer>

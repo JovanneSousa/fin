@@ -2,20 +2,6 @@
   "description": "Waivers temporários e auditáveis para dívidas legadas de WCAG 2.1 AA rastreadas na Issue #27. Cada entrada deve ser removida na respectiva Onda de adequação.",
   "waivers": [
     {
-      "surface": "dashboard",
-      "theme": "dark",
-      "ruleId": "color-contrast",
-      "reason": "Legendas de gráficos no Dashboard ainda usam colors.verde/colors.vermelho estáticos sobre fundo escuro (migrarão para var(--color-income)/var(--color-expense) na Onda 3).",
-      "wave": "Onda 3 (Issue #27)"
-    },
-    {
-      "surface": "modal-nova-despesa",
-      "theme": "dark",
-      "ruleId": "color-contrast",
-      "reason": "Elementos de fundo do Dashboard atrás do modal ainda usam cores estáticas de legenda no dark mode (resolvido junto com o Dashboard na Onda 3).",
-      "wave": "Onda 3 (Issue #27)"
-    },
-    {
       "surface": "transacoes",
       "theme": "dark",
       "ruleId": "color-contrast",

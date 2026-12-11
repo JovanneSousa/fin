@@ -28,6 +28,7 @@ export const cssTokens = css`
     --color-income: #15803d;
     --color-income-soft: #dcfce7;
     --color-expense: #dc2626;
+    --color-expense-bg: #dc2626;
     --color-expense-hover: #b91c1c;
     --color-expense-soft: #fee2e2;
     --color-balance: #0369a1;
@@ -88,7 +89,8 @@ export const cssTokens = css`
     --color-income: #4ade80;
     --color-income-soft: rgba(34, 197, 94, 0.16);
     --color-expense: #f87171;
-    --color-expense-hover: #dc2626;
+    --color-expense-bg: #dc2626;
+    --color-expense-hover: #b91c1c;
     --color-expense-soft: rgba(239, 68, 68, 0.16);
     --color-balance: #38bdf8;
     --color-balance-soft: rgba(56, 189, 248, 0.16);

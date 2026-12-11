@@ -5,21 +5,31 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  CartesianGrid,
 } from "recharts";
 import { BarContainer } from "./styles";
-import { Title } from "../styles";
+import { ChartStateBox } from "../styles";
 import { useMemo } from "react";
 import useTransactions from "../../../Hooks/useTransactions";
-import Feedback from "../../Feedback";
+import { useFormNew } from "../../../contexts/FormNew/useFormNew";
 import Loader from "../../Loader";
 import LegendaItem from "./LegendaItem";
-import { colors } from "../../../styles/cores";
-import { parseDataISO } from "../../../Utils/Datas";
+import Button from "../../Button";
+import { formatCurrency } from "../../../Utils";
 
 const GraficoBarras = () => {
   const {
-    itemsPeriodo: { itemsFiltrados, statusPeriodo, errorPeriodo, startDate },
+    itemsPeriodo: {
+      itemsFiltrados,
+      statusPeriodo,
+      errorPeriodo,
+      startDate,
+      endDate,
+    },
+    mesSelecionado,
+    fetchPeriodo,
   } = useTransactions();
+  const { abreModal } = useFormNew();
 
   const { receitaTotal, despesaTotal } = useMemo(() => {
     return itemsFiltrados.reduce(
@@ -33,16 +43,10 @@ const GraficoBarras = () => {
   }, [itemsFiltrados]);
 
   const nomeMes = useMemo(() => {
-    if (!itemsFiltrados.length) return "";
-
-    const referencia = startDate
-      ? parseDataISO(startDate)
-      : parseDataISO(itemsFiltrados[0].dataMovimentacao);
-
     return new Intl.DateTimeFormat("pt-BR", {
       month: "long",
-    }).format(referencia);
-  }, [itemsFiltrados, startDate]);
+    }).format(mesSelecionado);
+  }, [mesSelecionado]);
 
   const data = {
     name: nomeMes,
@@ -50,64 +54,126 @@ const GraficoBarras = () => {
     despesa: despesaTotal,
   };
 
-  const isLoading = statusPeriodo == "loading";
-  const isError = statusPeriodo == "failed";
-  const isEmpty = statusPeriodo == "succeeded" && itemsFiltrados.length == 0;
-  const hasData = statusPeriodo == "succeeded" && itemsFiltrados.length > 0;
+  const isLoading = statusPeriodo === "loading";
+  const isError = statusPeriodo === "failed";
+  const isEmpty = statusPeriodo === "succeeded" && itemsFiltrados.length === 0;
+  const hasData = statusPeriodo === "succeeded" && itemsFiltrados.length > 0;
 
   return (
     <BarContainer>
-      <Title graph="bar">
-        <p>Visão Geral</p>
-      </Title>
-      <div className="infos-container shadow">
+      <div className="chart-header">
+        <h2>Visão Geral</h2>
+        <span className="chart-month-badge">{nomeMes}</span>
+      </div>
+
+      <div className="infos-container">
         {isLoading && <Loader legenda={false} />}
 
-        {isError && <Feedback error={errorPeriodo} noButton={true} />}
+        {isError && (
+          <ChartStateBox role="alert">
+            <p className="error-msg">
+              {errorPeriodo || "Não foi possível carregar a visão geral."}
+            </p>
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => startDate && endDate && fetchPeriodo(startDate, endDate)}
+            >
+              Tentar novamente
+            </Button>
+          </ChartStateBox>
+        )}
 
-        {isEmpty && <Feedback info="Nenhum dado encontrado" noButton={true} />}
+        {isEmpty && (
+          <ChartStateBox>
+            <p>Nenhuma movimentação registrada neste período.</p>
+            <Button
+              variant="primary"
+              type="button"
+              icon="plus"
+              onClick={() => abreModal("despesa")}
+            >
+              Nova despesa
+            </Button>
+          </ChartStateBox>
+        )}
 
-        {hasData &&
-          statusPeriodo == "succeeded" &&
-          itemsFiltrados.length != 0 && (
-            <ResponsiveContainer width={150} height={200}>
-              <BarChart data={data ? [data] : []}>
-                <XAxis dataKey="name" />
-                <YAxis
-                  width={45}
-                  tick={{ fontSize: 12 }}
-                  tickFormatter={(value) =>
-                    `R$ ${value.toLocaleString("pt-BR")}`
-                  }
-                />
-                <Tooltip
-                  formatter={(value) => `R$ ${value.toLocaleString("pt-BR")}`}
-                />
-                <Bar dataKey="receita" fill={colors.verde} barSize={20} />
-                <Bar dataKey="despesa" fill={colors.vermelho} barSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
+        {hasData && (
+          <>
+            <div className="chart-area">
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart
+                  data={[data]}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="var(--border-subtle)"
+                  />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
+                    axisLine={{ stroke: "var(--border-subtle)" }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    width={64}
+                    tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(value) =>
+                      `R$ ${Number(value).toLocaleString("pt-BR")}`
+                    }
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--bg-surface)",
+                      borderColor: "var(--border-subtle)",
+                      borderRadius: "var(--radius-md)",
+                      color: "var(--text-primary)",
+                    }}
+                    formatter={(value) => formatCurrency(Number(value))}
+                  />
+                  <Bar
+                    dataKey="receita"
+                    name="Receitas"
+                    fill="var(--color-income)"
+                    radius={[6, 6, 0, 0]}
+                    barSize={28}
+                  />
+                  <Bar
+                    dataKey="despesa"
+                    name="Despesas"
+                    fill="var(--color-expense)"
+                    radius={[6, 6, 0, 0]}
+                    barSize={28}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
-        <div className="legenda-container">
-          <LegendaItem
-            label="Receitas"
-            value={receitaTotal}
-            loading={isLoading}
-            className="receita"
-          />
-          <LegendaItem
-            label="Despesas"
-            value={despesaTotal}
-            loading={isLoading}
-            className="despesa"
-          />
-          <LegendaItem
-            label="Balanço Mensal"
-            value={receitaTotal - despesaTotal}
-            loading={isLoading}
-          />
-        </div>
+            <div className="legenda-container">
+              <LegendaItem
+                label="Receitas"
+                value={receitaTotal}
+                loading={isLoading}
+                className="receita"
+              />
+              <LegendaItem
+                label="Despesas"
+                value={despesaTotal}
+                loading={isLoading}
+                className="despesa"
+              />
+              <LegendaItem
+                label="Balanço Mensal"
+                value={receitaTotal - despesaTotal}
+                loading={isLoading}
+              />
+            </div>
+          </>
+        )}
       </div>
     </BarContainer>
   );

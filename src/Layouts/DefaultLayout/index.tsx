@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "../../components/Header";
 import Sidebar from "../../components/SideBar";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Modal from "../../components/ModalContainer";
 import FormNew from "../../components/FormNew";
 import { useFormNew } from "../../contexts/FormNew/useFormNew";
@@ -18,7 +18,6 @@ const MODAL_TITLES = {
 } as const;
 
 const DefaultLayout = () => {
-  const mainRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
 
   const { fechaModal, isOpenModal } = useFormNew();
@@ -65,8 +64,8 @@ const DefaultLayout = () => {
   return (
     <>
       <Sidebar activeTab={activeTab} />
-      <div className="main" ref={mainRef}>
-        <Header activeTabs={activeTab} scrollRef={mainRef} />
+      <div className="main">
+        <Header activeTabs={activeTab} />
         <div className="col container">
           <Outlet />
         </div>

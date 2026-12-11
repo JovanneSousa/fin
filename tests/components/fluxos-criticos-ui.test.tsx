@@ -305,7 +305,7 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     });
 
     expect(
-      await screen.findByText(/Logar como visitante/i, {}, { timeout: 5000 }),
+      await screen.findByText(/Entrar como visitante/i, {}, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(chamadasFinApi).toBe(0);
   });

@@ -3,10 +3,10 @@ import TopoTabelaTransacao from "./TopoTabelaTransacao";
 
 type BaseProps = {
   isMobile: boolean;
-  isSearching: boolean;
-  fechaBusca: () => void;
+  isSearching?: boolean;
+  fechaBusca?: () => void;
   limpaBusca: () => void;
-  abreBusca: () => void;
+  abreBusca?: () => void;
   busca: string;
   setBusca: (value: string) => void;
 };
@@ -24,7 +24,6 @@ export interface TopoTabelaTransacaoProps {
   props: BaseProps & {
     changeType: (tipo: "todos" | "despesa" | "receita") => void;
     tipoFiltro: "todos" | "despesa" | "receita";
-
     setIsFilterActive: (active: boolean) => void;
     hasActiveFilters: boolean;
   };

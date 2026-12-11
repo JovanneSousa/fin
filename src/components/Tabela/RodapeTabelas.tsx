@@ -1,7 +1,6 @@
 import { RodapeTabela } from "./styles";
 import Button from "../Button";
 import type { QtdRegistros } from "../../Hooks/usePaginacao";
-import { useTheme } from "styled-components";
 
 interface RodapeProps {
   paginacao: {
@@ -10,6 +9,7 @@ interface RodapeProps {
     proximaPagina: () => void;
     paginaAnterior: () => void;
     changeQtdRegistros: (qtd: QtdRegistros) => void;
+    qtdRegistros?: QtdRegistros;
     estaNaPrimeiraPagina: boolean;
     estaNaUltimaPagina: boolean;
     linhas: {
@@ -23,9 +23,9 @@ interface RodapeProps {
 }
 
 const RodapeTabelas = ({ paginacao }: RodapeProps) => {
-  const theme = useTheme();
   const {
     changeQtdRegistros,
+    qtdRegistros = 5,
     paginaAnterior,
     primeiraPagina,
     proximaPagina,
@@ -41,10 +41,11 @@ const RodapeTabelas = ({ paginacao }: RodapeProps) => {
         <div className="input-wrapper">
           <label htmlFor="row">Linhas por página</label>
           <select
+            id="row"
+            value={qtdRegistros}
             onChange={(e) =>
               changeQtdRegistros(Number(e.target.value) as QtdRegistros)
             }
-            id="row"
           >
             <option value={5}>5</option>
             <option value={10}>10</option>
@@ -53,43 +54,54 @@ const RodapeTabelas = ({ paginacao }: RodapeProps) => {
             <option value={100}>100</option>
           </select>
         </div>
-        <p>{`${linhas.linhasAtuais.inicio} - ${linhas.linhasAtuais.fim} de ${linhas.linhasTotais}`}</p>
+        <p className="pag-counter tabular-nums">
+          {`${linhas.linhasAtuais.inicio} - ${linhas.linhasAtuais.fim} de ${linhas.linhasTotais}`}
+        </p>
       </div>
-      <div className="flex">
+
+      <div className="pag-controls">
         <Button
           disabled={estaNaPrimeiraPagina}
           className="prev"
           type="button"
+          variant="ghost"
           padding="small"
-          bgColor={theme.defaultBackgroundColor}
-          icon={"doubleLeft"}
+          icon="doubleLeft"
+          aria-label="Primeira página"
+          title="Primeira página"
           onClick={primeiraPagina}
         />
         <Button
           disabled={estaNaPrimeiraPagina}
-          className="next"
+          className="prev"
           type="button"
+          variant="ghost"
           padding="small"
-          bgColor={theme.defaultBackgroundColor}
-          icon={"left"}
+          icon="left"
+          aria-label="Página anterior"
+          title="Página anterior"
           onClick={paginaAnterior}
         />
         <Button
           disabled={estaNaUltimaPagina}
-          className="prev"
+          className="next"
           type="button"
+          variant="ghost"
           padding="small"
-          bgColor={theme.defaultBackgroundColor}
-          icon={"right"}
+          icon="right"
+          aria-label="Próxima página"
+          title="Próxima página"
           onClick={proximaPagina}
         />
         <Button
           disabled={estaNaUltimaPagina}
-          className="prev"
+          className="next"
           type="button"
+          variant="ghost"
           padding="small"
-          bgColor={theme.defaultBackgroundColor}
-          icon={"doubleRight"}
+          icon="doubleRight"
+          aria-label="Última página"
+          title="Última página"
           onClick={ultimaPagina}
         />
       </div>

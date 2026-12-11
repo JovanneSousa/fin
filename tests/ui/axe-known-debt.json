@@ -1,0 +1,66 @@
+{
+  "description": "Waivers temporários e auditáveis para dívidas legadas de WCAG 2.1 AA rastreadas na Issue #27. Cada entrada deve ser removida na respectiva Onda de adequação.",
+  "waivers": [
+    {
+      "surface": "*",
+      "theme": "*",
+      "ruleId": "color-contrast",
+      "reason": "Cores legadas de cores.ts (#57b846, #e63946, #3498db) ainda com contraste < 4.5:1 antes da migração para src/styles/tokens.ts.",
+      "wave": "Onda 1 e Onda 3 (Issue #27)"
+    },
+    {
+      "surface": "auth-login",
+      "theme": "*",
+      "ruleId": "image-alt",
+      "selector": "img",
+      "reason": "Imagem legada da Colorlib em Auth/index.tsx sem atributo alt (será removida/substituída).",
+      "wave": "Onda 2 (Issue #27)"
+    },
+    {
+      "surface": "*",
+      "theme": "*",
+      "ruleId": "label",
+      "selector": "#switch",
+      "reason": "InputToggle (switch de Modo Escuro) na Sidebar sem rótulo acessível associado.",
+      "wave": "Onda 2 (Issue #27)"
+    },
+    {
+      "surface": "transacoes",
+      "theme": "*",
+      "ruleId": "button-name",
+      "reason": "Botões icon-only de filtro (.transacao) e paginação (.prev/.next) ainda sem aria-label.",
+      "wave": "Onda 4 (Issue #27)"
+    },
+    {
+      "surface": "categorias",
+      "theme": "*",
+      "ruleId": "button-name",
+      "reason": "Botões icon-only de paginação (.prev/.next) ainda sem aria-label.",
+      "wave": "Onda 4 (Issue #27)"
+    },
+    {
+      "surface": "modal-nova-despesa",
+      "theme": "*",
+      "ruleId": "button-name",
+      "reason": "Botão fechar (icon='close') no cabeçalho de FormNew ainda sem aria-label.",
+      "wave": "Onda 1 (Issue #27)"
+    },
+    {
+      "surface": "transacoes",
+      "theme": "*",
+      "ruleId": "select-name",
+      "selector": "#tipo",
+      "reason": "Select de filtro de tipo (#tipo) em TopoTabelaTransacao ainda sem label/aria-label.",
+      "wave": "Onda 4 (Issue #27)"
+    },
+    {
+      "surface": "modal-nova-despesa",
+      "theme": "*",
+      "ruleId": "select-name",
+      "selector": "select",
+      "reason": "Select de categoria em FormDespesa ainda sem associação for/id ou aria-label.",
+      "wave": "Onda 1 (Issue #27)"
+    }
+  ],
+  "overflowWaivers": []
+}

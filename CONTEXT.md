@@ -1,6 +1,6 @@
 # CONTEXT.md — FinControl (`fin`)
 
-> **Ponto de entrada AI-First** para orientar agentes e desenvolvedores sobre arquitetura, fluxos reais, pontos de atenção e regras de entrega deste repositório.
+> **Ponto de entrada AI-First** para orientar agentes e desenvolvedores sobre arquitetura, fluxos reais, pontos de atenção, diretrizes de UI/UX ([`docs/ui-guidelines.md`](docs/ui-guidelines.md)) e regras de entrega deste repositório.
 
 ---
 
@@ -25,13 +25,16 @@ npm run preview       # Preview local do build
 npm test              # Vitest em modo watch
 npm run test:run      # Executa toda a suíte de testes uma única vez (CI)
 npm run test:coverage # Executa a suíte com relatório de cobertura V8
+npm run lint:ui-diff  # Linter Ratchet de UI/UX sobre linhas novas em src/ e index.html
+npm run test:ui       # Suíte Playwright + @axe-core/playwright (overflow, WCAG AA, screenshots)
+npm run ai:ui-gate    # AI UI Finish Gate multimodal (Gemini) sobre ui-evidence + docs/ui-guidelines.md
 ```
 
 **Regras estritas de TypeScript ([`tsconfig.app.json`](tsconfig.app.json) e [`tsconfig.test.json`](tsconfig.test.json)):**
 - `strict: true`
 - `noUnusedLocals: true` e `noUnusedParameters: true`
 - `verbatimModuleSyntax: true` (use `import type { ... }` para tipos)
-- **Sempre rode `npm run lint`, `npm run test:run` e `npm run build` antes de abrir PR** (também validados automaticamente pelo workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+- **Sempre rode `npm run lint`, `npm run lint:ui-diff`, `npm run test:run` e `npm run build` antes de abrir PR** (validados automaticamente pelos workflows [`.github/workflows/ci.yml`](.github/workflows/ci.yml) e [`.github/workflows/ui-ci-gate.yml`](.github/workflows/ui-ci-gate.yml)).
 
 ---
 
@@ -74,6 +77,7 @@ src/
 2. **Nova validação de formulário:** criar/estender schema Yup em `src/validations/`.
 3. **Novo modal de formulário:** registrar o tipo em `ModalTypes` ([`src/contexts/FormNew/FormNewContext.ts`](src/contexts/FormNew/FormNewContext.ts)) e mapear em [`src/components/FormNew/index.tsx`](src/components/FormNew/index.tsx).
 4. **Nova página autenticada:** criar em `src/pages/`, adicionar lazy route dentro de `PrivateRoute` em [`src/routes/index.tsx`](src/routes/index.tsx), adicionar tab em [`src/Utils/Enums/Tabs.ts`](src/Utils/Enums/Tabs.ts), mapear em [`src/Layouts/DefaultLayout/index.tsx`](src/Layouts/DefaultLayout/index.tsx) e linkar em [`src/components/SideBar/index.tsx`](src/components/SideBar/index.tsx).
+5. **Nova tela, modal ou alteração visual:** ler obrigatoriamente **[`docs/ui-guidelines.md`](docs/ui-guidelines.md)** antes de codar, usar os tokens híbridos (`theme.tokens.*` / `var(--*)` em [`src/styles/tokens.ts`](src/styles/tokens.ts)) sem `#hex` literais fora de `src/styles/`, garantir `tabular-nums`, acessibilidade de teclado, suporte a `light`/`dark` (`html[data-theme="dark"]`) e zero overflow mobile (`390px`/`320px`).
 
 ---
 

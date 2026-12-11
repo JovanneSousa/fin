@@ -1,4 +1,5 @@
 import type { DefaultTheme } from "styled-components";
+import { themeTokens } from "./tokens";
 
 export const lightTheme: DefaultTheme = {
   textColor: "#000",
@@ -8,6 +9,7 @@ export const lightTheme: DefaultTheme = {
   lighterGray: "#f5f5f5",
   shiningGray: "#f9f9f9",
   darkGray: "#333333",
+  tokens: themeTokens,
 };
 
 export const darkTheme: DefaultTheme = {
@@ -18,4 +20,5 @@ export const darkTheme: DefaultTheme = {
   lighterGray: "#1F1F1F",
   shiningGray: "#0A0A0A",
   darkGray: "#eaeaea",
+  tokens: themeTokens,
 };

@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "../../components/Header";
 import Sidebar from "../../components/SideBar";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Modal from "../../components/ModalContainer";
 import FormNew from "../../components/FormNew";
 import { useFormNew } from "../../contexts/FormNew/useFormNew";
@@ -9,8 +9,15 @@ import useTransactions from "../../Hooks/useTransactions";
 import { subtraiMeses, ultimoDiaMesAtual } from "../../Utils/Datas";
 import { Tabs } from "../../Utils/Enums/Tabs";
 
+const MODAL_TITLES = {
+  receita: "Nova Receita",
+  despesa: "Nova Despesa",
+  categoria: "Nova Categoria",
+  editCategoria: "Editar Categoria",
+  editTransacao: "Editar Transação",
+} as const;
+
 const DefaultLayout = () => {
-  const mainRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
 
   const { fechaModal, isOpenModal } = useFormNew();
@@ -57,13 +64,18 @@ const DefaultLayout = () => {
   return (
     <>
       <Sidebar activeTab={activeTab} />
-      <div className="main" ref={mainRef}>
-        <Header activeTabs={activeTab} scrollRef={mainRef} />
+      <div className="main">
+        <Header activeTabs={activeTab} />
         <div className="col container">
           <Outlet />
         </div>
       </div>
-      <Modal onClose={fechaModal} isOpen={isOpenModal !== null}>
+      <Modal
+        onClose={fechaModal}
+        isOpen={isOpenModal !== null}
+        title={isOpenModal ? MODAL_TITLES[isOpenModal] : undefined}
+        maxWidth="480px"
+      >
         {isOpenModal && <FormNew onClose={fechaModal} typeForm={isOpenModal} />}
       </Modal>
     </>

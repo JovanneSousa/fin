@@ -10,7 +10,6 @@ import { StyledIconForm } from "../Formulario/styles";
 import { faCalculator, faTags } from "@fortawesome/free-solid-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import { colors } from "../../styles/cores";
 import type { Transacao } from "../../Store/reducers/transactions";
 
 interface TransacaoDetailsProps {
@@ -90,7 +89,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
           <label htmlFor="edit-descript">Descrição</label>
 
           {isEditing ? (
-            <input id="descript" type="text" {...register("description")} />
+            <input id="edit-descript" type="text" {...register("description")} />
           ) : (
             <div className="input-span">{selected?.titulo}</div>
           )}
@@ -101,6 +100,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
           <label htmlFor="edit-value">Valor</label>
           <input
             id="edit-value"
+            className="tabular-nums"
             type="text"
             {...register("amount")}
             disabled={!isEditing}
@@ -181,28 +181,26 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
         <div className="button-container">
           <Button
             padding="small"
-            bgColor={isEditing ? colors.vermelho : colors.azul}
+            variant="secondary"
             type="button"
-            children={isEditing ? "Cancelar" : "Voltar"}
             onClick={isEditing ? () => setIsEditing(false) : onClose}
-          />
+          >
+            {isEditing ? "Cancelar" : "Voltar"}
+          </Button>
           {isEditing ? (
+            <Button padding="small" variant="primary" type="submit">
+              Salvar
+            </Button>
+          ) : (
             <Button
               padding="small"
-              bgColor={colors.verde}
-              type="submit"
-              children="Salvar"
-            />
-          ) : null}
-          {!isEditing ? (
-            <Button
-              padding="small"
-              bgColor={colors.laranja}
-              children="Editar"
+              variant="primary"
               type="button"
               onClick={() => setIsEditing(true)}
-            />
-          ) : null}
+            >
+              Editar
+            </Button>
+          )}
         </div>
       </Formulario>
     </>

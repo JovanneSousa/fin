@@ -1,22 +1,17 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Button from "../../Button";
 import Seletor from "../../Seletor";
-import { StyledIcon, StyledTopoTabela } from "../styles";
+import { SearchFieldWrapper, StyledTopoTabela } from "../styles";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
 import type { TopoTabelaTransacaoProps } from ".";
-import { useTheme } from "styled-components";
-import { colors } from "../../../styles/cores";
 
 const TopoTabelaTransacao = ({
   props: {
     changeType,
-    fechaBusca,
     limpaBusca,
     isMobile,
-    isSearching,
     tipoFiltro,
-    abreBusca,
-
     busca,
     setIsFilterActive,
     hasActiveFilters,
@@ -25,13 +20,13 @@ const TopoTabelaTransacao = ({
   tipo,
 }: TopoTabelaTransacaoProps) => {
   const { abreModal } = useFormNew();
-  const theme = useTheme();
   const temBuscaAtiva = busca.trim().length > 0;
 
-  const button = {
+  const quickCreateButton = {
     receita: (
       <Button
-        bgColor={colors.verde}
+        className="toolbar-cta"
+        variant="primary"
         padding="small"
         type="button"
         icon="plus"
@@ -42,7 +37,8 @@ const TopoTabelaTransacao = ({
     ),
     despesa: (
       <Button
-        bgColor={colors.vermelho}
+        className="toolbar-cta"
+        variant="danger"
         padding="small"
         type="button"
         icon="plus"
@@ -54,73 +50,77 @@ const TopoTabelaTransacao = ({
   };
 
   return (
-    <StyledTopoTabela
-      isMobile={isMobile}
-      isSearching={isSearching || temBuscaAtiva}
-      onClick={fechaBusca}
-      page={tipo}
-    >
-      <div className="tipo">
-        <div
-          className={`input-wrapper seletor ${!isMobile || (isMobile && !isSearching) ? "" : "hidden"}`}
-        >
-          <select
-            className={tipoFiltro}
-            onChange={(e) =>
-              changeType(e.target.value as "todos" | "despesa" | "receita")
-            }
-            id="tipo"
-          >
-            <option value="todos">Todos</option>
-            <option value="despesa">Despesas</option>
-            <option value="receita">Receitas</option>
-          </select>
-        </div>
-        <div className="button-container">
-          {tipoFiltro !== "todos" && !isMobile && button[tipoFiltro]}
-          <div
-            className={`input-wrapper seletor ${!(isMobile && isSearching) ? "" : "hidden"}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Button
-              className="transacao"
-              onClick={() => setIsFilterActive(true)}
-              bgColor={hasActiveFilters ? colors.verde : theme.lightGray}
-              icon="filter"
-            />
+    <StyledTopoTabela page={tipo}>
+      <div className="toolbar-row">
+        <div className="toolbar-left">
+          <div className="input-wrapper type-select-wrapper">
+            <select
+              id="tipo"
+              aria-label="Filtrar transações por tipo"
+              value={tipoFiltro}
+              onChange={(e) =>
+                changeType(e.target.value as "todos" | "despesa" | "receita")
+              }
+            >
+              <option value="todos">Todos</option>
+              <option value="despesa">Despesas</option>
+              <option value="receita">Receitas</option>
+            </select>
           </div>
-          <div
-            className="input-wrapper"
-            onClick={(e) => {
-              e.stopPropagation();
-              abreBusca();
-            }}
-          >
+
+          <Button
+            className="transacao"
+            type="button"
+            variant={hasActiveFilters ? "primary" : "secondary"}
+            icon="filter"
+            aria-label={
+              hasActiveFilters
+                ? "Filtros avançados (ativos)"
+                : "Filtros avançados"
+            }
+            title={
+              hasActiveFilters
+                ? "Filtros avançados (ativos)"
+                : "Filtros avançados"
+            }
+            onClick={() => setIsFilterActive(true)}
+          />
+        </div>
+
+        <div className="toolbar-right">
+          {tipoFiltro !== "todos" && !isMobile && quickCreateButton[tipoFiltro]}
+
+          <SearchFieldWrapper>
             <input
               className="search"
               id="busca"
               type="text"
+              aria-label="Pesquisar transações por descrição, categoria ou valor"
               placeholder="Pesquise por descrição, categoria ou valor"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
             {temBuscaAtiva ? (
-              <StyledIcon
+              <button
+                type="button"
+                className="search-clear-btn"
+                aria-label="Limpar busca"
                 title="Limpar busca"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  limpaBusca();
-                }}
-                icon={faXmark}
-              />
+                onClick={limpaBusca}
+              >
+                <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+              </button>
             ) : (
-              <label htmlFor="busca">
-                <StyledIcon icon={faMagnifyingGlass} />
-              </label>
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="search-indicator"
+                aria-hidden="true"
+              />
             )}
-          </div>
+          </SearchFieldWrapper>
         </div>
       </div>
+
       <Seletor page={tipo} />
     </StyledTopoTabela>
   );

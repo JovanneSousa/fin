@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCalendarDays, faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import type { BaseSeletorProps } from ".";
 import { SeletorSection } from "./styles";
 import Button from "../Button";
 import ButtonPill from "../ButtonPill";
-import { useTheme } from "styled-components";
+import { primeiroDiaMes, ultimoDiaMes } from "../../Utils/Datas";
 
 const MESES = [
   "Jan",
@@ -20,59 +22,120 @@ const MESES = [
   "Dez",
 ];
 
+interface SeletorTransacaoProps extends BaseSeletorProps {
+  variant?: "dashboard" | "table";
+}
+
 const SeletorTransacao = ({
   mesSelecionado,
   handle,
   filtros,
-}: BaseSeletorProps) => {
-  const theme = useTheme();
+  variant = "table",
+}: SeletorTransacaoProps) => {
   const [isSelecting, setIsSelecting] = useState(false);
 
   const { onNextMonth, onNextYear, onPrevMonth, onPrevYear } = handle;
-  const { onSelectMonth } = filtros;
+  const { onSelectMonth, aplicarPeriodo } = filtros;
+
+  const hoje = new Date();
+  const isMesAtual =
+    mesSelecionado.getFullYear() === hoje.getFullYear() &&
+    mesSelecionado.getMonth() === hoje.getMonth();
+
+  const irParaMesAtual = () => {
+    aplicarPeriodo(primeiroDiaMes(hoje), ultimoDiaMes(hoje));
+    setIsSelecting(false);
+  };
 
   return (
     <SeletorSection
       isSelecting={isSelecting}
-      page="transacoes"
-      positionTitle="center"
+      page={variant === "dashboard" ? "default" : "transacoes"}
+      positionTitle={variant === "dashboard" ? "space-between" : "center"}
     >
-      <div className="title-mes">
-        <Button
-          className="prev"
-          padding="small"
-          type="button"
-          icon="left"
-          bgColor={theme.lightGray}
-          onClick={isSelecting ? onPrevYear : onPrevMonth}
-        />
+      <div className="selector-bar">
+        {variant === "dashboard" && (
+          <div className="period-context">
+            <span className="period-label">Período do painel</span>
+            <p className="period-hint">
+              Receita, Despesa, Balanço e gráficos mensais
+            </p>
+          </div>
+        )}
 
-        <p onClick={() => setIsSelecting(!isSelecting)}>
-          {isSelecting ? (
-            mesSelecionado.getFullYear()
-          ) : (
-            <>
-              <strong>
-                {mesSelecionado.toLocaleString("pt-BR", { month: "long" })}
-              </strong>{" "}
-              de {mesSelecionado.getFullYear()}
-            </>
+        <div className="title-mes">
+          <Button
+            className="prev"
+            padding="small"
+            type="button"
+            variant="ghost"
+            icon="left"
+            aria-label={isSelecting ? "Ano anterior" : "Mês anterior"}
+            title={isSelecting ? "Ano anterior" : "Mês anterior"}
+            onClick={isSelecting ? onPrevYear : onPrevMonth}
+          />
+
+          <button
+            type="button"
+            className={`month-trigger ${isSelecting ? "is-open" : ""}`}
+            aria-expanded={isSelecting}
+            onClick={() => setIsSelecting((prev) => !prev)}
+          >
+            <FontAwesomeIcon
+              icon={faCalendarDays}
+              className="calendar-icon"
+              aria-hidden="true"
+            />
+            <span className="tabular-nums">
+              {isSelecting ? (
+                mesSelecionado.getFullYear()
+              ) : (
+                <>
+                  <strong>
+                    {mesSelecionado.toLocaleString("pt-BR", { month: "long" })}
+                  </strong>{" "}
+                  de {mesSelecionado.getFullYear()}
+                </>
+              )}
+            </span>
+            <FontAwesomeIcon
+              icon={faChevronDown}
+              className="chevron-icon"
+              aria-hidden="true"
+            />
+          </button>
+
+          <Button
+            className="next"
+            padding="small"
+            type="button"
+            variant="ghost"
+            icon="right"
+            aria-label={isSelecting ? "Próximo ano" : "Próximo mês"}
+            title={isSelecting ? "Próximo ano" : "Próximo mês"}
+            onClick={isSelecting ? onNextYear : onNextMonth}
+          />
+
+          {!isMesAtual && (
+            <Button
+              className="current-month-btn"
+              padding="small"
+              type="button"
+              variant="secondary"
+              onClick={irParaMesAtual}
+            >
+              Mês atual
+            </Button>
           )}
-        </p>
-
-        <Button
-          className="next"
-          padding="small"
-          type="button"
-          icon="right"
-          bgColor={theme.lightGray}
-          onClick={isSelecting ? onNextYear : onNextMonth}
-        />
+        </div>
       </div>
-      <div className="month-container">
+
+      <div className="month-container" aria-hidden={!isSelecting}>
         {MESES.map((m, i) => (
           <ButtonPill
             className={`months ${mesSelecionado.getMonth() === i ? "is-active" : ""}`}
+            aria-pressed={mesSelecionado.getMonth() === i}
+            tabIndex={isSelecting ? 0 : -1}
             key={m}
             onClick={() => {
               onSelectMonth(i);

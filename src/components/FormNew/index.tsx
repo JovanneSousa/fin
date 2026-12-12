@@ -1,7 +1,6 @@
 import { NewSection } from "./styles";
 import Loader from "../Loader";
 import Feedback, { type FeedbackMessageType } from "../Feedback";
-import Button from "../Button";
 import FormCategoria from "./FormCategoria";
 import FormDespesa from "./FormDespesa";
 import FormReceita from "./FormReceita";
@@ -9,7 +8,6 @@ import EditCategory from "./EditCategory";
 import EditTransaction from "./EditTransaction";
 import useTransactions from "../../Hooks/useTransactions";
 import useCategory from "../../Hooks/useCategory";
-import { useTheme } from "styled-components";
 
 interface FormNewProps {
   typeForm:
@@ -35,7 +33,6 @@ export interface ChildrenFormProps {
 }
 
 const FormNew = ({ typeForm, onClose }: FormNewProps) => {
-  const theme = useTheme();
   const tamanhoForm = "small";
   const Form = {
     categoria: <FormCategoria />,
@@ -46,14 +43,6 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
   };
   const { itemById, transacaoCreate, transacaoUpdate } = useTransactions();
   const { itemById: categoriaPorId, atualizaCategoria, create } = useCategory();
-
-  const title = {
-    receita: "Nova Receita",
-    despesa: "Nova Despesa",
-    categoria: "Nova Categoria",
-    editCategoria: "Editar Categoria",
-    editTransacao: "Editar Transação",
-  };
 
   const statusesWhitoutSuccess: StateType[] = [
     { state: itemById, typeMessage: { transactions: "fetch" } },
@@ -69,12 +58,10 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
 
   const statuses = [...statusesWhithSuccess, ...statusesWhitoutSuccess];
 
-  // Erros
   const isError = statuses.some((s) => s.state.status == "failed");
   const errorStatus = statuses.find((s) => s.state.status == "failed");
   const errorMessage = statuses.find((s) => s.state.error)?.state.error;
 
-  // Sucessos
   const isSuccess = statusesWhithSuccess.some(
     (s) => s.state.status == "succeeded",
   );
@@ -82,7 +69,6 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
   const successMessage = statusesWhithSuccess.find((s) => s.state.success)
     ?.state.success;
 
-  // Loading
   const isLoading = statuses.some((s) => s.state.status == "loading");
 
   const tipoMensagem: FeedbackMessageType | undefined =
@@ -91,23 +77,11 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
   return (
     <NewSection>
       <div className="padding">
-        <div className="flex">
-          <p className="new-title">{title[typeForm]}</p>
-          <Button
-            onClick={onClose}
-            bgColor={theme.defaultBackgroundColor}
-            padding="small"
-            type="button"
-            icon="close"
-          />
-        </div>
-
         {isError ? (
           <Feedback
             typeMessage={tipoMensagem}
             type="form"
             error={errorMessage}
-            className="teste"
           />
         ) : isSuccess ? (
           <Feedback

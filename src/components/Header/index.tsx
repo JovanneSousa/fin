@@ -1,21 +1,25 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faMoon,
+  faRightFromBracket,
+  faSun,
+} from "@fortawesome/free-solid-svg-icons";
 import { HeaderSection } from "./styles";
-import { useEffect, useRef, useState } from "react";
 import Button from "../Button";
-import { colors } from "../../styles/cores";
 import { logout } from "../../Store/reducers/auth";
-import { useDispatch } from "react-redux";
+import { toggleTheme } from "../../Store/reducers/theme";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import type { AppDispatch } from "../../Store";
+import type { AppDispatch, RootReducer } from "../../Store";
 import useUser from "../../Hooks/useUser";
 import SkeletonCustom from "../SkeletonCustom";
 import type { Tabs } from "../../Utils/Enums/Tabs";
 
 interface HeaderProps {
-  scrollRef: React.RefObject<HTMLDivElement | null>;
   activeTabs: Tabs;
 }
 
-const texto = {
+const texto: Record<Tabs, string> = {
   dashboard: "Dashboard",
   planejamento: "Planejamento",
   categorias: "Categorias",
@@ -23,59 +27,58 @@ const texto = {
   relatorios: "Relatórios",
 };
 
-const Header = ({ scrollRef, activeTabs }: HeaderProps) => {
+const Header = ({ activeTabs }: HeaderProps) => {
   const { fetch } = useUser();
-
-  const nome =
-    fetch.status == "loading" ? (
-      <SkeletonCustom />
-    ) : (
-      <p>
-        Olá, <span>{fetch.user?.nome}</span>
-      </p>
-    );
-
+  const { dark } = useSelector((state: RootReducer) => state.theme);
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
+
   const deslogar = () => {
     dispatch(logout());
     navigate("/auth", { replace: true });
   };
 
-  const [show, setShow] = useState(true);
-  const lastScrollY = useRef(0);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    lastScrollY.current = el.scrollTop;
-
-    const handleScroll = () => {
-      const currentScrollY = el.scrollTop;
-
-      setShow(currentScrollY < lastScrollY.current);
-      lastScrollY.current = currentScrollY;
-    };
-    el.addEventListener("scroll", handleScroll);
-    return () => el.removeEventListener("scroll", handleScroll);
-  }, [scrollRef]);
-
   return (
-    <HeaderSection className={show ? "show" : "hide"}>
+    <HeaderSection>
       <div className="container">
-        <div>
-          <p className="title">{texto[activeTabs]}</p>
-          {nome}
+        <div className="header-heading">
+          <h1 className="page-title">{texto[activeTabs]}</h1>
+          {fetch.status === "loading" ? (
+            <SkeletonCustom altura="16px" largura="128px" />
+          ) : (
+            <p className="greeting">
+              Olá, <strong>{fetch.user?.nome}</strong>
+            </p>
+          )}
         </div>
 
-        <Button
-          bgColor={colors.azul}
-          padding="small"
-          type="button"
-          children="Logout"
-          onClick={deslogar}
-        />
+        <div className="header-actions">
+          <Button
+            className="header-theme-btn"
+            variant="ghost"
+            padding="small"
+            type="button"
+            aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"}
+            title={dark ? "Modo claro" : "Modo escuro"}
+            onClick={() => dispatch(toggleTheme())}
+          >
+            <FontAwesomeIcon
+              icon={dark ? faSun : faMoon}
+              aria-hidden="true"
+            />
+          </Button>
+
+          <Button
+            className="header-logout-btn"
+            variant="ghost"
+            padding="small"
+            type="button"
+            onClick={deslogar}
+          >
+            <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
+            <span>Sair</span>
+          </Button>
+        </div>
       </div>
     </HeaderSection>
   );

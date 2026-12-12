@@ -1,14 +1,13 @@
 import styled from "styled-components";
 import { breakpoints } from "../../styles/utilStyles";
-import { colors } from "../../styles/cores";
 
 export const ContainerDetails = styled.div`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
-  width: 450px;
+  background-color: var(--bg-surface);
+  width: 100%;
 
   p {
-    font-size: 20px;
-    font-weight: bold;
+    font-size: 18px;
+    font-weight: 600;
     text-align: center;
   }
 
@@ -17,69 +16,62 @@ export const ContainerDetails = styled.div`
 
     &.is-editing {
       input {
-        background-color: ${({ theme }) => theme.lighterGray};
-        border: 1px solid ${({ theme }) => theme.lightGray};
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
       }
     }
   }
 
-  @media (max-width: ${breakpoints.tablet}) {
-    width: 100%;
-  }
-
   .button-container {
     display: flex;
-    gap: 10px;
+    gap: var(--space-3);
   }
 `;
 
 export const NewSection = styled.section`
-  background-color: ${({ theme }) => theme.defaultBackgroundColor};
-  border-radius: 16px;
-  transition: height ease 0.3s;
-  max-width: 100%;
-  width: 450px;
+  background-color: var(--bg-surface);
+  width: 100%;
   position: relative;
-
-  span {
-    &:hover {
-      opacity: 0.6;
-    }
-  }
 
   .items,
   .all-items {
-    padding: 16px 0;
+    padding: var(--space-3) 0;
     width: 100%;
     display: flex;
-    gap: 8px;
-    justify-content: space-between;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: flex-start;
 
-    button {
+    button.more-picker-btn {
       border-radius: 50%;
       width: 36px;
       height: 36px;
+      min-width: 36px;
+      padding: 0;
+      margin: 0;
     }
 
     .all-items {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       position: absolute;
       top: 0;
       left: 0;
       width: auto;
-      padding: 16px;
-      border-radius: 16px;
-      z-index: 1;
-      background-color: ${({ theme }) => theme.lighterGray};
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      z-index: var(--z-dropdown);
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-lg);
 
       opacity: 0;
       pointer-events: none;
       transform: translateY(-8px);
       transition:
-        opacity 0.25s ease,
-        transform 0.25s ease,
-        visibility 0.25s ease;
+        opacity var(--transition-normal),
+        transform var(--transition-normal),
+        visibility var(--transition-normal);
       visibility: hidden;
 
       &.is-visible {
@@ -93,52 +85,51 @@ export const NewSection = styled.section`
 
   .items {
     position: relative;
-    height: 68px;
+    min-height: 60px;
   }
 
   .type {
-    margin: 16px 0;
+    margin: var(--space-4) 0;
   }
 
   label {
     font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
   }
 
   .button-wrapper {
     display: flex;
     justify-content: space-between;
-    gap: 20px;
+    gap: var(--space-4);
   }
 
   .flex {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding-bottom: 16px;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
 
     .flex {
       padding: 0;
     }
 
-    p {
-      font-size: 20px;
-      font-weight: bold;
-    }
-
     .label {
       font-size: 14px;
-      font-weight: normal;
-      align-self: self-start;
-    }
-
-    button {
-      max-width: 44px;
-      margin: 0;
-      color: ${colors.preto};
-      align-self: self-end;
+      font-weight: 500;
+      color: var(--text-secondary);
+      align-self: flex-start;
     }
 
     &.column {
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      gap: var(--space-2);
+    }
+
+    @media (max-width: ${breakpoints.tablet}) {
       flex-direction: column;
     }
   }
@@ -147,12 +138,10 @@ export const NewSection = styled.section`
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    padding: 24px;
-    height: 100%;
-    justify-content: space-around;
+    padding: var(--space-5) var(--space-6) var(--space-6);
 
     @media (max-width: ${breakpoints.tablet}) {
-      padding: 16px;
+      padding: var(--space-4);
     }
   }
 `;

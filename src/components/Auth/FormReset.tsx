@@ -1,12 +1,13 @@
 import { useForm } from "react-hook-form";
 import type { AuthPageProps } from ".";
 import Formulario from "../Formulario";
+import { StyledIconForm } from "../Formulario/styles";
+import { faLock } from "@fortawesome/free-solid-svg-icons";
 import { resetPassSchema } from "../../validations/ResetPassSchema";
 import * as yup from "yup";
 import Button from "../Button";
 import useAuth from "../../Hooks/useAuth";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { colors } from "../../styles/cores";
 
 export type ResetPassFormData = yup.InferType<typeof resetPassSchema>;
 
@@ -31,32 +32,42 @@ const FormReset = ({ resetPassData }: AuthPageProps) => {
   };
 
   return (
-    <Formulario size="default" onSubmit={handleSubmit(onSubmit)}>
+    <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
       <div className="input-wrapper">
+        <label htmlFor="reset-password">Nova senha</label>
         <input
+          id="reset-password"
           type="password"
-          placeholder="Nova senha"
+          placeholder="Digite a nova senha"
+          autoComplete="new-password"
           {...registerInput("password")}
         />
-        <i className="fa fa-lock" aria-hidden="true"></i>
+        <StyledIconForm size="small" icon={faLock} aria-hidden="true" />
         <span>{errors.password?.message}</span>
       </div>
+
       <div className="input-wrapper">
+        <label htmlFor="reset-confirm">Confirmar nova senha</label>
         <input
+          id="reset-confirm"
           type="password"
-          placeholder="Confirme a nova senha"
+          placeholder="Repita a nova senha"
+          autoComplete="new-password"
           {...registerInput("confirmPassword")}
         />
-        <i className="fa fa-lock" aria-hidden="true"></i>
-        <span className="error-span">{errors.confirmPassword?.message}</span>
+        <StyledIconForm size="small" icon={faLock} aria-hidden="true" />
+        <span>{errors.confirmPassword?.message}</span>
       </div>
-      <Button
-        padding="big"
-        bgColor={colors.verde}
-        children="Salvar"
-        type="submit"
-      />{" "}
-      {error && <span className="error-message-span">{error}</span>}
+
+      <Button padding="medium" variant="primary" type="submit">
+        Salvar nova senha
+      </Button>
+
+      {error && (
+        <span className="auth-error" role="alert">
+          {error}
+        </span>
+      )}
     </Formulario>
   );
 };

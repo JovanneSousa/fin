@@ -1,50 +1,186 @@
 import styled from "styled-components";
-import { colors } from "../../styles/cores";
 import { breakpoints } from "../../styles/utilStyles";
+import type { CardTone } from "./CardConfig";
 
-export const CardStyled = styled.div`
-  border-radius: 16px;
-  padding: 12px 16px;
-  box-shadow: ${colors.shadow};
-  display: flex;
-  justify-content: space-between;
+const toneTextMap: Record<CardTone, string> = {
+  income: "var(--color-income)",
+  expense: "var(--color-expense)",
+  balance: "var(--color-balance)",
+};
+
+const toneBgMap: Record<CardTone, string> = {
+  income: "var(--color-income-soft)",
+  expense: "var(--color-expense-soft)",
+  balance: "var(--color-balance-soft)",
+};
+
+export const CardIconBadge = styled.div<{ $tone: CardTone }>`
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  font-size: 15px;
+  background-color: ${({ $tone }) => toneBgMap[$tone]};
+  color: ${({ $tone }) => toneTextMap[$tone]};
 
-  .content {
+  @media (max-width: ${breakpoints.tablet}) {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+  }
+`;
+
+export const CardStyled = styled.article<{
+  $isPrimary: boolean;
+  $tone: CardTone;
+}>`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: ${({ $isPrimary, $tone }) =>
+    $isPrimary
+      ? `3px solid ${toneTextMap[$tone]}`
+      : "1px solid var(--border-subtle)"};
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  transition: border-color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--border-strong);
+    border-left-color: ${({ $isPrimary, $tone }) =>
+      $isPrimary ? toneTextMap[$tone] : "var(--border-strong)"};
+  }
+
+  .card-skeleton {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
     width: 100%;
+
+    .skeleton-meta {
+      flex: 1;
+      gap: 6px;
+    }
+
+    .skeleton-icon {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: ${breakpoints.tablet}) {
+      gap: var(--space-2);
+
+      .skeleton-icon {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+      }
+    }
   }
 
-  &.receita {
-    background-color: color-mix(in srgb, ${colors.verde} 20%, ${({ theme }) => theme.defaultBackgroundColor});
-    border: 1px solid ${colors.verde};
+  .card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-2);
   }
-  &.despesa {
-    background-color: color-mix(in srgb, ${colors.vermelho} 20%, ${({ theme }) => theme.defaultBackgroundColor});
-    border: 1px solid ${colors.vermelho};
+
+  .card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
-  &.saldo {
-    background-color: color-mix(in srgb, ${colors.azul} 20%, ${({ theme }) => theme.defaultBackgroundColor});
-    border: 1px solid ${colors.azul};
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    line-height: 1.25;
+  }
+
+  .card-scope {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
   }
 
   .valor {
     font-size: 22px;
-    font-weight: 500;
-    color: ${({ theme }) => theme.textColor};
-    margin: 8px 0;
+    font-weight: 700;
+    line-height: 1.2;
+    color: ${({ $tone, $isPrimary }) =>
+      $isPrimary ? "var(--text-primary)" : toneTextMap[$tone]};
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
 
-  p {
-    font-size: 14px;
-    color: ${({ theme }) => theme.gray};
+  &.balanco .valor {
+    color: var(--text-primary);
+  }
+
+  .card-error {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .error-text {
+      font-size: 13px;
+      color: var(--color-expense);
+      font-weight: 500;
+    }
+
+    .retry-btn {
+      width: auto;
+      align-self: flex-start;
+      margin: 0;
+      padding: var(--space-1) var(--space-2);
+      font-size: 12px;
+    }
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    padding: 8px 16px;
+    padding: var(--space-3);
+    gap: var(--space-2);
+
+    .card-title {
+      font-size: 12px;
+    }
+
+    .card-scope {
+      font-size: 10px;
+      padding: 2px 6px;
+    }
 
     .valor {
-      font-size: 16px;
+      font-size: 15px;
     }
   }
 `;

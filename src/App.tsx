@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
 import Rotas from "./routes";
@@ -10,6 +11,10 @@ import { type RootReducer } from "./Store";
 
 function App() {
   const { dark } = useSelector((state: RootReducer) => state.theme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
 
   return (
     <ThemeProvider theme={dark ? darkTheme : lightTheme}>

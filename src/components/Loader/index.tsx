@@ -1,4 +1,5 @@
 import { OrbitProgress } from "react-loading-indicators";
+import { useTheme } from "styled-components";
 import { colors } from "../../styles/cores";
 import { ContainerLoader } from "./styles";
 
@@ -8,9 +9,19 @@ interface LoaderProps {
 }
 
 const Loader = ({ legenda = true, type = "default" }: LoaderProps) => {
+  const theme = useTheme();
+  const spinnerColor = theme?.loaderColor ?? colors.verde;
+
   return (
-    <ContainerLoader className={`${type == "form" && "feedback-container"}`}>
-      <OrbitProgress variant="track-disc" color={colors.rosa} size="medium" />
+    <ContainerLoader
+      $variant={type}
+      className={type === "form" ? "feedback-container" : undefined}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label={!legenda ? "Carregando..." : undefined}
+    >
+      <OrbitProgress variant="track-disc" color={spinnerColor} size="medium" />
       {legenda && <p>Carregando...</p>}
     </ContainerLoader>
   );

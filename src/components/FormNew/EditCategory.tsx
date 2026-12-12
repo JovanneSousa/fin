@@ -12,13 +12,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import useCategory from "../../Hooks/useCategory";
 import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
-import { colors } from "../../styles/cores";
-import { useTheme } from "styled-components";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 
 const EditCategory = () => {
-  const theme = useTheme();
-
   const colorRef = useRef<HTMLDivElement | null>(null);
   const iconRef = useRef<HTMLDivElement | null>(null);
 
@@ -158,7 +154,10 @@ const EditCategory = () => {
             <p className="label">Cor da categoria:</p>
             {corIsLoading && (
               <div className="items">
-                <SkeletonCustom />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
               </div>
             )}
 
@@ -200,12 +199,16 @@ const EditCategory = () => {
                     ))}
                 </div>
                 <Button
+                  className="more-picker-btn"
+                  type="button"
                   padding="small"
+                  variant="secondary"
+                  aria-label="Mais opções de cor"
+                  title="Mais cores"
                   onClick={() => {
                     setIsColorSelectorVisible(true);
                     setIsIconSelectorVisible(false);
                   }}
-                  bgColor={theme.lightGray}
                   icon="plus"
                 />
               </div>
@@ -218,7 +221,10 @@ const EditCategory = () => {
 
             {iconeIsLoading && (
               <div className="items">
-                <SkeletonCustom />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
               </div>
             )}
 
@@ -253,12 +259,16 @@ const EditCategory = () => {
                   ))}
                 </div>
                 <Button
+                  className="more-picker-btn"
+                  type="button"
                   padding="small"
+                  variant="secondary"
+                  aria-label="Mais opções de ícone"
+                  title="Mais ícones"
                   onClick={() => {
                     setIsIconSelectorVisible(true);
                     setIsColorSelectorVisible(false);
                   }}
-                  bgColor={theme.lightGray}
                   icon="plus"
                 />
               </div>
@@ -266,7 +276,7 @@ const EditCategory = () => {
           </div>
         </div>
 
-        <Button padding="small" bgColor={colors.verde} type="submit">
+        <Button padding="small" variant="primary" type="submit">
           Atualizar Categoria
         </Button>
       </Formulario>

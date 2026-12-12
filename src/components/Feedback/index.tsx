@@ -1,9 +1,5 @@
-import {
-  FontAwesomeIcon,
-  FontAwesomeIcon as FontAwesomeIconSucess,
-} from "@fortawesome/react-fontawesome";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faCompass } from "@fortawesome/free-regular-svg-icons";
-import { FontAwesomeIcon as FontAwesomeIconError } from "@fortawesome/react-fontawesome";
 import { faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 import { ContainerFeedback, ProgressBar } from "./styles";
 import { useDispatch } from "react-redux";
@@ -22,8 +18,6 @@ import {
   limpaUpdateError,
 } from "../../Store/reducers/transactions";
 import Button from "../Button";
-import { colors } from "../../styles/cores";
-import { useTheme } from "styled-components";
 
 type FeedbackProps = {
   success?: string;
@@ -49,11 +43,15 @@ export const Feedback = ({
   typeMessage,
   className,
 }: FeedbackProps) => {
-  const theme = useTheme();
-
   const dispatch = useDispatch<AppDispatch>();
   const duration = success ? 3000 : error ? 5000 : 10000;
   const [progress, setProgress] = useState(100);
+
+  const tone: "success" | "info" | "error" = success
+    ? "success"
+    : info
+      ? "info"
+      : "error";
 
   const limpaMensagem = useMemo(
     () => ({
@@ -110,45 +108,44 @@ export const Feedback = ({
     }
   }, [progress, dispatch, typeMessage, limpaMensagem]);
 
+  const iconDef =
+    tone === "success"
+      ? faCircleCheck
+      : tone === "info"
+        ? faCompass
+        : faCircleXmark;
+
+  const message = success ?? info ?? error;
+
   return (
     <ContainerFeedback
-      className={`${type == "form" && "feedback-container"} ${className}`}
+      $variant={type}
+      $tone={tone}
+      role={tone === "error" ? "alert" : "status"}
+      aria-live={tone === "error" ? "assertive" : "polite"}
+      className={className}
     >
-      {noButton === false ? (
-        <Button
-          bgColor={theme.lightGray}
-          padding="small"
-          type="button"
-          onClick={() => limpaMensagens()}
-          icon="close"
-        />
-      ) : null}
-      {success ? (
-        <FontAwesomeIconSucess
-          style={{ color: colors.verde }}
-          size="6x"
-          icon={faCircleCheck}
-        />
-      ) : info ? (
+      <div className="feedback-body">
         <FontAwesomeIcon
-          icon={faCompass}
-          size="6x"
-          style={{ color: colors.azul }}
+          className={`feedback-icon ${tone}`}
+          size={type === "form" ? "lg" : "2x"}
+          icon={iconDef}
+          aria-hidden="true"
         />
-      ) : (
-        <FontAwesomeIconError
-          icon={faCircleXmark}
-          style={{ color: colors.vermelho }}
-          size="6x"
-        />
-      )}
-      {success ? (
-        <span className="success">{success}</span>
-      ) : info ? (
-        <span className="info">{info}</span>
-      ) : (
-        <span className="error">{error}</span>
-      )}
+        <span className={`feedback-message ${tone}`}>{message}</span>
+        {!noButton && (
+          <Button
+            className="feedback-close"
+            variant="ghost"
+            padding="small"
+            type="button"
+            aria-label="Fechar aviso"
+            title="Fechar aviso"
+            onClick={limpaMensagens}
+            icon="close"
+          />
+        )}
+      </div>
 
       {(success || error) && !noButton ? (
         <ProgressBar progress={progress} type={success ? "success" : "error"} />
@@ -156,4 +153,5 @@ export const Feedback = ({
     </ContainerFeedback>
   );
 };
+
 export default Feedback;

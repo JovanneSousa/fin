@@ -26,6 +26,7 @@ const InputToggle = ({
           checked={dark}
           type="checkbox"
           id="switch"
+          aria-label={label || "Alternar modo escuro"}
         />
         <span className="slider shadow"></span>
       </label>

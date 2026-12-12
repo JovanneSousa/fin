@@ -14,8 +14,12 @@ const LegendaItem = ({ label, loading, value, className }: LegendItemProps) => {
   return (
     <LegendItemStyled>
       <p>{label}</p>
-      <span className={className}>
-        {loading ? <SkeletonCustom /> : formatCurrency(value ?? 0)}
+      <span className={`tabular-nums ${className ?? ""}`}>
+        {loading ? (
+          <SkeletonCustom altura="18px" largura="84px" />
+        ) : (
+          formatCurrency(value ?? 0)
+        )}
       </span>
     </LegendItemStyled>
   );

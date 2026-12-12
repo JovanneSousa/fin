@@ -10,8 +10,6 @@ import useCategory from "../../Hooks/useCategory";
 import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import { colors } from "../../styles/cores";
-import { useTheme } from "styled-components";
 
 type CategoriaFormData = {
   name: string;
@@ -21,8 +19,6 @@ type CategoriaFormData = {
 };
 
 const FormCategoria = () => {
-  const theme = useTheme();
-
   const colorRef = useRef<HTMLDivElement | null>(null);
   const iconRef = useRef<HTMLDivElement | null>(null);
 
@@ -119,7 +115,10 @@ const FormCategoria = () => {
             <p className="label">Cor da categoria:</p>
             {corIsLoading && (
               <div className="items">
-                <SkeletonCustom />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
               </div>
             )}
 
@@ -154,12 +153,16 @@ const FormCategoria = () => {
                   ))}
                 </div>
                 <Button
+                  className="more-picker-btn"
+                  type="button"
                   padding="small"
+                  variant="secondary"
+                  aria-label="Mais opções de cor"
+                  title="Mais cores"
                   onClick={() => {
                     setIsColorSelectorVisible(true);
                     setIsIconSelectorVisible(false);
                   }}
-                  bgColor={theme.lightGray}
                   icon="plus"
                 />
               </div>
@@ -172,7 +175,10 @@ const FormCategoria = () => {
 
             {iconeIsLoading && (
               <div className="items">
-                <SkeletonCustom />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
               </div>
             )}
 
@@ -207,12 +213,16 @@ const FormCategoria = () => {
                   ))}
                 </div>
                 <Button
+                  className="more-picker-btn"
+                  type="button"
                   padding="small"
+                  variant="secondary"
+                  aria-label="Mais opções de ícone"
+                  title="Mais ícones"
                   onClick={() => {
                     setIsIconSelectorVisible(true);
                     setIsColorSelectorVisible(false);
                   }}
-                  bgColor={theme.lightGray}
                   icon="plus"
                 />
               </div>
@@ -220,12 +230,9 @@ const FormCategoria = () => {
           </div>
         </div>
 
-        <Button
-          padding="small"
-          bgColor={colors.verde}
-          type="submit"
-          children="Adicionar Categoria"
-        />
+        <Button padding="small" variant="primary" type="submit">
+          Adicionar Categoria
+        </Button>
       </Formulario>
     </>
   );

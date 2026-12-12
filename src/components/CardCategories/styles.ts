@@ -63,13 +63,31 @@ export const CardStyled = styled.article<{
 
   .card-skeleton {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     width: 100%;
 
-    .content {
-      width: 100%;
+    .skeleton-meta {
+      flex: 1;
+      gap: 6px;
+    }
+
+    .skeleton-icon {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: ${breakpoints.tablet}) {
+      gap: var(--space-2);
+
+      .skeleton-icon {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+      }
     }
   }
 

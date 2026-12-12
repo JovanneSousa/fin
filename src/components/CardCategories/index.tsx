@@ -78,12 +78,29 @@ const CardCategories = ({ type }: CardProps) => {
       className={`${config.className}${config.isPrimary ? " is-primary" : ""}`}
     >
       {isLoadingCard && (
-        <div className="card-skeleton">
-          <div className="content">
-            <SkeletonCustom />
-            <SkeletonCustom className="valor" />
+        <div
+          className="card-skeleton"
+          aria-busy="true"
+          aria-label="Carregando indicador"
+        >
+          <div className="card-header-row">
+            <div className="card-meta skeleton-meta">
+              <SkeletonCustom altura="14px" largura="72%" />
+              <SkeletonCustom
+                altura="16px"
+                largura="56px"
+                borderRadius="var(--radius-pill)"
+              />
+            </div>
+            <div className="skeleton-icon">
+              <SkeletonCustom
+                altura="100%"
+                largura="100%"
+                borderRadius="var(--radius-md)"
+              />
+            </div>
           </div>
-          <SkeletonCustom circle={true} />
+          <SkeletonCustom altura="24px" largura="65%" />
         </div>
       )}
 

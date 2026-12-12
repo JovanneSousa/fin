@@ -70,6 +70,7 @@ export const ChartCard = styled.section`
 
 export const ChartStateBox = styled.div`
   width: 100%;
+  grid-column: 1 / -1;
   min-height: 180px;
   display: flex;
   flex-direction: column;

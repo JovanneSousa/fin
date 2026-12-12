@@ -44,7 +44,7 @@ const Header = ({ activeTabs }: HeaderProps) => {
         <div className="header-heading">
           <h1 className="page-title">{texto[activeTabs]}</h1>
           {fetch.status === "loading" ? (
-            <SkeletonCustom />
+            <SkeletonCustom altura="16px" largura="128px" />
           ) : (
             <p className="greeting">
               Olá, <strong>{fetch.user?.nome}</strong>

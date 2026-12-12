@@ -12,6 +12,7 @@ import { ChartStateBox } from "../styles";
 import { useMemo } from "react";
 import useTransactions from "../../../Hooks/useTransactions";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
+import useIsMobile from "../../../Hooks/useIsMobile";
 import Loader from "../../Loader";
 import LegendaItem from "./LegendaItem";
 import Button from "../../Button";
@@ -30,6 +31,7 @@ const GraficoBarras = () => {
     fetchPeriodo,
   } = useTransactions();
   const { abreModal } = useFormNew();
+  const isMobile = useIsMobile();
 
   const { receitaTotal, despesaTotal } = useMemo(() => {
     return itemsFiltrados.reduce(
@@ -101,10 +103,11 @@ const GraficoBarras = () => {
         {hasData && (
           <>
             <div className="chart-area">
-              <ResponsiveContainer width="100%" height={200}>
+              <ResponsiveContainer width="100%" height={isMobile ? 160 : 200}>
                 <BarChart
+                  key={isMobile ? "mobile" : "desktop"}
                   data={[data]}
-                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                  margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
@@ -117,15 +120,17 @@ const GraficoBarras = () => {
                     axisLine={{ stroke: "var(--border-subtle)" }}
                     tickLine={false}
                   />
-                  <YAxis
-                    width={64}
-                    tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(value) =>
-                      `R$ ${Number(value).toLocaleString("pt-BR")}`
-                    }
-                  />
+                  {!isMobile && (
+                    <YAxis
+                      width={64}
+                      tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(value) =>
+                        `R$ ${Number(value).toLocaleString("pt-BR")}`
+                      }
+                    />
+                  )}
                   <Tooltip
                     contentStyle={{
                       backgroundColor: "var(--bg-surface)",
@@ -140,14 +145,14 @@ const GraficoBarras = () => {
                     name="Receitas"
                     fill="var(--color-income)"
                     radius={[6, 6, 0, 0]}
-                    barSize={28}
+                    barSize={isMobile ? 22 : 28}
                   />
                   <Bar
                     dataKey="despesa"
                     name="Despesas"
                     fill="var(--color-expense)"
                     radius={[6, 6, 0, 0]}
-                    barSize={28}
+                    barSize={isMobile ? 22 : 28}
                   />
                 </BarChart>
               </ResponsiveContainer>

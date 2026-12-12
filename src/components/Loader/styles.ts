@@ -1,16 +1,39 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
-export const ContainerLoader = styled.div`
+interface ContainerLoaderProps {
+  $variant: "form" | "default";
+}
+
+export const ContainerLoader = styled.div<ContainerLoaderProps>`
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 20px;
-  padding: 40px;
+  gap: var(--space-4);
+  width: 100%;
   margin: 0 auto;
 
+  ${({ $variant }) =>
+    $variant === "form"
+      ? css`
+          position: absolute;
+          inset: 0;
+          height: 100%;
+          padding: var(--space-6);
+          background-color: var(--bg-surface);
+          border-radius: var(--radius-lg);
+          z-index: 5;
+        `
+      : css`
+          min-height: 160px;
+          padding: var(--space-6);
+          grid-column: 1 / -1;
+        `}
+
   p {
-    margin-top: 40px;
-    color: ${({ theme }) => theme.gray};
+    margin-top: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
   }
 `;

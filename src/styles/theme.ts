@@ -9,6 +9,7 @@ export const lightTheme: DefaultTheme = {
   lighterGray: "#f1f5f9",
   shiningGray: "#f8fafc",
   darkGray: "#1e293b",
+  loaderColor: "#16a34a",
   tokens: themeTokens,
 };
 
@@ -20,5 +21,6 @@ export const darkTheme: DefaultTheme = {
   lighterGray: "#1f2933",
   shiningGray: "#0f1419",
   darkGray: "#f1f5f9",
+  loaderColor: "#22c55e",
   tokens: themeTokens,
 };

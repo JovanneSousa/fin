@@ -115,7 +115,10 @@ const FormCategoria = () => {
             <p className="label">Cor da categoria:</p>
             {corIsLoading && (
               <div className="items">
-                <SkeletonCustom />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
               </div>
             )}
 
@@ -172,7 +175,10 @@ const FormCategoria = () => {
 
             {iconeIsLoading && (
               <div className="items">
-                <SkeletonCustom />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
+                <SkeletonCustom circle largura="36px" altura="36px" />
               </div>
             )}
 

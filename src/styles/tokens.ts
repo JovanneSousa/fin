@@ -10,6 +10,8 @@ export const cssTokens = css`
     --bg-muted: #e2e8f0;
     --border-subtle: #e2e8f0;
     --border-strong: #cbd5e1;
+    --skeleton-base: #e2e8f0;
+    --skeleton-highlight: #f1f5f9;
 
     /* Tipografia (Zero preto puro; WCAG AA >= 4.5:1) */
     --text-primary: #111827;
@@ -74,6 +76,8 @@ export const cssTokens = css`
     --bg-muted: #273340;
     --border-subtle: #2d3a48;
     --border-strong: #3e4e5e;
+    --skeleton-base: #23303d;
+    --skeleton-highlight: #314254;
 
     --text-primary: #f1f5f9;
     --text-secondary: #cbd5e1;
@@ -114,6 +118,10 @@ export const themeTokens = {
   border: {
     subtle: "var(--border-subtle)",
     strong: "var(--border-strong)",
+  },
+  skeleton: {
+    base: "var(--skeleton-base)",
+    highlight: "var(--skeleton-highlight)",
   },
   text: {
     primary: "var(--text-primary)",

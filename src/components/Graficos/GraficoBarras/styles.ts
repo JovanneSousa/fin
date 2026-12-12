@@ -24,8 +24,13 @@ export const BarContainer = styled(ChartCard)`
     gap: var(--space-5);
 
     @media (max-width: ${breakpoints.tablet}) {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--space-3);
+    }
+
+    @media (max-width: 359px) {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-4);
+      gap: var(--space-3);
     }
   }
 
@@ -81,5 +86,17 @@ export const LegendItemStyled = styled.div`
     min-height: 20px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    font-size: 12px;
+    gap: var(--space-1);
+
+    p {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 `;

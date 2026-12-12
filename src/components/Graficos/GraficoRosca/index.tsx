@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { formatCurrency } from "../../../Utils";
 import useTransactions from "../../../Hooks/useTransactions";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
+import useIsMobile from "../../../Hooks/useIsMobile";
 import { ContainerCor, GraficoRoscaContainer } from "./styles";
 import { ChartStateBox } from "../styles";
 import Button from "../../Button";
@@ -23,6 +24,7 @@ const GraficoRosca = () => {
     fetchPeriodo,
   } = useTransactions();
   const { abreModal } = useFormNew();
+  const isMobile = useIsMobile();
 
   const tipo = typeCategoria === "receita" ? 0 : 1;
 
@@ -139,7 +141,7 @@ const GraficoRosca = () => {
         {hasData && (
           <>
             <div className="chart-area">
-              <ResponsiveContainer width="100%" height={200}>
+              <ResponsiveContainer width="100%" height={isMobile ? 150 : 200}>
                 <PieChart>
                   <Pie
                     data={data}
@@ -147,8 +149,8 @@ const GraficoRosca = () => {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={56}
-                    outerRadius={88}
+                    innerRadius={isMobile ? 36 : 56}
+                    outerRadius={isMobile ? 58 : 88}
                     paddingAngle={2}
                   >
                     {data.map((entry, index) => (

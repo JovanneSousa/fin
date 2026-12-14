@@ -25,6 +25,17 @@ type EditFormTransacao = {
   parcelas?: number;
 };
 
+const mapTransactionToFormValues = (
+  transaction: Transacao,
+): EditFormTransacao => ({
+  description: transaction.titulo,
+  amount: transaction.valor,
+  categoryId: transaction.categoriaId,
+  transactionDate: transaction.dataMovimentacao.split("T")[0] ?? "",
+  isRecurring: transaction.isRecurring,
+  parcelas: transaction.parcelas ?? undefined,
+});
+
 const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
   const {
     itemById,
@@ -48,7 +59,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
     resolver: yupResolver(schema),
   });
 
-  const onSubmit = (data: EditFormTransacao) => {
+  const onSubmit = async (data: EditFormTransacao) => {
     const payload: Transacao = {
       id: selected?.id,
       type: selected?.type,
@@ -59,7 +70,20 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
       isRecurring: data.isRecurring,
       parcelas: data.isRecurring ? data.parcelas : undefined,
     };
-    transacaoUpdate.atualizarTransacao(payload).then(() => reset());
+
+    try {
+      await transacaoUpdate.atualizarTransacao(payload);
+      reset(data);
+      setIsEditing(false);
+    } catch {
+      // Erro já tratado pelo reducer em transacaoUpdate.error
+    }
+  };
+
+  const handleCancelEdit = () => {
+    if (selected) {
+      reset(mapTransactionToFormValues(selected));
+    }
     setIsEditing(false);
   };
 
@@ -67,14 +91,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
 
   useEffect(() => {
     if (selected) {
-      reset({
-        description: selected.titulo,
-        amount: selected.valor,
-        categoryId: selected.categoriaId,
-        transactionDate: selected.dataMovimentacao.split("T")[0] ?? "",
-        isRecurring: selected.isRecurring,
-        parcelas: selected.parcelas ?? undefined,
-      });
+      reset(mapTransactionToFormValues(selected));
     }
   }, [selected, reset]);
 
@@ -153,7 +170,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
             <span>{errors.isRecurring?.message}</span>
           </div>
         ) : (
-          <div className="container-check">
+          <div className={`container-check ${isParcelado ? "open" : ""}`}>
             <div className="input-check">
               <input
                 id="edit-recurrency"
@@ -165,7 +182,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
               <span>{errors.isRecurring?.message}</span>
             </div>
             {isParcelado && (
-              <div className="parcelas">
+              <div className={`parcelas ${isParcelado ? "open" : ""}`}>
                 <label htmlFor="edit-parc">Quantidade de parcelas</label>
                 <input
                   type="number"
@@ -183,20 +200,30 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
             padding="small"
             variant="secondary"
             type="button"
-            onClick={isEditing ? () => setIsEditing(false) : onClose}
+            onClick={isEditing ? handleCancelEdit : onClose}
           >
             {isEditing ? "Cancelar" : "Voltar"}
           </Button>
           {isEditing ? (
-            <Button padding="small" variant="primary" type="submit">
+            <Button
+              key="btn-save"
+              padding="small"
+              variant="primary"
+              type="submit"
+              disabled={transacaoUpdate.status === "loading"}
+            >
               Salvar
             </Button>
           ) : (
             <Button
+              key="btn-edit"
               padding="small"
               variant="primary"
               type="button"
-              onClick={() => setIsEditing(true)}
+              onClick={(e) => {
+                e.preventDefault();
+                setIsEditing(true);
+              }}
             >
               Editar
             </Button>

@@ -507,6 +507,10 @@ const transactionSlice = createSlice({
         state.updateTransacao.status = "succeeded";
         state.updateTransacao.success = "Transação atualizada com sucesso";
 
+        if (state.itemById.item?.id === atualizada.id) {
+          state.itemById.item = atualizada;
+        }
+
         const pertenceAoPeriodo = estaNoPeriodo(
           atualizada.dataMovimentacao,
           state.periodoSelecionado.startDate,

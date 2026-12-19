@@ -18,30 +18,42 @@ export async function seedFinSession(
   { theme, authenticated }: SeedSessionOptions,
 ) {
   const token = createMockToken("e2e", 3600);
-  const expiresAt = Date.now() + 3_600_000;
+  const expiresAtSeconds = Math.floor(Date.now() / 1000) + 3600;
+  const oidcAuthority =
+    process.env.VITE_OIDC_AUTHORITY || "https://localhost:7146";
+  const oidcClientId = process.env.VITE_OIDC_CLIENT_ID || "fin-web";
+  const oidcStorageKey = `oidc.user:${oidcAuthority}:${oidcClientId}`;
 
   await page.addInitScript(
-    ({ selectedTheme, isAuth, mockToken, mockExpiresAt }) => {
+    ({ selectedTheme, isAuth, mockToken, mockExpiresAtSeconds, storageKey }) => {
       window.localStorage.clear();
+      window.sessionStorage.clear();
       window.localStorage.setItem("theme", selectedTheme);
 
       if (isAuth) {
-        window.localStorage.setItem("token", mockToken.accessToken);
-        window.localStorage.setItem("refreshToken", mockToken.refreshToken);
-        window.localStorage.setItem(
-          "claims",
-          JSON.stringify(mockToken.userToken),
-        );
-        window.localStorage.setItem("user", mockToken.userToken.name);
-        window.localStorage.setItem("userId", mockToken.userToken.id);
-        window.localStorage.setItem("expiresIn", String(mockExpiresAt));
+        const oidcUser = {
+          access_token: mockToken.accessToken,
+          id_token: "fake-e2e-id-token",
+          refresh_token: mockToken.refreshToken,
+          token_type: "Bearer",
+          scope: "openid profile email offline_access fin.api",
+          profile: {
+            sub: mockToken.userToken.id,
+            name: mockToken.userToken.name,
+            preferred_username: "jovanne@fin.test",
+            email: "jovanne@fin.test",
+          },
+          expires_at: mockExpiresAtSeconds,
+        };
+        window.sessionStorage.setItem(storageKey, JSON.stringify(oidcUser));
       }
     },
     {
       selectedTheme: theme,
       isAuth: authenticated,
       mockToken: token,
-      mockExpiresAt: expiresAt,
+      mockExpiresAtSeconds: expiresAtSeconds,
+      storageKey: oidcStorageKey,
     },
   );
 }

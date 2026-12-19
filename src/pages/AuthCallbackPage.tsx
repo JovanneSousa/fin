@@ -56,39 +56,46 @@ const ActionsRow = styled.div`
   margin-top: 8px;
 `;
 
+interface OAuthErrorInfo {
+  title: string;
+  message: string;
+  isAccessDenied: boolean;
+}
+
+const getInitialOAuthError = (): OAuthErrorInfo | null => {
+  if (typeof window === "undefined") return null;
+
+  const params = new URLSearchParams(window.location.search);
+  const oauthError = params.get("error");
+  if (!oauthError) return null;
+
+  const oauthDescription = params.get("error_description");
+  const isAccessDenied = oauthError === "access_denied";
+
+  return {
+    title: isAccessDenied
+      ? "Acesso não autorizado"
+      : "Não foi possível concluir o login",
+    message: isAccessDenied
+      ? oauthDescription ||
+        "Sua conta não possui permissão para acessar o sistema Fin. Entre com outra conta ou solicite acesso ao administrador."
+      : oauthDescription ||
+        "Ocorreu um erro durante a autenticação na Identix. Tente entrar novamente.",
+    isAccessDenied,
+  };
+};
+
 const AuthCallbackPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const processedRef = useRef(false);
-  const [errorInfo, setErrorInfo] = useState<{
-    title: string;
-    message: string;
-    isAccessDenied: boolean;
-  } | null>(null);
+  const [errorInfo, setErrorInfo] = useState<OAuthErrorInfo | null>(
+    getInitialOAuthError,
+  );
 
   useEffect(() => {
-    if (processedRef.current) return;
+    if (errorInfo || processedRef.current) return;
     processedRef.current = true;
-
-    const params = new URLSearchParams(window.location.search);
-    const oauthError = params.get("error");
-    const oauthDescription = params.get("error_description");
-
-    if (oauthError) {
-      const isAccessDenied = oauthError === "access_denied";
-      setErrorInfo({
-        title: isAccessDenied
-          ? "Acesso não autorizado"
-          : "Não foi possível concluir o login",
-        message: isAccessDenied
-          ? oauthDescription ||
-            "Sua conta não possui permissão para acessar o sistema Fin. Entre com outra conta ou solicite acesso ao administrador."
-          : oauthDescription ||
-            "Ocorreu um erro durante a autenticação na Identix. Tente entrar novamente.",
-        isAccessDenied,
-      });
-      return;
-    }
 
     handleLoginCallback()
       .then(({ user, returnTo }) => {
@@ -112,7 +119,7 @@ const AuthCallbackPage = () => {
           isAccessDenied: false,
         });
       });
-  }, [dispatch, navigate]);
+  }, [dispatch, errorInfo, navigate]);
 
   if (!errorInfo) {
     return <Loader />;

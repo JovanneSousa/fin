@@ -177,11 +177,7 @@ export const fetchSaldoTotal = createAsyncThunk<
   { rejectValue: string }
 >("saldoTotal/fetch", async (_, { rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
-
-    const response = await api.get(`api/transacoes/saldo`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.get(`api/transacoes/saldo`);
 
     return response.data;
   } catch (e: unknown) {
@@ -201,13 +197,8 @@ export const fetchTransactionsPeriod = createAsyncThunk<
   "transactionsPeriod/fetch",
   async ({ startDate, endDate }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
       const response = await api.get(
         `api/transacoes/periodo?startDate=${startDate}&endDate=${endDate}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
       );
 
       return response.data;
@@ -229,7 +220,6 @@ export const fetchTransactionsPeriodoComparativo = createAsyncThunk<
   { rejectValue: string }
 >("transactions/periodoComparativo", async (params, { rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
     const { qtdMeses } = extrairComparativoParams(params);
 
     const fim = ultimoDiaMesAtual();
@@ -238,7 +228,6 @@ export const fetchTransactionsPeriodoComparativo = createAsyncThunk<
 
     const response = await api.get(
       `api/transacoes/saldo-mes?startDate=${startDate}&endDate=${endDate}`,
-      { headers: { Authorization: `Bearer ${token}` } },
     );
 
     return response.data;
@@ -255,11 +244,7 @@ export const createTransaction = createAsyncThunk<
   "transactions/create",
   async (transaction, { dispatch, getState, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const response = await api.post("api/transacoes/novo", transaction, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await api.post("api/transacoes/novo", transaction);
 
       const { periodoSelecionado, periodoComparativo } =
         getState().transactions;
@@ -306,7 +291,6 @@ export const updateTransaction = createAsyncThunk<
   "transactions/update",
   async (transaction, { dispatch, getState, rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("token");
       const { periodoSelecionado, periodoComparativo, itemById } =
         getState().transactions;
       const anterior =
@@ -316,9 +300,6 @@ export const updateTransaction = createAsyncThunk<
       const response = await api.put(
         `api/transacoes/${transaction.id}`,
         transaction,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
       );
 
       void dispatch(fetchSaldoTotal());
@@ -362,11 +343,7 @@ export const getTransacao = createAsyncThunk<
   { rejectValue: string }
 >("transaction/fetch", async (id, { rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
-
-    const response = await api.get(`api/transacoes/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.get(`api/transacoes/${id}`);
     return response.data;
   } catch (err: unknown) {
     if (axios.isAxiosError<ErrorResponse>(err)) {
@@ -383,13 +360,10 @@ export const deleteTransactions = createAsyncThunk<
   { rejectValue: string; state: TransactionsRootState }
 >("transactions/delete", async (id, { dispatch, getState, rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
     const { periodoSelecionado, periodoComparativo } = getState().transactions;
     const alvo = periodoSelecionado.items.find((item) => item.id === id);
 
-    await api.delete(`api/transacoes/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await api.delete(`api/transacoes/${id}`);
 
     void dispatch(fetchSaldoTotal());
     void dispatch(
@@ -506,6 +480,10 @@ const transactionSlice = createSlice({
 
         state.updateTransacao.status = "succeeded";
         state.updateTransacao.success = "Transação atualizada com sucesso";
+
+        if (state.itemById.item?.id === atualizada.id) {
+          state.itemById.item = atualizada;
+        }
 
         const pertenceAoPeriodo = estaNoPeriodo(
           atualizada.dataMovimentacao,

@@ -33,11 +33,7 @@ export const getUserData = createAsyncThunk<
   { rejectValue: string }
 >("usuarios/get", async (_, { rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
-
-    const response = await api.get("api/usuarios", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.get("api/usuarios");
 
     return response.data;
   } catch (e: unknown) {

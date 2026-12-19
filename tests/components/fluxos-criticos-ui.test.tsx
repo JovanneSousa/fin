@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -288,7 +288,12 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     expect(screen.getByRole("button", { name: "Recorrente" })).toHaveClass("is-active");
   });
 
-  it("PrivateRoute (Bug 4.3): acessar /dashboard deslogado redireciona para /auth sem disparar chamadas à Fin-API", async () => {
+  it("PrivateRoute (Bug 4.3): acessar /dashboard deslogado inicia redirect OIDC sem disparar chamadas à Fin-API", async () => {
+    const oidcClient = await import("../../src/Services/oidcClient");
+    const loginRedirectSpy = vi
+      .spyOn(oidcClient, "loginRedirect")
+      .mockResolvedValueOnce();
+
     let chamadasFinApi = 0;
     server.use(
       http.get(`${API_URL}/api/*`, () => {
@@ -302,15 +307,17 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
       preloadedState: {
         auth: {
           ...authenticatedAuthState,
+          isAuthLoading: false,
           isAuthenticated: false,
           user: null,
         },
       },
     });
 
-    expect(
-      await screen.findByText(/Entrar como visitante/i, {}, { timeout: 5000 }),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(loginRedirectSpy).toHaveBeenCalledWith("/dashboard");
+    });
     expect(chamadasFinApi).toBe(0);
+    loginRedirectSpy.mockRestore();
   });
 });

@@ -5,6 +5,7 @@ import { systemName } from "../Services/systemName";
 import {
   emitirRecoveryToken,
   logarUsuario,
+  logout,
   registrarUsuario,
   resetarSenha,
 } from "../Store/reducers/auth";
@@ -12,14 +13,21 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { LoginFormData } from "../components/Auth/FormLogin";
 import type { ForgotFormData } from "../components/Auth/FormForgot";
 import type { ResetPassFormData } from "../components/Auth/FormReset";
+import { loginRedirect, logoutRedirect } from "../Services/oidcClient";
 
 const useAuth = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { register, login, forgot, isAuthenticated, user, reset } = useSelector(
-    (state: RootReducer) => state.auth,
-  );
+  const {
+    register,
+    login,
+    forgot,
+    isAuthenticated,
+    isAuthLoading,
+    user,
+    reset,
+  } = useSelector((state: RootReducer) => state.auth);
 
   const limparParams = () => {
     navigate(location.pathname, { replace: true });
@@ -56,26 +64,22 @@ const useAuth = () => {
   };
 
   const loginTeste = async () => {
-    const user = import.meta.env.VITE_LOGIN_VISIT;
-    const pass = import.meta.env.VITE_PASS_VISIT;
-
-    const payload = {
-      email: user,
-      password: pass,
-      system: systemName,
-    };
-
-    await dispatch(logarUsuario(payload)).unwrap();
-    navigate("/dashboard");
+    await loginRedirect("/dashboard");
   };
 
   const recoverToken = async (data: ForgotFormData) => {
     await dispatch(emitirRecoveryToken(data)).unwrap();
   };
 
+  const sair = async () => {
+    dispatch(logout());
+    await logoutRedirect();
+  };
+
   return {
     success,
     isAuthenticated,
+    isAuthLoading: Boolean(isAuthLoading),
     user,
     loading,
     error,
@@ -85,6 +89,7 @@ const useAuth = () => {
     recoverToken,
     redefinirSenha,
     limparParams,
+    sair,
   };
 };
 

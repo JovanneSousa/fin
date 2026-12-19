@@ -9,11 +9,11 @@ import Button from "../Button";
 import { logout } from "../../Store/reducers/auth";
 import { toggleTheme } from "../../Store/reducers/theme";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import type { AppDispatch, RootReducer } from "../../Store";
 import useUser from "../../Hooks/useUser";
 import SkeletonCustom from "../SkeletonCustom";
 import type { Tabs } from "../../Utils/Enums/Tabs";
+import { logoutRedirect } from "../../Services/oidcClient";
 
 interface HeaderProps {
   activeTabs: Tabs;
@@ -31,11 +31,10 @@ const Header = ({ activeTabs }: HeaderProps) => {
   const { fetch } = useUser();
   const { dark } = useSelector((state: RootReducer) => state.theme);
   const dispatch = useDispatch<AppDispatch>();
-  const navigate = useNavigate();
 
   const deslogar = () => {
     dispatch(logout());
-    navigate("/auth", { replace: true });
+    void logoutRedirect();
   };
 
   return (

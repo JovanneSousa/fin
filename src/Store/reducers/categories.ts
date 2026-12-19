@@ -128,15 +128,9 @@ export const getIcones = createAsyncThunk<
   void,
   { rejectValue: string }
 >("icones/fetch", async (_, { rejectWithValue }) => {
-  const token = localStorage.getItem("token");
   try {
     const response = await api.get<ResponsePayload<Icone[]>>(
       "api/categories/icones",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
     );
 
     return response.data;
@@ -154,16 +148,10 @@ export const updateCategoria = createAsyncThunk<
   { categoria: CategoriaFormData; id: string },
   { rejectValue: string }
 >("updateCategories", async ({ categoria, id }, { rejectWithValue }) => {
-  const token = localStorage.getItem("token");
   try {
     const response = await api.put<ResponsePayload<Category>>(
       `api/categories/atualizar/${id}`,
       categoria,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
     );
     return response.data;
   } catch (err: unknown) {
@@ -180,15 +168,9 @@ export const getCores = createAsyncThunk<
   void,
   { rejectValue: string }
 >("cores/fetch", async (_, { rejectWithValue }) => {
-  const token = localStorage.getItem("token");
   try {
     const response = await api.get<ResponsePayload<Cor[]>>(
       "api/categories/cores",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
     );
 
     return response.data;
@@ -206,15 +188,9 @@ export const getCategories = createAsyncThunk<
   void,
   { rejectValue: string }
 >("categories/fetch", async (_, { rejectWithValue }) => {
-  const token = localStorage.getItem("token");
   try {
     const response = await api.get<ResponsePayload<Category[]>>(
       "api/categories",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
     );
 
     return response.data;
@@ -232,15 +208,9 @@ export const getCategorieById = createAsyncThunk<
   string,
   { rejectValue: string }
 >("categoriesById/fetch", async (id, { rejectWithValue }) => {
-  const token = localStorage.getItem("token");
   try {
     const response = await api.get<ResponsePayload<Category>>(
       `api/categories/${id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
     );
 
     return response.data;
@@ -259,12 +229,9 @@ export const postCategories = createAsyncThunk<
   { rejectValue: string }
 >("categories/post", async (categoria, { rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
-
     const response = await api.post<ResponsePayload<Category>>(
       "api/categories",
       categoria,
-      { headers: { Authorization: `Bearer ${token}` } },
     );
 
     return response.data;
@@ -283,11 +250,7 @@ export const deleteCategories = createAsyncThunk<
   { rejectValue: string }
 >("categories/delete", async (id, { rejectWithValue }) => {
   try {
-    const token = localStorage.getItem("token");
-
-    await api.delete<ResponsePayload<string>>(`api/categories/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await api.delete<ResponsePayload<string>>(`api/categories/${id}`);
 
     return id;
   } catch (err: unknown) {

@@ -1,25 +1,32 @@
 import styled from "styled-components";
 
 export const TabsHeader = styled.div`
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin: var(--space-4) 0;
   padding: var(--space-1);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  width: fit-content;
+  box-shadow: var(--shadow-sm);
   max-width: 100%;
-  overflow-x: auto;
+
+  @media (max-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
 `;
 
 export const TabButton = styled.button<{ $active: boolean }>`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   min-height: 40px;
+  min-width: 0;
   border: none;
   border-radius: var(--radius-sm);
   font-size: 14px;
@@ -42,7 +49,17 @@ export const TabButton = styled.button<{ $active: boolean }>`
 
   @media (max-width: 768px) {
     min-height: 44px;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-1);
+    font-size: 13px;
+    gap: var(--space-1);
+  }
+
+  @media (max-width: 480px) {
+    font-size: 12px;
+
+    svg {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -50,31 +67,32 @@ export const TabButton = styled.button<{ $active: boolean }>`
   }
 `;
 
-export const PanelCard = styled.section`
+export const PanelSurface = styled.section`
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  width: 100%;
   min-width: 0;
+`;
+
+export const PanelHeader = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
 
   @media (max-width: 768px) {
     padding: var(--space-4);
   }
 `;
 
-export const PanelTopRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-`;
-
 export const PanelTitle = styled.h2`
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -83,6 +101,7 @@ export const PanelTitle = styled.h2`
 export const PrimaryActionButton = styled.button`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   min-height: 40px;
@@ -96,6 +115,41 @@ export const PrimaryActionButton = styled.button`
 
   &:hover:not(:disabled) {
     background: var(--brand-primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 768px) {
+    min-height: 44px;
+  }
+`;
+
+export const SecondaryActionButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  min-height: 40px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
   }
 
   &:disabled {
@@ -147,14 +201,57 @@ export const GhostIconButton = styled.button<{ $danger?: boolean }>`
   }
 `;
 
-export const FormGrid = styled.form`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-4);
+export const FormPanel = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--border-subtle);
+
+  @media (max-width: 768px) {
+    padding: var(--space-4);
+  }
+`;
+
+export const FormHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+`;
+
+export const FormHeading = styled.h3`
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+`;
+
+export const FormFieldsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+`;
+
+export const FormFooter = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+
+  @media (max-width: 768px) {
+    flex-direction: column-reverse;
+  }
 `;
 
 export const FieldGroup = styled.div`
@@ -178,6 +275,7 @@ export const TextInput = styled.input`
   color: var(--text-primary);
   font-size: 14px;
   min-height: 40px;
+  width: 100%;
 
   &:focus-visible {
     outline: none;
@@ -189,6 +287,11 @@ export const TextInput = styled.input`
     font-size: 16px;
     min-height: 44px;
   }
+`;
+
+export const InlineAmountInput = styled(TextInput)`
+  width: 112px;
+  font-variant-numeric: tabular-nums;
 `;
 
 export const SelectInput = styled.select`
@@ -199,6 +302,7 @@ export const SelectInput = styled.select`
   color: var(--text-primary);
   font-size: 14px;
   min-height: 40px;
+  width: 100%;
 
   &:focus-visible {
     outline: none;
@@ -212,34 +316,111 @@ export const SelectInput = styled.select`
   }
 `;
 
-export const ItemList = styled.div`
+export const DesktopTableWrapper = styled.div`
+  width: 100%;
+  overflow-x: auto;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+export const DataTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  font-size: 14px;
+  color: var(--text-primary);
+
+  thead th {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-subtle);
+    height: 46px;
+    padding: 0 var(--space-4);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  thead th.col-right {
+    text-align: right;
+  }
+
+  thead th.col-center {
+    text-align: center;
+  }
+
+  tbody td {
+    border-bottom: 1px solid var(--border-subtle);
+    height: 58px;
+    padding: var(--space-3) var(--space-4);
+    vertical-align: middle;
+    color: var(--text-primary);
+  }
+
+  tbody td.col-right {
+    text-align: right;
+  }
+
+  tbody td.col-center {
+    text-align: center;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-elevated);
+  }
+`;
+
+export const MobileCardList = styled.div`
+  display: none;
+
+  @media (max-width: 768px) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+`;
+
+export const MobileCard = styled.article`
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-`;
-
-export const ItemRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   min-width: 0;
 `;
 
-export const ItemMeta = styled.div`
+export const MobileCardHeader = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+`;
+
+export const MobileCardFooter = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
 `;
 
 export const ItemTitle = styled.span`
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 `;
@@ -251,9 +432,10 @@ export const ItemSub = styled.span`
 `;
 
 export const MoneyValue = styled.span<{ $tone?: "income" | "expense" | "neutral" }>`
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: ${({ $tone }) =>
     $tone === "income"
       ? "var(--color-income)"
@@ -265,10 +447,11 @@ export const MoneyValue = styled.span<{ $tone?: "income" | "expense" | "neutral"
 export const StatusBadge = styled.span<{ $variant: "active" | "paused" | "cancelled" }>`
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--space-2);
+  padding: 3px var(--space-3);
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   background: ${({ $variant }) =>
     $variant === "active"
       ? "var(--color-income-soft)"
@@ -283,32 +466,55 @@ export const StatusBadge = styled.span<{ $variant: "active" | "paused" | "cancel
         : "var(--color-expense)"};
 `;
 
-export const ActionsGroup = styled.div`
+export const ProgressCell = styled.div`
   display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 140px;
+`;
+
+export const ProgressTrack = styled.div`
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  overflow: hidden;
+`;
+
+export const ProgressFill = styled.div<{ $percent: number }>`
+  height: 100%;
+  width: ${({ $percent }) => `${Math.min(100, Math.max(0, $percent))}%`};
+  background: var(--brand-primary);
+  border-radius: var(--radius-pill);
+`;
+
+export const ActionsGroup = styled.div`
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
 `;
 
-export const EmptyBox = styled.div`
+export const StateBox = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-6);
+  padding: var(--space-8) var(--space-4);
   text-align: center;
   color: var(--text-secondary);
 `;
 
-export const ErrorBanner = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-expense-soft);
+export const ErrorStateBox = styled(StateBox)`
   color: var(--color-expense);
-  font-size: 14px;
+`;
+
+export const StateHint = styled.p`
+  margin: 0;
+  max-width: 460px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
 `;

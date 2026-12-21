@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import TransacaoPage from "../../src/pages/TransacaoPage";
 import { renderWithProviders } from "../helpers/renderWithProviders";
+import { server } from "../mocks/server";
+import { API_URL } from "../mocks/fixtures";
 import {
   createRefund,
   fetchBalanceSummary,
@@ -21,16 +24,49 @@ describe("Fase 0 — TransacaoPage (Abas Lançamentos, Recorrências e Parcelame
     );
 
     await user.click(screen.getByRole("tab", { name: /Recorrências/i }));
-    expect(await screen.findByText("Netflix")).toBeInTheDocument();
+    const netflixItems = await screen.findAllByText("Netflix");
+    expect(netflixItems.length).toBeGreaterThan(0);
 
-    await user.click(screen.getByRole("button", { name: /Pausar Netflix/i }));
+    // Botão Nova recorrência some ao abrir formulário e reaparece ao cancelar
+    await user.click(screen.getByRole("button", { name: /Nova recorrência/i }));
+    expect(screen.queryByRole("button", { name: /Nova recorrência/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Cancelar$/i }));
+    expect(screen.getByRole("button", { name: /Nova recorrência/i })).toBeInTheDocument();
+
+    const pauseButtons = screen.getAllByRole("button", { name: /Pausar Netflix/i });
+    await user.click(pauseButtons[0]);
     await waitFor(() => {
-      expect(screen.getByText("Pausada")).toBeInTheDocument();
+      expect(screen.getAllByText("Pausada").length).toBeGreaterThan(0);
     });
 
     await user.click(screen.getByRole("tab", { name: /Parcelamentos/i }));
-    expect(await screen.findByText("Notebook")).toBeInTheDocument();
-    expect(screen.getByText(/2\/10 pagas/i)).toBeInTheDocument();
+    const notebookItems = await screen.findAllByText("Notebook");
+    expect(notebookItems.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2\/10 pagas/i).length).toBeGreaterThan(0);
+  });
+
+  it("em erro 403 de permissão exibe apenas o estado de erro sem empty state nem botão de criação", async () => {
+    server.use(
+      http.get(`${API_URL}/api/recurrences`, () =>
+        HttpResponse.json(
+          {
+            success: false,
+            errors: ["Usuário autenticado não possui permissão para acessar este recurso."],
+          },
+          { status: 403 },
+        ),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderWithProviders(<TransacaoPage />);
+    await user.click(screen.getByRole("tab", { name: /Recorrências/i }));
+
+    expect(
+      await screen.findByText(/Usuário autenticado não possui permissão/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Nenhuma recorrência cadastrada/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Nova recorrência/i })).not.toBeInTheDocument();
   });
 
   it("executa thunks da Fase 0 (balanceSummary, settle, refund e tags)", async () => {

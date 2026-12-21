@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootReducer } from "../../Store";
 import useUser from "../../Hooks/useUser";
 import SkeletonCustom from "../SkeletonCustom";
+import ThemeCustomizer from "../ThemeCustomizer";
 import type { Tabs } from "../../Utils/Enums/Tabs";
 import { logoutRedirect } from "../../Services/oidcClient";
 
@@ -52,6 +53,8 @@ const Header = ({ activeTabs }: HeaderProps) => {
         </div>
 
         <div className="header-actions">
+          <ThemeCustomizer />
+
           <Button
             className="header-theme-btn"
             variant="ghost"

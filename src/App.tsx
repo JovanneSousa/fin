@@ -5,7 +5,7 @@ import Rotas from "./routes";
 import FormNewProvider from "./contexts/FormNew/FormNewProvider";
 import "react-loading-skeleton/dist/skeleton.css";
 import { ThemeProvider } from "styled-components";
-import { darkTheme, lightTheme } from "./styles/theme";
+import { getStyledTheme } from "./styles/theme";
 import { GlobalStyle } from "./styles/globalstyle";
 import { type AppDispatch, type RootReducer } from "./Store";
 import { getOidcUser, renewOidcTokenSingleFlight } from "./Services/oidcClient";
@@ -13,11 +13,15 @@ import { setOidcLoading, setOidcSession } from "./Store/reducers/auth";
 
 function App() {
   const dispatch = useDispatch<AppDispatch>();
-  const { dark } = useSelector((state: RootReducer) => state.theme);
+  const { dark, palette } = useSelector((state: RootReducer) => state.theme);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
+
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette;
+  }, [palette]);
 
   useEffect(() => {
     let active = true;
@@ -69,7 +73,7 @@ function App() {
   }, [dispatch]);
 
   return (
-    <ThemeProvider theme={dark ? darkTheme : lightTheme}>
+    <ThemeProvider theme={getStyledTheme(dark, palette)}>
       <FormNewProvider>
         <GlobalStyle />
         <BrowserRouter>

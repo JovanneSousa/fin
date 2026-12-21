@@ -86,8 +86,8 @@ export const SideBarSection = styled.aside.withConfig({
         border-color var(--transition-fast);
 
       &.is-active {
-        border-left-color: var(--color-income);
-        color: var(--color-income);
+        border-left-color: var(--brand-accent);
+        color: var(--brand-accent);
         background-color: var(--bg-elevated);
         font-weight: 600;
       }
@@ -98,7 +98,7 @@ export const SideBarSection = styled.aside.withConfig({
       }
 
       &.is-active:hover {
-        color: var(--color-income);
+        color: var(--brand-accent);
       }
     }
   }
@@ -148,9 +148,9 @@ export const SideBarSection = styled.aside.withConfig({
 
         &.is-active {
           border-left: none;
-          border-top-color: var(--color-income);
+          border-top-color: var(--brand-accent);
           background-color: transparent;
-          color: var(--color-income);
+          color: var(--brand-accent);
         }
 
         &:hover {

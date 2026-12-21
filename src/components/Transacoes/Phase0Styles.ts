@@ -518,3 +518,15 @@ export const StateHint = styled.p`
   color: var(--text-secondary);
   line-height: 1.5;
 `;
+
+export const FormErrorBanner = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-expense-soft);
+  color: var(--color-expense);
+  font-size: 13px;
+  font-weight: 500;
+`;

@@ -9,11 +9,13 @@ import {
   faPlay,
   faPlus,
   faRotateRight,
+  faSpinner,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import type { AppDispatch, RootReducer } from "../../Store";
 import {
   cancelRecurrence,
+  clearRecurrenceCreateError,
   createRecurrence,
   fetchRecurrences,
   pauseRecurrence,
@@ -26,6 +28,7 @@ import {
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import { formatCurrency } from "../../Utils";
 import { obterDataHojeLocal } from "../../Utils/Datas";
+import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
@@ -51,7 +54,7 @@ const statusInfo = (status: number) => {
 
 const RecurrencesTab = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { items, status, error, actionLoadingId } = useSelector(
+  const { items, status, error, creating, createError, actionLoadingId } = useSelector(
     (state: RootReducer) => state.recurrences,
   );
   const categorias = useSelector((state: RootReducer) => state.categories.items);
@@ -335,11 +338,28 @@ const RecurrencesTab = () => {
           </S.FormFieldsGrid>
 
           <S.FormFooter>
-            <S.SecondaryActionButton type="button" onClick={() => setShowForm(false)}>
+            <S.SecondaryActionButton
+              type="button"
+              disabled={creating}
+              onClick={() => {
+                dispatch(clearRecurrenceCreateError());
+                setShowForm(false);
+              }}
+            >
               Cancelar
             </S.SecondaryActionButton>
-            <S.PrimaryActionButton type="submit">Salvar recorrência</S.PrimaryActionButton>
+            <S.PrimaryActionButton type="submit" disabled={creating}>
+              {creating && <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />}
+              {creating ? "Salvando..." : "Salvar recorrência"}
+            </S.PrimaryActionButton>
           </S.FormFooter>
+
+          {createError && (
+            <S.FormErrorBanner role="alert">
+              <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+              <span>{createError}</span>
+            </S.FormErrorBanner>
+          )}
         </S.FormPanel>
       )}
 
@@ -359,7 +379,62 @@ const RecurrencesTab = () => {
           </S.SecondaryActionButton>
         </S.ErrorStateBox>
       ) : status === "loading" && items.length === 0 ? (
-        <S.StateBox>Carregando recorrências...</S.StateBox>
+        <>
+          <S.DesktopTableWrapper aria-busy="true" aria-label="Carregando recorrências">
+            <S.DataTable>
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Vencimento</th>
+                  <th>Status</th>
+                  <th className="col-right">Valor</th>
+                  <th className="col-center">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[0, 1, 2, 3].map((row) => (
+                  <tr key={row}>
+                    <td>
+                      <SkeletonCustom altura="16px" largura="140px" borderRadius="6px" />
+                    </td>
+                    <td>
+                      <SkeletonCustom altura="16px" largura="96px" borderRadius="6px" />
+                    </td>
+                    <td>
+                      <SkeletonCustom altura="16px" largura="120px" borderRadius="6px" />
+                    </td>
+                    <td>
+                      <SkeletonCustom altura="22px" largura="68px" borderRadius="999px" />
+                    </td>
+                    <td className="col-right">
+                      <SkeletonCustom altura="16px" largura="84px" borderRadius="6px" />
+                    </td>
+                    <td className="col-center">
+                      <SkeletonCustom altura="28px" largura="88px" borderRadius="8px" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </S.DataTable>
+          </S.DesktopTableWrapper>
+
+          <S.MobileCardList aria-busy="true" aria-label="Carregando recorrências">
+            {[0, 1, 2].map((row) => (
+              <S.MobileCard key={row}>
+                <S.MobileCardHeader>
+                  <SkeletonCustom altura="18px" largura="150px" borderRadius="6px" />
+                  <SkeletonCustom altura="22px" largura="64px" borderRadius="999px" />
+                </S.MobileCardHeader>
+                <SkeletonCustom altura="14px" largura="200px" borderRadius="6px" />
+                <S.MobileCardFooter>
+                  <SkeletonCustom altura="18px" largura="92px" borderRadius="6px" />
+                  <SkeletonCustom altura="36px" largura="108px" borderRadius="8px" />
+                </S.MobileCardFooter>
+              </S.MobileCard>
+            ))}
+          </S.MobileCardList>
+        </>
       ) : items.length === 0 ? (
         !showForm && (
           <S.StateBox>

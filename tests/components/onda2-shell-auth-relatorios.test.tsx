@@ -11,7 +11,7 @@ import { Tabs } from "../../src/Utils/Enums/Tabs";
 import * as oidcClient from "../../src/Services/oidcClient";
 
 describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/relatorios)", () => {
-  it("Header: renderiza h1 semântico, alterna tema no botão Sol/Lua e executa logout pelo botão Sair", async () => {
+  it("Header: renderiza h1 semântico, alterna tema pelo seletor de tema e executa logout pelo botão Sair", async () => {
     const user = userEvent.setup();
     const { store } = renderWithProviders(
       <Routes>
@@ -37,13 +37,14 @@ describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/rela
     ).toBeInTheDocument();
     expect(screen.getByText("Jovanne")).toBeInTheDocument();
 
-    const themeBtn = screen.getByRole("button", { name: /ativar modo escuro/i });
+    const themeBtn = screen.getByRole("button", { name: /personalizar tema/i });
     expect(store.getState().theme.dark).toBe(false);
     await user.click(themeBtn);
+    await user.click(screen.getByRole("radio", { name: /^escuro$/i }));
     expect(store.getState().theme.dark).toBe(true);
     expect(
-      screen.getByRole("button", { name: /ativar modo claro/i }),
-    ).toBeInTheDocument();
+      screen.getByRole("radio", { name: /^escuro$/i }),
+    ).toHaveAttribute("aria-checked", "true");
 
     const logoutSpy = vi
       .spyOn(oidcClient, "logoutRedirect")
@@ -97,8 +98,9 @@ describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/rela
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: /ativar modo escuro/i }),
+      screen.getByRole("button", { name: /personalizar tema/i }),
     );
+    await user.click(screen.getByRole("radio", { name: /^escuro$/i }));
     expect(store.getState().theme.dark).toBe(true);
 
     await user.click(screen.getByRole("button", { name: /criar uma conta/i }));

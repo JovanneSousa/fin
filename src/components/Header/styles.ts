@@ -62,14 +62,6 @@ export const HeaderSection = styled.header`
     }
   }
 
-  .header-theme-btn {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    padding: 0;
-    border-radius: var(--radius-sm);
-  }
-
   .header-logout-btn {
     height: 38px;
     padding: 0 var(--space-3);

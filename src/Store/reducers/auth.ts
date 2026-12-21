@@ -27,8 +27,6 @@ export interface LoginResponse {
   };
 }
 
-const persisted = authStorage.hydrate();
-
 interface AuthState {
   login: {
     loading: boolean;
@@ -53,6 +51,7 @@ interface AuthState {
     success: string | null;
   };
 
+  isAuthLoading?: boolean;
   isAuthenticated: boolean;
   user: {
     id: string;
@@ -84,8 +83,9 @@ const initialState: AuthState = {
     success: null,
   },
 
-  isAuthenticated: persisted.isAuthenticated,
-  user: persisted.user,
+  isAuthLoading: true,
+  isAuthenticated: false,
+  user: null,
 };
 
 export const emitirRecoveryToken = createAsyncThunk<
@@ -189,8 +189,20 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    setOidcLoading(state, action: PayloadAction<boolean>) {
+      state.isAuthLoading = action.payload;
+    },
+    setOidcSession(
+      state,
+      action: PayloadAction<{ id: string; name: string }>,
+    ) {
+      state.isAuthLoading = false;
+      state.isAuthenticated = true;
+      state.user = action.payload;
+    },
     logout(state) {
       authStorage.clear();
+      state.isAuthLoading = false;
       state.isAuthenticated = false;
       state.user = null;
     },
@@ -301,6 +313,12 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, syncRefreshedSession, clearError, clearState } =
-  authSlice.actions;
+export const {
+  setOidcLoading,
+  setOidcSession,
+  logout,
+  syncRefreshedSession,
+  clearError,
+  clearState,
+} = authSlice.actions;
 export default authSlice.reducer;

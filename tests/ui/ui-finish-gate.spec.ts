@@ -307,26 +307,30 @@ async function auditSurfaceAcrossViewports(
 
 test.describe("UI Finish Gate — Camada 1 Determinística (FinControl)", () => {
   for (const theme of THEMES) {
-    test(`Superfície auth-login (/auth) — tema ${theme}`, async ({ page }) => {
+    test(`Superfície auth-logout (/auth/logout-callback) — tema ${theme}`, async ({
+      page,
+    }) => {
       const pageErrors = attachPageErrorCollector(page);
       await seedFinSession(page, { theme, authenticated: false });
       await installFinApiMocks(page);
 
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto("/auth", { waitUntil: "domcontentloaded" });
-      await expect(page.getByText("Login", { exact: true })).toBeVisible();
+      await page.goto("/auth/logout-callback", { waitUntil: "domcontentloaded" });
+      await expect(
+        page.getByRole("heading", { name: "Sessão encerrada com sucesso" }),
+      ).toBeVisible();
       await disableAnimations(page);
       await page.evaluate(() => document.fonts.ready);
 
       const axeBlocking = await auditSurfaceAcrossViewports(
         page,
-        "auth-login",
+        "auth-logout",
         theme,
       );
 
       expect(
         axeBlocking,
-        `Violações WCAG AA (${axeBlocking.length}) em auth-login (${theme}):\n${JSON.stringify(axeBlocking, null, 2)}`,
+        `Violações WCAG AA (${axeBlocking.length}) em auth-logout (${theme}):\n${JSON.stringify(axeBlocking, null, 2)}`,
       ).toEqual([]);
       expect(pageErrors, `Erros JS: ${pageErrors.join(" | ")}`).toEqual([]);
     });

@@ -1,11 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer, { logout, syncRefreshedSession } from "./reducers/auth";
+import authReducer, { logout, setOidcSession } from "./reducers/auth";
 import categoriesReducer from "./reducers/categories";
 import transactionsReducer from "./reducers/transactions";
 import usuariosReducer from "./reducers/user";
 import themeReducer from "./reducers/theme";
-import { authMiddleware } from "./middleware/authMiddleware";
-import { configureAuthSessionCallbacks } from "../Services/authRefresh";
+import { userManager } from "../Services/oidcClient";
 
 export const store = configureStore({
   reducer: {
@@ -15,19 +14,31 @@ export const store = configureStore({
     usuarios: usuariosReducer,
     theme: themeReducer,
   },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(authMiddleware),
 });
 
-configureAuthSessionCallbacks({
-  onRefreshSuccess: (token) => {
-    store.dispatch(syncRefreshedSession(token));
-  },
-  onAuthFailure: () => {
-    if (store.getState().auth.isAuthenticated) {
-      store.dispatch(logout());
-    }
-  },
+userManager.events.addUserLoaded((user) => {
+  store.dispatch(
+    setOidcSession({
+      id: user.profile.sub,
+      name:
+        user.profile.name ||
+        user.profile.preferred_username ||
+        user.profile.email ||
+        "Usuário",
+    }),
+  );
+});
+
+userManager.events.addUserUnloaded(() => {
+  if (store.getState().auth.isAuthenticated) {
+    store.dispatch(logout());
+  }
+});
+
+userManager.events.addSilentRenewError(() => {
+  if (store.getState().auth.isAuthenticated) {
+    store.dispatch(logout());
+  }
 });
 
 export type RootReducer = ReturnType<typeof store.getState>;

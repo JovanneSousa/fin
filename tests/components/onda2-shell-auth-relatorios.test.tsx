@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
@@ -8,6 +8,7 @@ import Sidebar from "../../src/components/SideBar";
 import Auth from "../../src/components/Auth";
 import ReportsPage from "../../src/pages/ReportsPage";
 import { Tabs } from "../../src/Utils/Enums/Tabs";
+import * as oidcClient from "../../src/Services/oidcClient";
 
 describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/relatorios)", () => {
   it("Header: renderiza h1 semântico, alterna tema no botão Sol/Lua e executa logout pelo botão Sair", async () => {
@@ -44,8 +45,14 @@ describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/rela
       screen.getByRole("button", { name: /ativar modo claro/i }),
     ).toBeInTheDocument();
 
+    const logoutSpy = vi
+      .spyOn(oidcClient, "logoutRedirect")
+      .mockResolvedValueOnce();
+
     await user.click(screen.getByRole("button", { name: /sair/i }));
-    expect(screen.getByText("Tela de Autenticação")).toBeInTheDocument();
+    expect(logoutSpy).toHaveBeenCalledTimes(1);
+    expect(store.getState().auth.isAuthenticated).toBe(false);
+    logoutSpy.mockRestore();
   });
 
   it("Sidebar + ButtonNovo: botão de recolher acessível, 4 abas presentes e menu + Novo fecha com Escape", async () => {

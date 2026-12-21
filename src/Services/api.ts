@@ -1,6 +1,10 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
-import { authStorage } from "./authStorage";
-import { notifyAuthFailure, refreshAccessToken } from "./authRefresh";
+import {
+  getValidAccessToken,
+  loginRedirect,
+  renewOidcTokenSingleFlight,
+  userManager,
+} from "./oidcClient";
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -12,22 +16,12 @@ const api = axios.create({
   baseURL: apiUrl,
 });
 
-api.interceptors.request.use(async (config) => {
-  const refreshToken = authStorage.getRefresh()?.trim();
-
-  if (authStorage.isExpired() && refreshToken) {
-    try {
-      const refreshed = await refreshAccessToken();
-      const newToken = refreshed.data.token.accessToken;
-      config.headers.Authorization = `Bearer ${newToken}`;
-      return config;
-    } catch (error) {
-      notifyAuthFailure();
-      return Promise.reject(error);
-    }
+api.interceptors.request.use(async (config: RetryableRequestConfig) => {
+  if (config._retry && config.headers.Authorization) {
+    return config;
   }
 
-  const token = authStorage.getToken();
+  const token = await getValidAccessToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -44,24 +38,20 @@ api.interceptors.response.use(
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
       originalConfig &&
-      !originalConfig._retry &&
-      !originalConfig.url?.includes("auth/refresh-token")
+      !originalConfig._retry
     ) {
-      const refreshToken = authStorage.getRefresh()?.trim();
-      if (!refreshToken) {
-        notifyAuthFailure();
-        return Promise.reject(error);
+      originalConfig._retry = true;
+
+      const renewed = await renewOidcTokenSingleFlight();
+      if (renewed?.access_token) {
+        originalConfig.headers.Authorization = `Bearer ${renewed.access_token}`;
+        return api(originalConfig);
       }
 
-      originalConfig._retry = true;
-      try {
-        const refreshed = await refreshAccessToken();
-        const newToken = refreshed.data.token.accessToken;
-        originalConfig.headers.Authorization = `Bearer ${newToken}`;
-        return api(originalConfig);
-      } catch (refreshError) {
-        notifyAuthFailure();
-        return Promise.reject(refreshError);
+      await userManager.removeUser().catch(() => undefined);
+
+      if (typeof window !== "undefined") {
+        void loginRedirect(`${window.location.pathname}${window.location.search}`);
       }
     }
 

@@ -4,7 +4,8 @@ import { lazy, Suspense } from "react";
 import Loader from "../components/Loader";
 import DefaultLayout from "../Layouts/DefaultLayout";
 
-const AuthPage = lazy(() => import("../pages/AuthPage"));
+const AuthCallbackPage = lazy(() => import("../pages/AuthCallbackPage"));
+const LogoutCallbackPage = lazy(() => import("../pages/LogoutCallbackPage"));
 const MainPage = lazy(() => import("../pages/MainPage"));
 const TransacaoPage = lazy(() => import("../pages/TransacaoPage"));
 const CategoriaPage = lazy(() => import("../pages/CategoriaPage"));
@@ -14,8 +15,9 @@ const Rotas = () => {
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
-        <Route path="/" element={<Navigate to="/auth" replace />} />
-        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route path="/auth/logout-callback" element={<LogoutCallbackPage />} />
         <Route element={<PrivateRoute />}>
           <Route element={<DefaultLayout />}>
             <Route path="/dashboard" element={<MainPage />}></Route>
@@ -24,7 +26,7 @@ const Rotas = () => {
             <Route path="/relatorios" element={<ReportsPage />} />
           </Route>
         </Route>
-        <Route path="*" element={<Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Suspense>
   );

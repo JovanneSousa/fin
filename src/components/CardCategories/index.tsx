@@ -2,7 +2,8 @@ import { useEffect, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { CardIconBadge, CardStyled } from "./styles";
-import { formatCurrency, tiposCard } from "../../Utils";
+import { tiposCard } from "../../Utils";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { cardConfig } from "./CardConfig";
 import useTransactions from "../../Hooks/useTransactions";
 import SkeletonCustom from "../SkeletonCustom";
@@ -13,6 +14,7 @@ interface CardProps {
 }
 
 const CardCategories = ({ type }: CardProps) => {
+  const { formatMoney } = usePrivacy();
   const {
     itemsPeriodo: {
       itemsFiltrados: items,
@@ -135,7 +137,7 @@ const CardCategories = ({ type }: CardProps) => {
               <FontAwesomeIcon icon={config.icon} />
             </CardIconBadge>
           </div>
-          <p className="valor tabular-nums">{formatCurrency(valorTotal)}</p>
+          <p className="valor tabular-nums">{formatMoney(valorTotal)}</p>
         </>
       )}
     </CardStyled>

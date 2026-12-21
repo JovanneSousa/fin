@@ -4,6 +4,7 @@ import {
   faTags,
   faAngleLeft,
   faChartPie,
+  faCreditCard,
 } from "@fortawesome/free-solid-svg-icons";
 import * as S from "./styles";
 import { useState } from "react";
@@ -88,6 +89,24 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
               <ButtonNovo isOpen={isOpen} />
             </li>
           )}
+
+          <li className={activeTab === Tabs.CARTOES ? "is-active" : ""}>
+            <S.StyledLink
+              isOpen={isOpen}
+              to="/cartoes"
+              aria-current={activeTab === Tabs.CARTOES ? "page" : undefined}
+            >
+              <S.StyledIcon
+                padding="default"
+                size="lg"
+                icon={faCreditCard}
+                aria-hidden="true"
+              />
+              {(isOpen || isMobile) && (
+                <span className="nav-label">Cartões</span>
+              )}
+            </S.StyledLink>
+          </li>
 
           <li className={activeTab === Tabs.CATEGORIAS ? "is-active" : ""}>
             <S.StyledLink

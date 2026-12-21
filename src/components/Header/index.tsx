@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
+import { faEye, faEyeSlash, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { HeaderSection } from "./styles";
 import Button from "../Button";
 import { logout } from "../../Store/reducers/auth";
@@ -10,6 +10,7 @@ import SkeletonCustom from "../SkeletonCustom";
 import ThemeCustomizer from "../ThemeCustomizer";
 import type { Tabs } from "../../Utils/Enums/Tabs";
 import { logoutRedirect } from "../../Services/oidcClient";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 
 interface HeaderProps {
   activeTabs: Tabs;
@@ -18,6 +19,7 @@ interface HeaderProps {
 const texto: Record<Tabs, string> = {
   dashboard: "Dashboard",
   planejamento: "Planejamento",
+  cartoes: "Cartões",
   categorias: "Categorias",
   transacoes: "Transações",
   relatorios: "Relatórios",
@@ -26,6 +28,7 @@ const texto: Record<Tabs, string> = {
 const Header = ({ activeTabs }: HeaderProps) => {
   const { fetch } = useUser();
   const dispatch = useDispatch<AppDispatch>();
+  const { hideValues, togglePrivacy } = usePrivacy();
 
   const deslogar = () => {
     dispatch(logout());
@@ -47,6 +50,17 @@ const Header = ({ activeTabs }: HeaderProps) => {
         </div>
 
         <div className="header-actions">
+          <Button
+            variant="ghost"
+            padding="small"
+            type="button"
+            aria-label={hideValues ? "Mostrar valores" : "Ocultar valores"}
+            title={hideValues ? "Mostrar valores" : "Ocultar valores"}
+            onClick={togglePrivacy}
+          >
+            <FontAwesomeIcon icon={hideValues ? faEyeSlash : faEye} aria-hidden="true" />
+          </Button>
+
           <ThemeCustomizer />
 
           <Button

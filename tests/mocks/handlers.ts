@@ -426,4 +426,141 @@ export const handlers = [
       data: true,
     }),
   ),
+
+  // Phase 1 endpoints — Cartões, Faturas e Resumo de Assinaturas
+  http.get(`${API_URL}/api/recurrences/subscriptions-summary`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        activeCount: 2,
+        monthlyTotal: 59.9,
+        annualizedTotal: 718.8,
+        items: [],
+      },
+    }),
+  ),
+
+  http.get(`${API_URL}/api/cards`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        {
+          id: "card-1",
+          name: "Nubank Ultravioleta",
+          nickname: "Nubank",
+          brand: 1,
+          lastFourDigits: "1234",
+          creditLimit: 5000,
+          committedLimit: 900,
+          availableLimit: 4100,
+          closingDay: 10,
+          dueDay: 17,
+          bestPurchaseDay: 11,
+          defaultWalletId: "wallet-1",
+          isActive: true,
+          currentInvoiceId: "inv-1",
+          currentInvoiceCompetence: "2026-12",
+          currentInvoiceAmount: 300,
+        },
+      ],
+    }),
+  ),
+
+  http.post(`${API_URL}/api/cards`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const closingDay = Number(body.closingDay ?? 10);
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "card-new",
+        committedLimit: 0,
+        availableLimit: Number(body.creditLimit ?? 1000),
+        bestPurchaseDay: closingDay >= 31 ? 1 : closingDay + 1,
+        defaultWalletId: "wallet-1",
+        isActive: true,
+        currentInvoiceCompetence: "2026-12",
+        currentInvoiceAmount: 0,
+        ...body,
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/cards/:id/invoices/timeline`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        {
+          id: "inv-1",
+          competence: "2026-12",
+          closingDate: "2026-12-10T00:00:00Z",
+          dueDate: "2026-12-17T00:00:00Z",
+          status: 0,
+          totalAmount: 300,
+          carriedOverAmount: 0,
+          paidAmount: 0,
+          remainingBalance: 300,
+        },
+      ],
+    }),
+  ),
+
+  http.get(`${API_URL}/api/invoices/card/:cardId/competence/:competence`, ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: "inv-1",
+        creditCardId: String(params.cardId),
+        creditCardName: "Nubank",
+        competence: String(params.competence),
+        closingDate: "2026-12-10T00:00:00Z",
+        dueDate: "2026-12-17T00:00:00Z",
+        status: 0,
+        totalAmount: 300,
+        carriedOverAmount: 0,
+        netDueAmount: 300,
+        paidAmount: 0,
+        remainingBalance: 300,
+        byCategory: [{ categoryId: "cat-1", categoryName: "Eletrônicos", amount: 300 }],
+        items: [
+          {
+            id: "tx-inv-1",
+            title: "Monitor 4K (1/3)",
+            amount: 300,
+            nature: 1,
+            transactionDate: "2026-12-05T00:00:00Z",
+            categoryId: "cat-1",
+            categoryName: "Eletrônicos",
+            installmentCurrent: 1,
+            installmentsTotal: 3,
+          },
+        ],
+        payments: [],
+      },
+    }),
+  ),
+
+  http.post(`${API_URL}/api/invoices/:id/pay`, async ({ params, request }) => {
+    const body = (await request.json()) as { amount: number };
+    const remaining = Math.max(0, 300 - body.amount);
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        creditCardId: "card-1",
+        creditCardName: "Nubank",
+        competence: "2026-12",
+        closingDate: "2026-12-10T00:00:00Z",
+        dueDate: "2026-12-17T00:00:00Z",
+        status: remaining === 0 ? 2 : 3,
+        totalAmount: 300,
+        carriedOverAmount: 0,
+        netDueAmount: 300,
+        paidAmount: body.amount,
+        remainingBalance: remaining,
+        byCategory: [],
+        items: [],
+        payments: [],
+      },
+    });
+  }),
 ];

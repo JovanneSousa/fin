@@ -5,6 +5,7 @@ import transactionsReducer from "./reducers/transactions";
 import tagsReducer from "./reducers/tags";
 import recurrencesReducer from "./reducers/recurrences";
 import installmentsReducer from "./reducers/installments";
+import cardsReducer from "./reducers/cards";
 import usuariosReducer from "./reducers/user";
 import themeReducer from "./reducers/theme";
 import { userManager } from "../Services/oidcClient";
@@ -17,6 +18,7 @@ export const store = configureStore({
     tags: tagsReducer,
     recurrences: recurrencesReducer,
     installments: installmentsReducer,
+    cards: cardsReducer,
     usuarios: usuariosReducer,
     theme: themeReducer,
   },

@@ -1,0 +1,209 @@
+import styled from "styled-components";
+
+export const CardsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  min-width: 0;
+`;
+
+export const TopBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+`;
+
+export const SectionTitle = styled.h2`
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+`;
+
+export const CardsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--space-4);
+`;
+
+export const CardBox = styled.article<{ $selected?: boolean }>`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--bg-surface);
+  border: 1px solid
+    ${({ $selected }) => ($selected ? "var(--brand-primary)" : "var(--border-subtle)")};
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  transition: border-color 180ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+export const CardHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+`;
+
+export const CardName = styled.h3`
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+`;
+
+export const CardSubtitle = styled.span`
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+`;
+
+export const BestDayBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-income-soft);
+  color: var(--color-income);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+`;
+
+export const LimitMetrics = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+`;
+
+export const MetricBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+`;
+
+export const MetricLabel = styled.span`
+  font-size: 12px;
+  color: var(--text-muted);
+`;
+
+export const MetricValue = styled.span<{ $tone?: "income" | "expense" | "neutral" }>`
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: ${({ $tone }) =>
+    $tone === "income"
+      ? "var(--color-income)"
+      : $tone === "expense"
+        ? "var(--color-expense)"
+        : "var(--text-primary)"};
+`;
+
+export const LimitBarTrack = styled.div`
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  overflow: hidden;
+`;
+
+export const LimitBarFill = styled.div<{ $percent: number }>`
+  height: 100%;
+  width: ${({ $percent }) => `${Math.min(100, Math.max(0, $percent))}%`};
+  background: ${({ $percent }) =>
+    $percent >= 85 ? "var(--color-expense)" : "var(--brand-primary)"};
+  border-radius: var(--radius-pill);
+`;
+
+export const CardFooter = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+`;
+
+export const InvoiceSummaryGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+`;
+
+export const PayBar = styled.form`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+`;
+
+export const TimelineRow = styled.div`
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+`;
+
+export const TimelinePill = styled.button<{ $active: boolean }>`
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  min-width: 112px;
+  border: 1px solid
+    ${({ $active }) => ($active ? "var(--brand-primary)" : "var(--border-subtle)")};
+  border-radius: var(--radius-md);
+  background: ${({ $active }) => ($active ? "var(--color-income-soft)" : "var(--bg-surface)")};
+  color: var(--text-primary);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+`;
+
+export const SubscriptionsKpiGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+`;
+
+export const KpiMiniCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+`;

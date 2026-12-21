@@ -377,25 +377,48 @@ export const handlers = [
     });
   }),
 
-  http.get(`${API_URL}/api/installments`, () =>
-    HttpResponse.json({
+  http.get(`${API_URL}/api/installments`, ({ request }) => {
+    const url = new URL(request.url);
+    const statusParam = url.searchParams.get("status") ?? "active";
+    const allPlans = [
+      {
+        id: "inst-1",
+        originalDescription: "Notebook",
+        totalAmount: 3000,
+        totalInstallments: 10,
+        settledInstallments: 2,
+        competenceInstallmentNumber: 2,
+        startDate: "2026-10-01T00:00:00Z",
+        categoryId: "cat-1",
+        categoryName: "Eletrônicos",
+        status: 0,
+        createdAt: "2026-10-01T00:00:00Z",
+      },
+      {
+        id: "inst-2",
+        originalDescription: "Curso Antigo",
+        totalAmount: 500,
+        totalInstallments: 5,
+        settledInstallments: 5,
+        startDate: "2025-01-01T00:00:00Z",
+        categoryId: "cat-1",
+        categoryName: "Educação",
+        status: 1,
+        createdAt: "2025-01-01T00:00:00Z",
+      },
+    ];
+    const filtered =
+      statusParam === "completed"
+        ? allPlans.filter((p) => p.status === 1)
+        : statusParam === "all"
+          ? allPlans
+          : allPlans.filter((p) => p.status === 0);
+
+    return HttpResponse.json({
       success: true,
-      data: [
-        {
-          id: "inst-1",
-          originalDescription: "Notebook",
-          totalAmount: 3000,
-          totalInstallments: 10,
-          settledInstallments: 2,
-          startDate: "2026-10-01T00:00:00Z",
-          categoryId: "cat-1",
-          categoryName: "Eletrônicos",
-          status: 0,
-          createdAt: "2026-10-01T00:00:00Z",
-        },
-      ],
-    }),
-  ),
+      data: filtered,
+    });
+  }),
 
   http.delete(`${API_URL}/api/installments/:id`, () =>
     HttpResponse.json({

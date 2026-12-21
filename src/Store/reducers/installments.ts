@@ -4,18 +4,27 @@ import api from "../../Services/api";
 import type { ErrorResponse } from "./categories";
 import { logout } from "./auth";
 
+export type InstallmentFilterStatus = "active" | "completed" | "all";
+
 export interface InstallmentPlanItem {
   id: string;
   originalDescription: string;
   totalAmount: number;
   totalInstallments: number;
   settledInstallments: number;
+  competenceInstallmentNumber?: number | null;
   startDate: string;
+  lastInstallmentDate?: string;
   categoryId: string;
   categoryName?: string | null;
   walletId?: string | null;
   status: number;
   createdAt: string;
+}
+
+export interface FetchInstallmentsParams {
+  status?: InstallmentFilterStatus;
+  competence?: string;
 }
 
 export interface CreateInstallmentPlanPayload {
@@ -43,11 +52,22 @@ const initialState: InstallmentsState = {
   deletingId: null,
 };
 
-export const fetchInstallments = createAsyncThunk<InstallmentPlanItem[], void, { rejectValue: string }>(
+export const fetchInstallments = createAsyncThunk<
+  InstallmentPlanItem[],
+  FetchInstallmentsParams | undefined,
+  { rejectValue: string }
+>(
   "installments/fetchAll",
-  async (_, { rejectWithValue }) => {
+  async (params, { rejectWithValue }) => {
     try {
-      const response = await api.get<{ success: boolean; data: InstallmentPlanItem[] }>("api/installments");
+      const queryParams: Record<string, string> = {};
+      if (params?.status) queryParams.status = params.status;
+      if (params?.competence) queryParams.competence = params.competence;
+
+      const response = await api.get<{ success: boolean; data: InstallmentPlanItem[] }>(
+        "api/installments",
+        { params: Object.keys(queryParams).length > 0 ? queryParams : undefined },
+      );
       return response.data.data ?? [];
     } catch (error) {
       if (axios.isAxiosError<ErrorResponse>(error)) {

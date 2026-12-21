@@ -26,6 +26,7 @@ const DefaultLayout = () => {
 
   const activeTabMap: Record<string, Tabs> = {
     "/transacoes": Tabs.TRANSACOES,
+    "/cartoes": Tabs.CARTOES,
     "/dashboard": Tabs.DASHBOARD,
     "/categorias": Tabs.CATEGORIAS,
     "/relatorios": Tabs.RELATORIOS,

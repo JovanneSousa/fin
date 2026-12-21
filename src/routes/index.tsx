@@ -8,6 +8,7 @@ const AuthCallbackPage = lazy(() => import("../pages/AuthCallbackPage"));
 const LogoutCallbackPage = lazy(() => import("../pages/LogoutCallbackPage"));
 const MainPage = lazy(() => import("../pages/MainPage"));
 const TransacaoPage = lazy(() => import("../pages/TransacaoPage"));
+const CardsPage = lazy(() => import("../pages/CardsPage"));
 const CategoriaPage = lazy(() => import("../pages/CategoriaPage"));
 const ReportsPage = lazy(() => import("../pages/ReportsPage"));
 
@@ -22,6 +23,7 @@ const Rotas = () => {
           <Route element={<DefaultLayout />}>
             <Route path="/dashboard" element={<MainPage />}></Route>
             <Route path="/transacoes" element={<TransacaoPage />} />
+            <Route path="/cartoes" element={<CardsPage />} />
             <Route path="/categorias" element={<CategoriaPage />} />
             <Route path="/relatorios" element={<ReportsPage />} />
           </Route>

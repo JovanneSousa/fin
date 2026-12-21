@@ -48,7 +48,10 @@ const LogoutCallbackPage = () => {
 
   useEffect(() => {
     dispatch(logout());
-    void userManager.removeUser().catch(() => undefined);
+    void userManager
+      .signoutRedirectCallback()
+      .catch(() => userManager.removeUser())
+      .catch(() => undefined);
   }, [dispatch]);
 
   return (

@@ -1,4 +1,5 @@
 import {
+  InMemoryWebStorage,
   User,
   UserManager,
   WebStorageStateStore,
@@ -27,10 +28,9 @@ const settings: UserManagerSettings = {
   post_logout_redirect_uri: postLogoutRedirectUri,
   response_type: "code",
   scope,
-  userStore:
-    typeof window !== "undefined"
-      ? new WebStorageStateStore({ store: window.sessionStorage })
-      : undefined,
+  // Tokens OIDC (access_token, id_token, refresh_token) mantidos apenas em memória JS
+  // para eliminar exfiltração via sessionStorage/localStorage em caso de XSS.
+  userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
   automaticSilentRenew: true,
   loadUserInfo: false,
   revokeTokensOnSignout: true,
@@ -53,17 +53,42 @@ export const getOidcUser = async (): Promise<User | null> => {
   }
 };
 
+const sanitizeReturnTo = (returnTo?: string): string => {
+  if (
+    !returnTo ||
+    !returnTo.startsWith("/") ||
+    returnTo.startsWith("//") ||
+    returnTo.startsWith("/\\")
+  ) {
+    return "/dashboard";
+  }
+
+  if (
+    returnTo.startsWith("/auth/callback") ||
+    returnTo.startsWith("/auth/logout-callback")
+  ) {
+    return "/dashboard";
+  }
+
+  return returnTo;
+};
+
 export const renewOidcTokenSingleFlight = async (): Promise<User | null> => {
   if (activeSilentRenewPromise) {
     return activeSilentRenewPromise;
   }
 
-  activeSilentRenewPromise = userManager
-    .signinSilent()
-    .catch(() => null)
-    .finally(() => {
-      activeSilentRenewPromise = null;
-    });
+  activeSilentRenewPromise = (async () => {
+    const currentUser = await getOidcUser();
+    // Evita fallback de iframe silencioso (bloqueado por X-Frame-Options: DENY na Identix)
+    if (!currentUser?.refresh_token) {
+      return null;
+    }
+
+    return await userManager.signinSilent().catch(() => null);
+  })().finally(() => {
+    activeSilentRenewPromise = null;
+  });
 
   return activeSilentRenewPromise;
 };
@@ -80,18 +105,19 @@ export const getValidAccessToken = async (): Promise<string | null> => {
   return renewed?.access_token ?? null;
 };
 
-export const loginRedirect = async (returnTo?: string): Promise<void> => {
+export const loginRedirect = async (
+  returnTo?: string,
+  options?: { prompt?: "login" },
+): Promise<void> => {
   if (redirectInFlight) return;
   redirectInFlight = true;
 
   try {
-    const safeReturnTo =
-      returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")
-        ? returnTo
-        : "/dashboard";
+    const safeReturnTo = sanitizeReturnTo(returnTo);
 
     await userManager.signinRedirect({
       state: { returnTo: safeReturnTo } satisfies OidcRedirectState,
+      extraQueryParams: options?.prompt ? { prompt: options.prompt } : undefined,
     });
   } catch (error) {
     redirectInFlight = false;
@@ -105,12 +131,7 @@ export const handleLoginCallback = async (): Promise<{
 }> => {
   const user = await userManager.signinRedirectCallback();
   const state = user.state as OidcRedirectState | undefined;
-  const returnTo =
-    state?.returnTo &&
-    state.returnTo.startsWith("/") &&
-    !state.returnTo.startsWith("//")
-      ? state.returnTo
-      : "/dashboard";
+  const returnTo = sanitizeReturnTo(state?.returnTo);
 
   return { user, returnTo };
 };

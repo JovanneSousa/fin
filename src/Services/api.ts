@@ -3,6 +3,7 @@ import {
   getValidAccessToken,
   loginRedirect,
   renewOidcTokenSingleFlight,
+  userManager,
 } from "./oidcClient";
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
@@ -46,6 +47,8 @@ api.interceptors.response.use(
         originalConfig.headers.Authorization = `Bearer ${renewed.access_token}`;
         return api(originalConfig);
       }
+
+      await userManager.removeUser().catch(() => undefined);
 
       if (typeof window !== "undefined") {
         void loginRedirect(`${window.location.pathname}${window.location.search}`);

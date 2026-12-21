@@ -7,7 +7,6 @@ import Loader from "../components/Loader";
 import {
   handleLoginCallback,
   loginRedirect,
-  logoutRedirect,
 } from "../Services/oidcClient";
 import type { AppDispatch } from "../Store";
 import { setOidcSession } from "../Store/reducers/auth";
@@ -69,7 +68,7 @@ const getInitialOAuthError = (): OAuthErrorInfo | null => {
   const oauthError = params.get("error");
   if (!oauthError) return null;
 
-  const oauthDescription = params.get("error_description");
+  // Não renderiza error_description diretamente da URL para evitar Content Spoofing / Phishing
   const isAccessDenied = oauthError === "access_denied";
 
   return {
@@ -77,10 +76,8 @@ const getInitialOAuthError = (): OAuthErrorInfo | null => {
       ? "Acesso não autorizado"
       : "Não foi possível concluir o login",
     message: isAccessDenied
-      ? oauthDescription ||
-        "Sua conta não possui permissão para acessar o sistema Fin. Entre com outra conta ou solicite acesso ao administrador."
-      : oauthDescription ||
-        "Ocorreu um erro durante a autenticação na Identix. Tente entrar novamente.",
+      ? "Sua conta não possui permissão para acessar o sistema Fin. Entre com outra conta ou solicite acesso ao administrador."
+      : "Ocorreu um erro durante a autenticação na Identix. Tente entrar novamente.",
     isAccessDenied,
   };
 };
@@ -132,7 +129,10 @@ const AuthCallbackPage = () => {
         <p>{errorInfo.message}</p>
         <ActionsRow>
           {errorInfo.isAccessDenied ? (
-            <Button type="button" onClick={() => void logoutRedirect()}>
+            <Button
+              type="button"
+              onClick={() => void loginRedirect("/dashboard", { prompt: "login" })}
+            >
               Trocar de conta
             </Button>
           ) : (

@@ -1,0 +1,395 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faBan,
+  faPause,
+  faPenToSquare,
+  faPlay,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
+import type { AppDispatch, RootReducer } from "../../Store";
+import {
+  cancelRecurrence,
+  createRecurrence,
+  fetchRecurrences,
+  pauseRecurrence,
+  resumeRecurrence,
+  updateRecurrenceAmount,
+  type RecurrenceDayRule,
+  type RecurrenceFrequency,
+  type RecurrenceRuleItem,
+} from "../../Store/reducers/recurrences";
+import { TransactionType } from "../../Utils/Enums/Transacao";
+import { formatCurrency } from "../../Utils";
+import { obterDataHojeLocal } from "../../Utils/Datas";
+import * as S from "./Phase0Styles";
+
+const frequencyLabels: Record<RecurrenceFrequency, string> = {
+  0: "Semanal",
+  1: "Quinzenal",
+  2: "Mensal",
+  3: "Trimestral",
+  4: "Semestral",
+  5: "Anual",
+};
+
+const dayRuleLabel = (rule: RecurrenceRuleItem) => {
+  if (rule.dayRule === 1) return `${rule.billingDay}º dia útil`;
+  if (rule.dayRule === 2) return "Último dia útil";
+  return `Dia ${rule.billingDay}`;
+};
+
+const statusInfo = (status: number) => {
+  if (status === 0) return { label: "Ativa", variant: "active" as const };
+  if (status === 1) return { label: "Pausada", variant: "paused" as const };
+  return { label: "Cancelada", variant: "cancelled" as const };
+};
+
+const RecurrencesTab = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { items, status, error, actionLoadingId } = useSelector(
+    (state: RootReducer) => state.recurrences,
+  );
+  const categorias = useSelector((state: RootReducer) => state.categories.items);
+
+  const [showForm, setShowForm] = useState(false);
+  const [type, setType] = useState<TransactionType>(TransactionType.Despesa);
+  const [title, setTitle] = useState("");
+  const [amount, setAmount] = useState("");
+  const [frequency, setFrequency] = useState<RecurrenceFrequency>(2);
+  const [dayRule, setDayRule] = useState<RecurrenceDayRule>(0);
+  const [billingDay, setBillingDay] = useState("10");
+  const [autoSettle, setAutoSettle] = useState(false);
+  const [categoryId, setCategoryId] = useState("");
+  const [startDate, setStartDate] = useState(obterDataHojeLocal());
+
+  const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
+  const [newAmountValue, setNewAmountValue] = useState("");
+
+  useEffect(() => {
+    if (status === "idle") {
+      dispatch(fetchRecurrences());
+    }
+  }, [dispatch, status]);
+
+  const availableCategories =
+    type === TransactionType.Renda ? categorias.receita : categorias.despesa;
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const numericAmount = Number(amount.replace(",", "."));
+    if (!title.trim() || !numericAmount || numericAmount <= 0 || !categoryId) {
+      return;
+    }
+
+    const result = await dispatch(
+      createRecurrence({
+        type,
+        title: title.trim(),
+        amount: numericAmount,
+        frequency,
+        dayRule,
+        billingDay: Number(billingDay) || 1,
+        autoSettle,
+        categoryId,
+        startDate,
+      }),
+    );
+
+    if (createRecurrence.fulfilled.match(result)) {
+      setTitle("");
+      setAmount("");
+      setShowForm(false);
+    }
+  };
+
+  const handleSaveAmount = async (id: string) => {
+    const parsed = Number(newAmountValue.replace(",", "."));
+    if (!parsed || parsed <= 0) return;
+    const result = await dispatch(updateRecurrenceAmount({ id, newAmount: parsed }));
+    if (updateRecurrenceAmount.fulfilled.match(result)) {
+      setEditingAmountId(null);
+      setNewAmountValue("");
+    }
+  };
+
+  return (
+    <S.PanelCard aria-label="Gerenciamento de recorrências">
+      <S.PanelTopRow>
+        <S.PanelTitle>Recorrências e Assinaturas</S.PanelTitle>
+        <S.PrimaryActionButton
+          type="button"
+          onClick={() => setShowForm((prev) => !prev)}
+        >
+          <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+          {showForm ? "Fechar formulário" : "Nova recorrência"}
+        </S.PrimaryActionButton>
+      </S.PanelTopRow>
+
+      {error && (
+        <S.ErrorBanner role="alert">
+          <span>{error}</span>
+          <S.GhostIconButton
+            type="button"
+            aria-label="Tentar novamente"
+            title="Tentar novamente"
+            onClick={() => dispatch(fetchRecurrences())}
+          >
+            Tentar novamente
+          </S.GhostIconButton>
+        </S.ErrorBanner>
+      )}
+
+      {showForm && (
+        <S.FormGrid onSubmit={handleSubmit}>
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-type">Tipo</S.FieldLabel>
+            <S.SelectInput
+              id="rec-type"
+              value={type}
+              onChange={(e) => {
+                setType(Number(e.target.value) as TransactionType);
+                setCategoryId("");
+              }}
+            >
+              <option value={TransactionType.Despesa}>Despesa fixa / Assinatura</option>
+              <option value={TransactionType.Renda}>Receita recorrente</option>
+            </S.SelectInput>
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-title">Descrição</S.FieldLabel>
+            <S.TextInput
+              id="rec-title"
+              type="text"
+              placeholder="Ex.: Netflix, Aluguel, Salário"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-amount">Valor (R$)</S.FieldLabel>
+            <S.TextInput
+              id="rec-amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="0,00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-category">Categoria</S.FieldLabel>
+            <S.SelectInput
+              id="rec-category"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              required
+            >
+              <option value="">Selecione</option>
+              {availableCategories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </S.SelectInput>
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-freq">Periodicidade</S.FieldLabel>
+            <S.SelectInput
+              id="rec-freq"
+              value={frequency}
+              onChange={(e) => setFrequency(Number(e.target.value) as RecurrenceFrequency)}
+            >
+              <option value={2}>Mensal</option>
+              <option value={0}>Semanal</option>
+              <option value={1}>Quinzenal</option>
+              <option value={3}>Trimestral</option>
+              <option value={4}>Semestral</option>
+              <option value={5}>Anual</option>
+            </S.SelectInput>
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-day-rule">Regra de vencimento</S.FieldLabel>
+            <S.SelectInput
+              id="rec-day-rule"
+              value={dayRule}
+              onChange={(e) => setDayRule(Number(e.target.value) as RecurrenceDayRule)}
+            >
+              <option value={0}>Dia fixo</option>
+              <option value={1}>N-ésimo dia útil</option>
+              <option value={2}>Último dia útil</option>
+            </S.SelectInput>
+          </S.FieldGroup>
+
+          {dayRule !== 2 && (
+            <S.FieldGroup>
+              <S.FieldLabel htmlFor="rec-day">
+                {dayRule === 1 ? "Nº do dia útil" : "Dia do mês"}
+              </S.FieldLabel>
+              <S.TextInput
+                id="rec-day"
+                type="number"
+                min={1}
+                max={dayRule === 1 ? 23 : 31}
+                value={billingDay}
+                onChange={(e) => setBillingDay(e.target.value)}
+                required
+              />
+            </S.FieldGroup>
+          )}
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-start">Data de início</S.FieldLabel>
+            <S.TextInput
+              id="rec-start"
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              required
+            />
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel htmlFor="rec-autosettle">Efetivação automática</S.FieldLabel>
+            <S.SelectInput
+              id="rec-autosettle"
+              value={autoSettle ? "true" : "false"}
+              onChange={(e) => setAutoSettle(e.target.value === "true")}
+            >
+              <option value="false">Nasce Pendente (dar baixa manual)</option>
+              <option value="true">Efetivar automaticamente no vencimento</option>
+            </S.SelectInput>
+          </S.FieldGroup>
+
+          <S.FieldGroup>
+            <S.FieldLabel>&nbsp;</S.FieldLabel>
+            <S.PrimaryActionButton type="submit">Salvar recorrência</S.PrimaryActionButton>
+          </S.FieldGroup>
+        </S.FormGrid>
+      )}
+
+      {status === "loading" && items.length === 0 ? (
+        <S.EmptyBox>Carregando recorrências...</S.EmptyBox>
+      ) : items.length === 0 ? (
+        <S.EmptyBox>
+          <span>Nenhuma recorrência cadastrada.</span>
+          <S.PrimaryActionButton type="button" onClick={() => setShowForm(true)}>
+            <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+            Nova recorrência
+          </S.PrimaryActionButton>
+        </S.EmptyBox>
+      ) : (
+        <S.ItemList>
+          {items.map((rule) => {
+            const st = statusInfo(rule.status);
+            const busy = actionLoadingId === rule.id;
+            return (
+              <S.ItemRow key={rule.id}>
+                <S.ItemMeta>
+                  <S.ItemTitle>{rule.title}</S.ItemTitle>
+                  <S.ItemSub>
+                    {rule.categoryName ?? "Sem categoria"} • {frequencyLabels[rule.frequency]} •{" "}
+                    {dayRuleLabel(rule)}
+                  </S.ItemSub>
+                </S.ItemMeta>
+
+                <S.ActionsGroup>
+                  <S.StatusBadge $variant={st.variant}>{st.label}</S.StatusBadge>
+
+                  {editingAmountId === rule.id ? (
+                    <>
+                      <S.TextInput
+                        aria-label="Novo valor da recorrência"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        value={newAmountValue}
+                        onChange={(e) => setNewAmountValue(e.target.value)}
+                      />
+                      <S.PrimaryActionButton
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleSaveAmount(rule.id)}
+                      >
+                        Salvar
+                      </S.PrimaryActionButton>
+                    </>
+                  ) : (
+                    <S.MoneyValue
+                      $tone={rule.type === TransactionType.Renda ? "income" : "expense"}
+                    >
+                      {formatCurrency(rule.currentAmount)}
+                    </S.MoneyValue>
+                  )}
+
+                  {rule.status !== 2 && (
+                    <S.GhostIconButton
+                      type="button"
+                      disabled={busy}
+                      aria-label={`Reajustar valor de ${rule.title}`}
+                      title="Reajustar valor"
+                      onClick={() => {
+                        setEditingAmountId(rule.id);
+                        setNewAmountValue(String(rule.currentAmount));
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
+                    </S.GhostIconButton>
+                  )}
+
+                  {rule.status === 0 && (
+                    <S.GhostIconButton
+                      type="button"
+                      disabled={busy}
+                      aria-label={`Pausar ${rule.title}`}
+                      title="Pausar recorrência"
+                      onClick={() => dispatch(pauseRecurrence(rule.id))}
+                    >
+                      <FontAwesomeIcon icon={faPause} aria-hidden="true" />
+                    </S.GhostIconButton>
+                  )}
+
+                  {rule.status === 1 && (
+                    <S.GhostIconButton
+                      type="button"
+                      disabled={busy}
+                      aria-label={`Reativar ${rule.title}`}
+                      title="Reativar recorrência"
+                      onClick={() => dispatch(resumeRecurrence(rule.id))}
+                    >
+                      <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
+                    </S.GhostIconButton>
+                  )}
+
+                  {rule.status !== 2 && (
+                    <S.GhostIconButton
+                      type="button"
+                      $danger
+                      disabled={busy}
+                      aria-label={`Cancelar ${rule.title}`}
+                      title="Cancelar recorrência"
+                      onClick={() => dispatch(cancelRecurrence(rule.id))}
+                    >
+                      <FontAwesomeIcon icon={faBan} aria-hidden="true" />
+                    </S.GhostIconButton>
+                  )}
+                </S.ActionsGroup>
+              </S.ItemRow>
+            );
+          })}
+        </S.ItemList>
+      )}
+    </S.PanelCard>
+  );
+};
+
+export default RecurrencesTab;

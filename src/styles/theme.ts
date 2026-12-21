@@ -1,26 +1,30 @@
 import type { DefaultTheme } from "styled-components";
 import { themeTokens } from "./tokens";
+import {
+  DEFAULT_THEME_PALETTE,
+  getThemePaletteMeta,
+  type ThemePaletteId,
+} from "./themePalettes";
 
-export const lightTheme: DefaultTheme = {
-  textColor: "#111827",
-  defaultBackgroundColor: "#ffffff",
-  gray: "#475569",
-  lightGray: "#e2e8f0",
-  lighterGray: "#f1f5f9",
-  shiningGray: "#f8fafc",
-  darkGray: "#1e293b",
-  loaderColor: "#16a34a",
-  tokens: themeTokens,
-};
+export function getStyledTheme(
+  dark: boolean,
+  palette: ThemePaletteId = DEFAULT_THEME_PALETTE,
+): DefaultTheme {
+  const meta = getThemePaletteMeta(palette);
+  const colors = dark ? meta.dark : meta.light;
 
-export const darkTheme: DefaultTheme = {
-  textColor: "#f1f5f9",
-  defaultBackgroundColor: "#161d24",
-  gray: "#cbd5e1",
-  lightGray: "#273340",
-  lighterGray: "#1f2933",
-  shiningGray: "#0f1419",
-  darkGray: "#f1f5f9",
-  loaderColor: "#22c55e",
-  tokens: themeTokens,
-};
+  return {
+    ...colors,
+    tokens: themeTokens,
+  };
+}
+
+export const lightTheme: DefaultTheme = getStyledTheme(
+  false,
+  DEFAULT_THEME_PALETTE,
+);
+
+export const darkTheme: DefaultTheme = getStyledTheme(
+  true,
+  DEFAULT_THEME_PALETTE,
+);

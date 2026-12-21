@@ -12,12 +12,13 @@ import {
   fetchInstallments,
   type InstallmentPlanItem,
 } from "../../Store/reducers/installments";
-import { formatCurrency } from "../../Utils";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
 
 const InstallmentsTab = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const { formatMoney } = usePrivacy();
   const { items, status, error, deletingId } = useSelector(
     (state: RootReducer) => state.installments,
   );
@@ -180,7 +181,7 @@ const InstallmentsTab = () => {
                       </td>
                       <td className="col-right">
                         <S.MoneyValue $tone="expense">
-                          {formatCurrency(plan.totalAmount)}
+                          {formatMoney(plan.totalAmount)}
                         </S.MoneyValue>
                       </td>
                       <td className="col-center">{renderActions(plan)}</td>
@@ -206,7 +207,7 @@ const InstallmentsTab = () => {
                         <S.ItemSub>{plan.categoryName ?? "Sem categoria"}</S.ItemSub>
                       </div>
                     </div>
-                    <S.MoneyValue $tone="expense">{formatCurrency(plan.totalAmount)}</S.MoneyValue>
+                    <S.MoneyValue $tone="expense">{formatMoney(plan.totalAmount)}</S.MoneyValue>
                   </S.MobileCardHeader>
 
                   <S.ProgressCell>

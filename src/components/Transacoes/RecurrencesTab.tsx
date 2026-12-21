@@ -18,6 +18,7 @@ import {
   clearRecurrenceCreateError,
   createRecurrence,
   fetchRecurrences,
+  fetchSubscriptionsSummary,
   pauseRecurrence,
   resumeRecurrence,
   updateRecurrenceAmount,
@@ -26,10 +27,11 @@ import {
   type RecurrenceRuleItem,
 } from "../../Store/reducers/recurrences";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import { formatCurrency } from "../../Utils";
 import { obterDataHojeLocal } from "../../Utils/Datas";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
+import * as C from "../Cards/styles";
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
   0: "Semanal",
@@ -54,9 +56,9 @@ const statusInfo = (status: number) => {
 
 const RecurrencesTab = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { items, status, error, creating, createError, actionLoadingId } = useSelector(
-    (state: RootReducer) => state.recurrences,
-  );
+  const { formatMoney } = usePrivacy();
+  const { items, subscriptionsSummary, status, error, creating, createError, actionLoadingId } =
+    useSelector((state: RootReducer) => state.recurrences);
   const categorias = useSelector((state: RootReducer) => state.categories.items);
 
   const [showForm, setShowForm] = useState(false);
@@ -76,6 +78,7 @@ const RecurrencesTab = () => {
   useEffect(() => {
     if (status === "idle") {
       dispatch(fetchRecurrences());
+      dispatch(fetchSubscriptionsSummary());
     }
   }, [dispatch, status]);
 
@@ -193,6 +196,27 @@ const RecurrencesTab = () => {
           </S.PrimaryActionButton>
         )}
       </S.PanelHeader>
+
+      {!isFailed && subscriptionsSummary && subscriptionsSummary.activeCount > 0 && (
+        <C.SubscriptionsKpiGrid aria-label="Resumo de assinaturas">
+          <C.KpiMiniCard>
+            <C.MetricLabel>Custo Mensal (Assinaturas)</C.MetricLabel>
+            <C.MetricValue $tone="expense">
+              {formatMoney(subscriptionsSummary.monthlyTotal)}
+            </C.MetricValue>
+          </C.KpiMiniCard>
+          <C.KpiMiniCard>
+            <C.MetricLabel>Custo Anualizado</C.MetricLabel>
+            <C.MetricValue $tone="expense">
+              {formatMoney(subscriptionsSummary.annualizedTotal)}
+            </C.MetricValue>
+          </C.KpiMiniCard>
+          <C.KpiMiniCard>
+            <C.MetricLabel>Assinaturas Ativas</C.MetricLabel>
+            <C.MetricValue>{subscriptionsSummary.activeCount}</C.MetricValue>
+          </C.KpiMiniCard>
+        </C.SubscriptionsKpiGrid>
+      )}
 
       {showForm && !isFailed && (
         <S.FormPanel onSubmit={handleSubmit}>
@@ -502,7 +526,7 @@ const RecurrencesTab = () => {
                           <S.MoneyValue
                             $tone={rule.type === TransactionType.Renda ? "income" : "expense"}
                           >
-                            {formatCurrency(rule.currentAmount)}
+                            {formatMoney(rule.currentAmount)}
                           </S.MoneyValue>
                         )}
                       </td>
@@ -556,7 +580,7 @@ const RecurrencesTab = () => {
                       <S.MoneyValue
                         $tone={rule.type === TransactionType.Renda ? "income" : "expense"}
                       >
-                        {formatCurrency(rule.currentAmount)}
+                        {formatMoney(rule.currentAmount)}
                       </S.MoneyValue>
                     )}
 

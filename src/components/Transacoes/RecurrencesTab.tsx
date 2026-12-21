@@ -349,8 +349,8 @@ const RecurrencesTab = () => {
           <strong>{error ?? "Não foi possível carregar as recorrências."}</strong>
           {isPermissionError && (
             <S.StateHint>
-              Seu usuário precisa das permissões de recorrência (FIN:REC_LER / FIN:REC_CRIAR)
-              cadastradas no serviço de autenticação.
+              Seu usuário não possui permissão (FIN:TRN_LER / FIN:TRN_CRIAR) para gerenciar
+              recorrências.
             </S.StateHint>
           )}
           <S.SecondaryActionButton type="button" onClick={() => dispatch(fetchRecurrences())}>

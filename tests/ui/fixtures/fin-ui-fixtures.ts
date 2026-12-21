@@ -34,9 +34,14 @@ export async function seedFinSession(
 
   await page.addInitScript(
     ({ selectedTheme }) => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-      window.localStorage.setItem("theme", selectedTheme);
+      // Executa limpeza apenas uma vez por aba para não apagar o state/PKCE
+      // do oidc-client-ts durante o retorno para /auth/callback.
+      if (!window.sessionStorage.getItem("__fin_e2e_initialized")) {
+        window.localStorage.clear();
+        window.sessionStorage.clear();
+        window.localStorage.setItem("theme", selectedTheme);
+        window.sessionStorage.setItem("__fin_e2e_initialized", "1");
+      }
     },
     { selectedTheme: theme },
   );
@@ -80,6 +85,18 @@ export async function seedFinSession(
     });
 
     await page.route(`${oidcAuthority}/connect/token`, async (route) => {
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({
+          status: 204,
+          headers: {
+            "access-control-allow-origin": "*",
+            "access-control-allow-methods": "POST, OPTIONS",
+            "access-control-allow-headers": "*",
+          },
+        });
+        return;
+      }
+
       const idTokenHeader = encodeBase64Url({ alg: "RS256", typ: "JWT" });
       const idTokenPayload = encodeBase64Url({
         iss: oidcAuthority,

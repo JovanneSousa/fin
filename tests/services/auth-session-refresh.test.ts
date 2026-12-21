@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
-import type { User } from "oidc-client-ts";
+import { User } from "oidc-client-ts";
 import { server } from "../mocks/server";
 import { API_URL, createMockToken } from "../mocks/fixtures";
 import { authStorage } from "../../src/Services/authStorage";
@@ -148,6 +148,52 @@ describe("OIDC Single-Flight e Interceptors Axios api.ts (Domínio 4)", () => {
 
     await expect(api.get("api/transacoes/saldo")).rejects.toThrow();
     expect(signinRedirectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("não persiste tokens OIDC em sessionStorage ou localStorage (InMemoryWebStorage)", async () => {
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+
+    const user = new User({
+      access_token: "jwt-in-memory-only",
+      id_token: "fake-id-token",
+      refresh_token: "fake-refresh-token",
+      token_type: "Bearer",
+      scope: "openid profile email offline_access fin.api",
+      profile: {
+        sub: "user-1",
+        iss: "https://localhost:7146",
+        aud: "fin-web",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+        iat: Math.floor(Date.now() / 1000),
+      },
+    });
+    await oidcClient.userManager.storeUser(user);
+
+    expect(window.sessionStorage.length).toBe(0);
+    expect(window.localStorage.length).toBe(0);
+    expect((await oidcClient.userManager.getUser())?.access_token).toBe(
+      "jwt-in-memory-only",
+    );
+
+    await oidcClient.userManager.removeUser();
+  });
+
+  it("não dispara fallback de iframe no signinSilent quando não existe refresh_token", async () => {
+    const userWithoutRefresh = {
+      ...createFakeOidcUser("jwt-no-refresh", true),
+      refresh_token: undefined,
+    } as unknown as User;
+
+    vi.spyOn(oidcClient.userManager, "getUser").mockResolvedValue(
+      userWithoutRefresh,
+    );
+    const signinSilentSpy = vi.spyOn(oidcClient.userManager, "signinSilent");
+
+    const renewed = await oidcClient.renewOidcTokenSingleFlight();
+
+    expect(renewed).toBeNull();
+    expect(signinSilentSpy).not.toHaveBeenCalled();
   });
 
   it("refreshAccessToken rejeita quando não há refreshToken armazenado", async () => {

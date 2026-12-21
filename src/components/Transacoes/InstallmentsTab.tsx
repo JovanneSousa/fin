@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleExclamation,
+  faRotateRight,
+  faTrashCan,
+} from "@fortawesome/free-solid-svg-icons";
 import type { AppDispatch, RootReducer } from "../../Store";
 import {
   deleteInstallmentPlan,
   fetchInstallments,
+  type InstallmentPlanItem,
 } from "../../Store/reducers/installments";
 import { formatCurrency } from "../../Utils";
 import * as S from "./Phase0Styles";
@@ -23,93 +28,155 @@ const InstallmentsTab = () => {
     }
   }, [dispatch, status]);
 
+  const isFailed = status === "failed" || Boolean(error);
+
   const handleConfirmDelete = async (id: string) => {
     await dispatch(deleteInstallmentPlan(id));
     setConfirmId(null);
   };
 
-  return (
-    <S.PanelCard aria-label="Gerenciamento de parcelamentos">
-      <S.PanelTopRow>
-        <S.PanelTitle>Parcelamentos</S.PanelTitle>
-      </S.PanelTopRow>
-
-      {error && (
-        <S.ErrorBanner role="alert">
-          <span>{error}</span>
-          <S.GhostIconButton
+  const renderActions = (plan: InstallmentPlanItem) => {
+    const busy = deletingId === plan.id;
+    if (confirmId === plan.id) {
+      return (
+        <S.ActionsGroup>
+          <S.PrimaryActionButton
             type="button"
-            aria-label="Tentar novamente"
-            title="Tentar novamente"
-            onClick={() => dispatch(fetchInstallments())}
+            disabled={busy}
+            onClick={() => handleConfirmDelete(plan.id)}
           >
+            Confirmar
+          </S.PrimaryActionButton>
+          <S.SecondaryActionButton type="button" onClick={() => setConfirmId(null)}>
+            Cancelar
+          </S.SecondaryActionButton>
+        </S.ActionsGroup>
+      );
+    }
+
+    return (
+      <S.GhostIconButton
+        type="button"
+        $danger
+        disabled={busy}
+        aria-label={`Excluir parcelamento ${plan.originalDescription}`}
+        title="Excluir parcelamento"
+        onClick={() => setConfirmId(plan.id)}
+      >
+        <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+      </S.GhostIconButton>
+    );
+  };
+
+  return (
+    <S.PanelSurface aria-label="Gerenciamento de parcelamentos">
+      <S.PanelHeader>
+        <S.PanelTitle>Parcelamentos</S.PanelTitle>
+      </S.PanelHeader>
+
+      {isFailed ? (
+        <S.ErrorStateBox role="alert">
+          <FontAwesomeIcon icon={faCircleExclamation} size="lg" aria-hidden="true" />
+          <strong>{error ?? "Não foi possível carregar os parcelamentos."}</strong>
+          <S.SecondaryActionButton type="button" onClick={() => dispatch(fetchInstallments())}>
+            <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
             Tentar novamente
-          </S.GhostIconButton>
-        </S.ErrorBanner>
-      )}
-
-      {status === "loading" && items.length === 0 ? (
-        <S.EmptyBox>Carregando parcelamentos...</S.EmptyBox>
+          </S.SecondaryActionButton>
+        </S.ErrorStateBox>
+      ) : status === "loading" && items.length === 0 ? (
+        <S.StateBox>Carregando parcelamentos...</S.StateBox>
       ) : items.length === 0 ? (
-        <S.EmptyBox>
+        <S.StateBox>
           <span>Nenhum plano de parcelamento cadastrado.</span>
-        </S.EmptyBox>
+        </S.StateBox>
       ) : (
-        <S.ItemList>
-          {items.map((plan) => {
-            const busy = deletingId === plan.id;
-            return (
-              <S.ItemRow key={plan.id}>
-                <S.ItemMeta>
-                  <S.ItemTitle>{plan.originalDescription}</S.ItemTitle>
-                  <S.ItemSub>
-                    {plan.categoryName ?? "Sem categoria"} • {plan.settledInstallments}/
-                    {plan.totalInstallments} pagas
-                  </S.ItemSub>
-                </S.ItemMeta>
+        <>
+          <S.DesktopTableWrapper>
+            <S.DataTable>
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Progresso</th>
+                  <th className="col-right">Valor total</th>
+                  <th className="col-center">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((plan) => {
+                  const percent =
+                    plan.totalInstallments > 0
+                      ? (plan.settledInstallments / plan.totalInstallments) * 100
+                      : 0;
+                  return (
+                    <tr key={plan.id}>
+                      <td>
+                        <S.ItemTitle>{plan.originalDescription}</S.ItemTitle>
+                      </td>
+                      <td>
+                        <S.ItemSub>{plan.categoryName ?? "Sem categoria"}</S.ItemSub>
+                      </td>
+                      <td>
+                        <S.ProgressCell>
+                          <S.ItemSub>
+                            {plan.settledInstallments}/{plan.totalInstallments} pagas
+                          </S.ItemSub>
+                          <S.ProgressTrack>
+                            <S.ProgressFill $percent={percent} />
+                          </S.ProgressTrack>
+                        </S.ProgressCell>
+                      </td>
+                      <td className="col-right">
+                        <S.MoneyValue $tone="expense">
+                          {formatCurrency(plan.totalAmount)}
+                        </S.MoneyValue>
+                      </td>
+                      <td className="col-center">{renderActions(plan)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </S.DataTable>
+          </S.DesktopTableWrapper>
 
-                <S.ActionsGroup>
-                  <S.MoneyValue $tone="expense">
-                    {formatCurrency(plan.totalAmount)}
-                  </S.MoneyValue>
+          <S.MobileCardList>
+            {items.map((plan) => {
+              const percent =
+                plan.totalInstallments > 0
+                  ? (plan.settledInstallments / plan.totalInstallments) * 100
+                  : 0;
+              return (
+                <S.MobileCard key={plan.id}>
+                  <S.MobileCardHeader>
+                    <div>
+                      <S.ItemTitle>{plan.originalDescription}</S.ItemTitle>
+                      <div>
+                        <S.ItemSub>{plan.categoryName ?? "Sem categoria"}</S.ItemSub>
+                      </div>
+                    </div>
+                    <S.MoneyValue $tone="expense">{formatCurrency(plan.totalAmount)}</S.MoneyValue>
+                  </S.MobileCardHeader>
 
-                  {confirmId === plan.id ? (
-                    <>
-                      <S.PrimaryActionButton
-                        type="button"
-                        disabled={busy}
-                        onClick={() => handleConfirmDelete(plan.id)}
-                      >
-                        Confirmar exclusão
-                      </S.PrimaryActionButton>
-                      <S.GhostIconButton
-                        type="button"
-                        aria-label="Cancelar exclusão"
-                        title="Cancelar exclusão"
-                        onClick={() => setConfirmId(null)}
-                      >
-                        Cancelar
-                      </S.GhostIconButton>
-                    </>
-                  ) : (
-                    <S.GhostIconButton
-                      type="button"
-                      $danger
-                      disabled={busy}
-                      aria-label={`Excluir parcelamento ${plan.originalDescription}`}
-                      title="Excluir parcelamento"
-                      onClick={() => setConfirmId(plan.id)}
-                    >
-                      <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                    </S.GhostIconButton>
-                  )}
-                </S.ActionsGroup>
-              </S.ItemRow>
-            );
-          })}
-        </S.ItemList>
+                  <S.ProgressCell>
+                    <S.ItemSub>
+                      {plan.settledInstallments}/{plan.totalInstallments} pagas
+                    </S.ItemSub>
+                    <S.ProgressTrack>
+                      <S.ProgressFill $percent={percent} />
+                    </S.ProgressTrack>
+                  </S.ProgressCell>
+
+                  <S.MobileCardFooter>
+                    <S.ItemSub>Plano ativo</S.ItemSub>
+                    {renderActions(plan)}
+                  </S.MobileCardFooter>
+                </S.MobileCard>
+              );
+            })}
+          </S.MobileCardList>
+        </>
       )}
-    </S.PanelCard>
+    </S.PanelSurface>
   );
 };
 

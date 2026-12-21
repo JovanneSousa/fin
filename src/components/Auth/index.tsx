@@ -1,15 +1,10 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowRight,
-  faMoon,
-  faSun,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { LoginSection } from "./styles";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { clearState } from "../../Store/reducers/auth";
-import { toggleTheme } from "../../Store/reducers/theme";
-import type { AppDispatch, RootReducer } from "../../Store";
+import type { AppDispatch } from "../../Store";
 import Loader from "../Loader";
 import FormLogin from "./FormLogin";
 import FormRegister from "./FormRegister";
@@ -32,7 +27,6 @@ export interface AuthPageProps {
 const Auth = ({ resetPassData }: AuthPageProps) => {
   const [internalPage, setInternalPage] = useState<PageType>("Login");
   const dispatch = useDispatch<AppDispatch>();
-  const { dark } = useSelector((state: RootReducer) => state.theme);
   const { loading, success, limparParams, loginTeste } = useAuth();
 
   const handleToggle = (newPage: PageType) => {
@@ -84,24 +78,7 @@ const Auth = ({ resetPassData }: AuthPageProps) => {
             </div>
           </div>
 
-          <div className="auth-actions">
-            <ThemeCustomizer />
-
-            <Button
-              className="auth-theme-btn"
-              variant="ghost"
-              padding="small"
-              type="button"
-              aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"}
-              title={dark ? "Modo claro" : "Modo escuro"}
-              onClick={() => dispatch(toggleTheme())}
-            >
-              <FontAwesomeIcon
-                icon={dark ? faSun : faMoon}
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
+          <ThemeCustomizer />
         </div>
 
         <div className="form">

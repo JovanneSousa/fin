@@ -51,22 +51,6 @@ export const LoginSection = styled.section`
     }
   }
 
-  .auth-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    flex-shrink: 0;
-  }
-
-  .auth-theme-btn {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    padding: 0;
-    margin: 0;
-    border-radius: var(--radius-sm);
-  }
-
   .form {
     display: flex;
     flex-direction: column;

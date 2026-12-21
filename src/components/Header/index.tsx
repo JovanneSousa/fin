@@ -1,15 +1,10 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faMoon,
-  faRightFromBracket,
-  faSun,
-} from "@fortawesome/free-solid-svg-icons";
+import { faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { HeaderSection } from "./styles";
 import Button from "../Button";
 import { logout } from "../../Store/reducers/auth";
-import { toggleTheme } from "../../Store/reducers/theme";
-import { useDispatch, useSelector } from "react-redux";
-import type { AppDispatch, RootReducer } from "../../Store";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../../Store";
 import useUser from "../../Hooks/useUser";
 import SkeletonCustom from "../SkeletonCustom";
 import ThemeCustomizer from "../ThemeCustomizer";
@@ -30,7 +25,6 @@ const texto: Record<Tabs, string> = {
 
 const Header = ({ activeTabs }: HeaderProps) => {
   const { fetch } = useUser();
-  const { dark } = useSelector((state: RootReducer) => state.theme);
   const dispatch = useDispatch<AppDispatch>();
 
   const deslogar = () => {
@@ -54,21 +48,6 @@ const Header = ({ activeTabs }: HeaderProps) => {
 
         <div className="header-actions">
           <ThemeCustomizer />
-
-          <Button
-            className="header-theme-btn"
-            variant="ghost"
-            padding="small"
-            type="button"
-            aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"}
-            title={dark ? "Modo claro" : "Modo escuro"}
-            onClick={() => dispatch(toggleTheme())}
-          >
-            <FontAwesomeIcon
-              icon={dark ? faSun : faMoon}
-              aria-hidden="true"
-            />
-          </Button>
 
           <Button
             className="header-logout-btn"

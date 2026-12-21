@@ -54,6 +54,8 @@ interface RecurrencesState {
   items: RecurrenceRuleItem[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
+  creating: boolean;
+  createError: string | null;
   actionLoadingId: string | null;
 }
 
@@ -61,6 +63,8 @@ const initialState: RecurrencesState = {
   items: [],
   status: "idle",
   error: null,
+  creating: false,
+  createError: null,
   actionLoadingId: null,
 };
 
@@ -168,7 +172,11 @@ const replaceItem = (items: RecurrenceRuleItem[], updated: RecurrenceRuleItem) =
 const recurrencesSlice = createSlice({
   name: "recurrences",
   initialState,
-  reducers: {},
+  reducers: {
+    clearRecurrenceCreateError(state) {
+      state.createError = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchRecurrences.pending, (state) => {
@@ -183,8 +191,18 @@ const recurrencesSlice = createSlice({
         state.status = "failed";
         state.error = action.payload ?? "Erro ao carregar recorrências";
       })
+      .addCase(createRecurrence.pending, (state) => {
+        state.creating = true;
+        state.createError = null;
+      })
       .addCase(createRecurrence.fulfilled, (state, action) => {
+        state.creating = false;
+        state.createError = null;
         state.items.unshift(action.payload);
+      })
+      .addCase(createRecurrence.rejected, (state, action) => {
+        state.creating = false;
+        state.createError = action.payload ?? "Erro ao criar recorrência";
       })
       .addCase(pauseRecurrence.pending, (state, action) => {
         state.actionLoadingId = action.meta.arg;
@@ -230,4 +248,5 @@ const recurrencesSlice = createSlice({
   },
 });
 
+export const { clearRecurrenceCreateError } = recurrencesSlice.actions;
 export default recurrencesSlice.reducer;

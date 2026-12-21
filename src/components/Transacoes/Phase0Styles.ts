@@ -530,3 +530,20 @@ export const FormErrorBanner = styled.div`
   font-size: 13px;
   font-weight: 500;
 `;
+
+export const FilterToolbar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+`;
+
+export const CompactSelect = styled(SelectInput)`
+  width: auto;
+  min-width: 136px;
+`;
+
+export const CompactMonthInput = styled(TextInput)`
+  width: auto;
+  min-width: 156px;
+`;

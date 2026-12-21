@@ -10,6 +10,9 @@ import authReducer, {
 } from "../../src/Store/reducers/auth";
 import categoriesReducer from "../../src/Store/reducers/categories";
 import transactionsReducer from "../../src/Store/reducers/transactions";
+import tagsReducer from "../../src/Store/reducers/tags";
+import recurrencesReducer from "../../src/Store/reducers/recurrences";
+import installmentsReducer from "../../src/Store/reducers/installments";
 import usuariosReducer from "../../src/Store/reducers/user";
 import themeReducer from "../../src/Store/reducers/theme";
 import { authMiddleware } from "../../src/Store/middleware/authMiddleware";
@@ -21,6 +24,9 @@ const rootReducer = combineReducers({
   auth: authReducer,
   categories: categoriesReducer,
   transactions: transactionsReducer,
+  tags: tagsReducer,
+  recurrences: recurrencesReducer,
+  installments: installmentsReducer,
   usuarios: usuariosReducer,
   theme: themeReducer,
 });

@@ -51,6 +51,13 @@ export const LoginSection = styled.section`
     }
   }
 
+  .auth-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+
   .auth-theme-btn {
     width: 38px;
     height: 38px;
@@ -100,7 +107,7 @@ export const LoginSection = styled.section`
     transition: color var(--transition-fast);
 
     &:hover {
-      color: var(--color-income);
+      color: var(--brand-accent);
       text-decoration: underline;
     }
 
@@ -152,7 +159,7 @@ export const LoginSection = styled.section`
       background-color var(--transition-fast);
 
     &:hover {
-      color: var(--color-income);
+      color: var(--brand-accent);
       background-color: var(--bg-elevated);
     }
 

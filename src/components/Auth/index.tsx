@@ -18,6 +18,7 @@ import useAuth from "../../Hooks/useAuth";
 import Feedback from "../Feedback";
 import FormReset from "./FormReset";
 import Button from "../Button";
+import ThemeCustomizer from "../ThemeCustomizer";
 
 export type PageType = "Login" | "Registrar" | "Forgot" | "Reset";
 
@@ -83,17 +84,24 @@ const Auth = ({ resetPassData }: AuthPageProps) => {
             </div>
           </div>
 
-          <Button
-            className="auth-theme-btn"
-            variant="ghost"
-            padding="small"
-            type="button"
-            aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"}
-            title={dark ? "Modo claro" : "Modo escuro"}
-            onClick={() => dispatch(toggleTheme())}
-          >
-            <FontAwesomeIcon icon={dark ? faSun : faMoon} aria-hidden="true" />
-          </Button>
+          <div className="auth-actions">
+            <ThemeCustomizer />
+
+            <Button
+              className="auth-theme-btn"
+              variant="ghost"
+              padding="small"
+              type="button"
+              aria-label={dark ? "Ativar modo claro" : "Ativar modo escuro"}
+              title={dark ? "Modo claro" : "Modo escuro"}
+              onClick={() => dispatch(toggleTheme())}
+            >
+              <FontAwesomeIcon
+                icon={dark ? faSun : faMoon}
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
         </div>
 
         <div className="form">

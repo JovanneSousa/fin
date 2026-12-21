@@ -22,7 +22,7 @@ export const cssTokens = css`
     /* Marca (DNA Verde FinControl calibrado: #15803d x #fff = 5.02:1) */
     --brand-primary: #15803d;
     --brand-primary-hover: #166534;
-    --brand-accent: #16a34a;
+    --brand-accent: #15803d;
     --brand-soft: rgba(21, 128, 61, 0.1);
     --focus-ring: rgba(21, 128, 61, 0.28);
 

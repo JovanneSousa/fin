@@ -27,7 +27,7 @@ import {
 } from "../Store/reducers/cards";
 import { usePrivacy } from "../contexts/Privacy/usePrivacy";
 import SkeletonCustom from "../components/SkeletonCustom";
-import * as P from "../components/Transacoes/Phase0Styles";
+import * as Shared from "../components/Transacoes/Phase0Styles";
 import * as C from "../components/Cards/styles";
 
 const brandLabels: Record<CardBrand, string> = {
@@ -155,19 +155,19 @@ const CardsPage = () => {
       <C.TopBar>
         <C.SectionTitle>Meus Cartões de Crédito</C.SectionTitle>
         {!showForm && !isFailed && (
-          <P.PrimaryActionButton type="button" onClick={() => setShowForm(true)}>
+          <Shared.PrimaryActionButton type="button" onClick={() => setShowForm(true)}>
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             Novo cartão
-          </P.PrimaryActionButton>
+          </Shared.PrimaryActionButton>
         )}
       </C.TopBar>
 
       {showForm && !isFailed && (
-        <P.PanelSurface>
-          <P.FormPanel onSubmit={handleCreate}>
-            <P.FormHeader>
-              <P.FormHeading>Novo cartão de crédito</P.FormHeading>
-              <P.GhostIconButton
+        <Shared.PanelSurface>
+          <Shared.FormPanel onSubmit={handleCreate}>
+            <Shared.FormHeader>
+              <Shared.FormHeading>Novo cartão de crédito</Shared.FormHeading>
+              <Shared.GhostIconButton
                 type="button"
                 aria-label="Fechar formulário"
                 title="Fechar formulário"
@@ -177,13 +177,13 @@ const CardsPage = () => {
                 }}
               >
                 <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-              </P.GhostIconButton>
-            </P.FormHeader>
+              </Shared.GhostIconButton>
+            </Shared.FormHeader>
 
-            <P.FormFieldsGrid>
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-name">Nome do cartão</P.FieldLabel>
-                <P.TextInput
+            <Shared.FormFieldsGrid>
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-name">Nome do cartão</Shared.FieldLabel>
+                <Shared.TextInput
                   id="card-name"
                   type="text"
                   placeholder="Ex.: Nubank Ultravioleta"
@@ -191,22 +191,22 @@ const CardsPage = () => {
                   onChange={(e) => setName(e.target.value)}
                   required
                 />
-              </P.FieldGroup>
+              </Shared.FieldGroup>
 
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-nick">Apelido (opcional)</P.FieldLabel>
-                <P.TextInput
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-nick">Apelido (opcional)</Shared.FieldLabel>
+                <Shared.TextInput
                   id="card-nick"
                   type="text"
                   placeholder="Ex.: Cartão Roxo"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
                 />
-              </P.FieldGroup>
+              </Shared.FieldGroup>
 
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-brand">Bandeira</P.FieldLabel>
-                <P.SelectInput
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-brand">Bandeira</Shared.FieldLabel>
+                <Shared.SelectInput
                   id="card-brand"
                   value={brand}
                   onChange={(e) => setBrand(Number(e.target.value) as CardBrand)}
@@ -217,12 +217,12 @@ const CardsPage = () => {
                   <option value={3}>Amex</option>
                   <option value={4}>Hipercard</option>
                   <option value={5}>Outra</option>
-                </P.SelectInput>
-              </P.FieldGroup>
+                </Shared.SelectInput>
+              </Shared.FieldGroup>
 
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-digits">Últimos 4 dígitos</P.FieldLabel>
-                <P.TextInput
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-digits">Últimos 4 dígitos</Shared.FieldLabel>
+                <Shared.TextInput
                   id="card-digits"
                   type="text"
                   maxLength={4}
@@ -230,11 +230,11 @@ const CardsPage = () => {
                   value={lastFourDigits}
                   onChange={(e) => setLastFourDigits(e.target.value.replace(/\D/g, ""))}
                 />
-              </P.FieldGroup>
+              </Shared.FieldGroup>
 
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-limit">Limite total (R$)</P.FieldLabel>
-                <P.TextInput
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-limit">Limite total (R$)</Shared.FieldLabel>
+                <Shared.TextInput
                   id="card-limit"
                   type="number"
                   step="0.01"
@@ -244,11 +244,11 @@ const CardsPage = () => {
                   onChange={(e) => setCreditLimit(e.target.value)}
                   required
                 />
-              </P.FieldGroup>
+              </Shared.FieldGroup>
 
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-closing">Dia de fechamento</P.FieldLabel>
-                <P.TextInput
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-closing">Dia de fechamento</Shared.FieldLabel>
+                <Shared.TextInput
                   id="card-closing"
                   type="number"
                   min={1}
@@ -257,11 +257,11 @@ const CardsPage = () => {
                   onChange={(e) => setClosingDay(e.target.value)}
                   required
                 />
-              </P.FieldGroup>
+              </Shared.FieldGroup>
 
-              <P.FieldGroup>
-                <P.FieldLabel htmlFor="card-due">Dia de vencimento</P.FieldLabel>
-                <P.TextInput
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="card-due">Dia de vencimento</Shared.FieldLabel>
+                <Shared.TextInput
                   id="card-due"
                   type="number"
                   min={1}
@@ -270,11 +270,11 @@ const CardsPage = () => {
                   onChange={(e) => setDueDay(e.target.value)}
                   required
                 />
-              </P.FieldGroup>
-            </P.FormFieldsGrid>
+              </Shared.FieldGroup>
+            </Shared.FormFieldsGrid>
 
-            <P.FormFooter>
-              <P.SecondaryActionButton
+            <Shared.FormFooter>
+              <Shared.SecondaryActionButton
                 type="button"
                 disabled={creating}
                 onClick={() => {
@@ -283,34 +283,34 @@ const CardsPage = () => {
                 }}
               >
                 Cancelar
-              </P.SecondaryActionButton>
-              <P.PrimaryActionButton type="submit" disabled={creating}>
+              </Shared.SecondaryActionButton>
+              <Shared.PrimaryActionButton type="submit" disabled={creating}>
                 {creating && <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />}
                 {creating ? "Salvando..." : "Salvar cartão"}
-              </P.PrimaryActionButton>
-            </P.FormFooter>
+              </Shared.PrimaryActionButton>
+            </Shared.FormFooter>
 
             {createError && (
-              <P.FormErrorBanner role="alert">
+              <Shared.FormErrorBanner role="alert">
                 <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
                 <span>{createError}</span>
-              </P.FormErrorBanner>
+              </Shared.FormErrorBanner>
             )}
-          </P.FormPanel>
-        </P.PanelSurface>
+          </Shared.FormPanel>
+        </Shared.PanelSurface>
       )}
 
       {isFailed ? (
-        <P.PanelSurface>
-          <P.ErrorStateBox role="alert">
+        <Shared.PanelSurface>
+          <Shared.ErrorStateBox role="alert">
             <FontAwesomeIcon icon={faCircleExclamation} size="lg" aria-hidden="true" />
             <strong>{error ?? "Não foi possível carregar os cartões."}</strong>
-            <P.SecondaryActionButton type="button" onClick={() => dispatch(fetchCards())}>
+            <Shared.SecondaryActionButton type="button" onClick={() => dispatch(fetchCards())}>
               <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
               Tentar novamente
-            </P.SecondaryActionButton>
-          </P.ErrorStateBox>
-        </P.PanelSurface>
+            </Shared.SecondaryActionButton>
+          </Shared.ErrorStateBox>
+        </Shared.PanelSurface>
       ) : status === "loading" && items.length === 0 ? (
         <C.CardsGrid aria-busy="true" aria-label="Carregando cartões">
           {[0, 1].map((idx) => (
@@ -324,16 +324,16 @@ const CardsPage = () => {
         </C.CardsGrid>
       ) : items.length === 0 ? (
         !showForm && (
-          <P.PanelSurface>
-            <P.StateBox>
+          <Shared.PanelSurface>
+            <Shared.StateBox>
               <FontAwesomeIcon icon={faCreditCard} size="lg" aria-hidden="true" />
               <span>Nenhum cartão de crédito cadastrado.</span>
-              <P.PrimaryActionButton type="button" onClick={() => setShowForm(true)}>
+              <Shared.PrimaryActionButton type="button" onClick={() => setShowForm(true)}>
                 <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
                 Novo cartão
-              </P.PrimaryActionButton>
-            </P.StateBox>
-          </P.PanelSurface>
+              </Shared.PrimaryActionButton>
+            </Shared.StateBox>
+          </Shared.PanelSurface>
         )
       ) : (
         <>
@@ -378,14 +378,14 @@ const CardsPage = () => {
                   </C.LimitMetrics>
 
                   <C.CardFooter>
-                    <P.SecondaryActionButton
+                    <Shared.SecondaryActionButton
                       type="button"
                       onClick={() => setSelectedCardId(card.id)}
                     >
                       {isSelected ? "Fatura selecionada" : "Ver fatura"}
-                    </P.SecondaryActionButton>
+                    </Shared.SecondaryActionButton>
 
-                    <P.GhostIconButton
+                    <Shared.GhostIconButton
                       type="button"
                       $danger
                       aria-label={`Arquivar cartão ${card.name}`}
@@ -393,7 +393,7 @@ const CardsPage = () => {
                       onClick={() => dispatch(archiveCard(card.id))}
                     >
                       <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                    </P.GhostIconButton>
+                    </Shared.GhostIconButton>
                   </C.CardFooter>
                 </C.CardBox>
               );
@@ -401,18 +401,18 @@ const CardsPage = () => {
           </C.CardsGrid>
 
           {activeCard && (
-            <P.PanelSurface aria-label="Detalhes da fatura">
-              <P.PanelHeader>
-                <P.PanelTitle>
+            <Shared.PanelSurface aria-label="Detalhes da fatura">
+              <Shared.PanelHeader>
+                <Shared.PanelTitle>
                   Fatura — {activeCard.nickname || activeCard.name}{" "}
                   {selectedInvoice ? `(${selectedInvoice.competence})` : ""}
-                </P.PanelTitle>
+                </Shared.PanelTitle>
                 {selectedInvoice && (
-                  <P.StatusBadge $variant={invoiceStatusLabel(selectedInvoice.status).variant}>
+                  <Shared.StatusBadge $variant={invoiceStatusLabel(selectedInvoice.status).variant}>
                     {invoiceStatusLabel(selectedInvoice.status).label}
-                  </P.StatusBadge>
+                  </Shared.StatusBadge>
                 )}
-              </P.PanelHeader>
+              </Shared.PanelHeader>
 
               {timeline.length > 0 && (
                 <C.TimelineRow aria-label="Linha do tempo de faturas">
@@ -438,10 +438,10 @@ const CardsPage = () => {
               )}
 
               {invoiceLoading ? (
-                <P.StateBox aria-busy="true">
+                <Shared.StateBox aria-busy="true">
                   <SkeletonCustom altura="18px" largura="240px" borderRadius="6px" />
                   <SkeletonCustom altura="18px" largura="320px" borderRadius="6px" />
-                </P.StateBox>
+                </Shared.StateBox>
               ) : selectedInvoice ? (
                 <>
                   <C.InvoiceSummaryGrid>
@@ -465,11 +465,11 @@ const CardsPage = () => {
 
                   {selectedInvoice.id && selectedInvoice.remainingBalance > 0 && (
                     <C.PayBar onSubmit={handlePay}>
-                      <P.FieldGroup>
-                        <P.FieldLabel htmlFor="invoice-pay-amount">
+                      <Shared.FieldGroup>
+                        <Shared.FieldLabel htmlFor="invoice-pay-amount">
                           Valor do pagamento (total ou parcial)
-                        </P.FieldLabel>
-                        <P.TextInput
+                        </Shared.FieldLabel>
+                        <Shared.TextInput
                           id="invoice-pay-amount"
                           type="number"
                           step="0.01"
@@ -479,19 +479,19 @@ const CardsPage = () => {
                           value={payAmount}
                           onChange={(e) => setPayAmount(e.target.value)}
                         />
-                      </P.FieldGroup>
+                      </Shared.FieldGroup>
 
-                      <P.PrimaryActionButton type="submit" disabled={actionLoading}>
+                      <Shared.PrimaryActionButton type="submit" disabled={actionLoading}>
                         <FontAwesomeIcon
                           icon={actionLoading ? faSpinner : faCheck}
                           spin={actionLoading}
                           aria-hidden="true"
                         />
                         Pagar fatura
-                      </P.PrimaryActionButton>
+                      </Shared.PrimaryActionButton>
 
                       {selectedInvoice.status === 3 && (
-                        <P.SecondaryActionButton
+                        <Shared.SecondaryActionButton
                           type="button"
                           disabled={actionLoading}
                           onClick={async () => {
@@ -502,16 +502,16 @@ const CardsPage = () => {
                         >
                           <FontAwesomeIcon icon={faForward} aria-hidden="true" />
                           Transportar saldo restante
-                        </P.SecondaryActionButton>
+                        </Shared.SecondaryActionButton>
                       )}
                     </C.PayBar>
                   )}
 
                   {selectedInvoice.items.length === 0 ? (
-                    <P.StateBox>Nenhum lançamento nesta fatura.</P.StateBox>
+                    <Shared.StateBox>Nenhum lançamento nesta fatura.</Shared.StateBox>
                   ) : (
-                    <P.DesktopTableWrapper>
-                      <P.DataTable>
+                    <Shared.DesktopTableWrapper>
+                      <Shared.DataTable>
                         <thead>
                           <tr>
                             <th>Descrição</th>
@@ -524,32 +524,32 @@ const CardsPage = () => {
                           {selectedInvoice.items.map((item) => (
                             <tr key={item.id}>
                               <td>
-                                <P.ItemTitle>{item.title}</P.ItemTitle>
+                                <Shared.ItemTitle>{item.title}</Shared.ItemTitle>
                               </td>
                               <td>
-                                <P.ItemSub>{item.categoryName ?? "Sem categoria"}</P.ItemSub>
+                                <Shared.ItemSub>{item.categoryName ?? "Sem categoria"}</Shared.ItemSub>
                               </td>
                               <td>
-                                <P.ItemSub>
+                                <Shared.ItemSub>
                                   {item.installmentCurrent && item.installmentsTotal
                                     ? `${item.installmentCurrent}/${item.installmentsTotal}`
                                     : "À vista"}
-                                </P.ItemSub>
+                                </Shared.ItemSub>
                               </td>
                               <td className="col-right">
-                                <P.MoneyValue $tone={item.nature === 5 ? "income" : "expense"}>
+                                <Shared.MoneyValue $tone={item.nature === 5 ? "income" : "expense"}>
                                   {formatMoney(item.amount)}
-                                </P.MoneyValue>
+                                </Shared.MoneyValue>
                               </td>
                             </tr>
                           ))}
                         </tbody>
-                      </P.DataTable>
-                    </P.DesktopTableWrapper>
+                      </Shared.DataTable>
+                    </Shared.DesktopTableWrapper>
                   )}
                 </>
               ) : null}
-            </P.PanelSurface>
+            </Shared.PanelSurface>
           )}
         </>
       )}

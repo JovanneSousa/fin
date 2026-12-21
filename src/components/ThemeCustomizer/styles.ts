@@ -77,6 +77,17 @@ export const PopoverPanel = styled.div`
   flex-direction: column;
   gap: var(--space-4);
 
+  @media (max-width: ${breakpoints.tablet}) {
+    position: fixed;
+    top: 68px;
+    left: var(--space-3);
+    right: var(--space-3);
+    width: auto;
+    max-width: 320px;
+    margin-left: auto;
+    z-index: var(--z-modal);
+  }
+
   .popover-header {
     display: flex;
     align-items: center;

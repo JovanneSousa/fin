@@ -71,6 +71,18 @@ export const handlers = [
     }),
   ),
 
+  http.get(`${API_URL}/api/transacoes/saldo-resumo`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        realBalance: 3950,
+        projectedBalance: 3650,
+        pendingIncome: 0,
+        pendingExpense: 300,
+      },
+    }),
+  ),
+
   http.get(`${API_URL}/api/transacoes/:id`, ({ params }) => {
     const found = mockTransacoes.find((t) => t.id === params.id) ?? mockTransacoes[0];
     return HttpResponse.json({
@@ -194,6 +206,201 @@ export const handlers = [
         nome: "Jovanne",
         email: "jovanne@fin.test",
       },
+    }),
+  ),
+
+  // Phase 0 endpoints
+  http.patch(`${API_URL}/api/transacoes/:id/settle`, ({ params }) => {
+    const found = mockTransacoes.find((t) => t.id === params.id) ?? mockTransacoes[0];
+    return HttpResponse.json({
+      success: true,
+      data: { ...found, status: 1 },
+    });
+  }),
+
+  http.post(`${API_URL}/api/transacoes/refund`, async ({ request }) => {
+    const body = (await request.json()) as { relatedTransactionId: string; amount: number; refundDate: string; description?: string };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "tx-refund-1",
+        titulo: body.description ?? "Estorno",
+        valor: body.amount,
+        categoriaId: mockTransacoes[0].categoriaId,
+        dataMovimentacao: `${body.refundDate}T00:00:00Z`,
+        isRecurring: false,
+        type: 1,
+        nature: 5,
+        status: 1,
+        relatedTransactionId: body.relatedTransactionId,
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/tags`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        { id: "tag-1", name: "Essencial" },
+        { id: "tag-2", name: "Viagem" },
+      ],
+    }),
+  ),
+
+  http.post(`${API_URL}/api/tags`, async ({ request }) => {
+    const body = (await request.json()) as { name: string };
+    return HttpResponse.json({
+      success: true,
+      data: { id: `tag-${Date.now()}`, name: body.name },
+    });
+  }),
+
+  http.get(`${API_URL}/api/recurrences`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        {
+          id: "rec-1",
+          type: 1,
+          title: "Netflix",
+          currentAmount: 39.9,
+          frequency: 2,
+          dayRule: 0,
+          billingDay: 10,
+          autoSettle: false,
+          categoryId: "cat-1",
+          categoryName: "Lazer",
+          status: 0,
+          startDate: "2026-01-01T00:00:00Z",
+          amountHistory: [],
+        },
+      ],
+    }),
+  ),
+
+  http.post(`${API_URL}/api/recurrences`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "rec-new",
+        status: 0,
+        amountHistory: [],
+        currentAmount: body.amount,
+        ...body,
+      },
+    });
+  }),
+
+  http.patch(`${API_URL}/api/recurrences/:id/pause`, ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        type: 1,
+        title: "Netflix",
+        currentAmount: 39.9,
+        frequency: 2,
+        dayRule: 0,
+        billingDay: 10,
+        autoSettle: false,
+        categoryId: "cat-1",
+        categoryName: "Lazer",
+        status: 1,
+        startDate: "2026-01-01T00:00:00Z",
+        amountHistory: [],
+      },
+    }),
+  ),
+
+  http.patch(`${API_URL}/api/recurrences/:id/resume`, ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        type: 1,
+        title: "Netflix",
+        currentAmount: 39.9,
+        frequency: 2,
+        dayRule: 0,
+        billingDay: 10,
+        autoSettle: false,
+        categoryId: "cat-1",
+        categoryName: "Lazer",
+        status: 0,
+        startDate: "2026-01-01T00:00:00Z",
+        amountHistory: [],
+      },
+    }),
+  ),
+
+  http.patch(`${API_URL}/api/recurrences/:id/cancel`, ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        type: 1,
+        title: "Netflix",
+        currentAmount: 39.9,
+        frequency: 2,
+        dayRule: 0,
+        billingDay: 10,
+        autoSettle: false,
+        categoryId: "cat-1",
+        categoryName: "Lazer",
+        status: 2,
+        startDate: "2026-01-01T00:00:00Z",
+        amountHistory: [],
+      },
+    }),
+  ),
+
+  http.patch(`${API_URL}/api/recurrences/:id/amount`, async ({ params, request }) => {
+    const body = (await request.json()) as { newAmount: number };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        type: 1,
+        title: "Netflix",
+        currentAmount: body.newAmount,
+        frequency: 2,
+        dayRule: 0,
+        billingDay: 10,
+        autoSettle: false,
+        categoryId: "cat-1",
+        categoryName: "Lazer",
+        status: 0,
+        startDate: "2026-01-01T00:00:00Z",
+        amountHistory: [],
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/installments`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        {
+          id: "inst-1",
+          originalDescription: "Notebook",
+          totalAmount: 3000,
+          totalInstallments: 10,
+          settledInstallments: 2,
+          startDate: "2026-10-01T00:00:00Z",
+          categoryId: "cat-1",
+          categoryName: "Eletrônicos",
+          status: 0,
+          createdAt: "2026-10-01T00:00:00Z",
+        },
+      ],
+    }),
+  ),
+
+  http.delete(`${API_URL}/api/installments/:id`, () =>
+    HttpResponse.json({
+      success: true,
+      data: true,
     }),
   ),
 ];

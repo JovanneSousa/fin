@@ -31,6 +31,20 @@ export type ResponsePayload<T> = {
   data: T;
 };
 
+export type TransacaoTag = {
+  id: string;
+  name: string;
+  corId?: string | null;
+  colorHex?: string | null;
+};
+
+export type BalanceSummary = {
+  realBalance: number;
+  projectedBalance: number;
+  pendingIncome: number;
+  pendingExpense: number;
+};
+
 export type Transacao = {
   id?: string;
   titulo: string;
@@ -42,6 +56,10 @@ export type Transacao = {
   categoria?: Category;
   parcelas?: number | undefined;
   parcelaAtual?: number | undefined;
+  status?: number;
+  nature?: number;
+  tags?: TransacaoTag[];
+  relatedTransactionId?: string | null;
 };
 
 export type CreateTransactionRequest = {
@@ -52,6 +70,15 @@ export type CreateTransactionRequest = {
   transactionDate: string;
   isRecurring: boolean;
   parcelas?: number;
+  status?: number;
+  tagIds?: string[];
+};
+
+export type CreateRefundPayload = {
+  relatedTransactionId: string;
+  amount: number;
+  refundDate: string;
+  description?: string;
 };
 
 export type SaldoMes = {
@@ -86,6 +113,7 @@ interface TransactionState {
   };
 
   getSaldoTotal: number | null;
+  balanceSummary: BalanceSummary | null;
   loadingGetSaldoTotal: boolean;
   statusSaldoTotal: "idle" | "loading" | "succeeded" | "failed";
   errorSaldoTotal: string | null;
@@ -139,6 +167,7 @@ export const initialState: TransactionState = {
   },
 
   getSaldoTotal: null,
+  balanceSummary: null,
   loadingGetSaldoTotal: false,
   statusSaldoTotal: "idle",
   errorSaldoTotal: null,
@@ -397,6 +426,64 @@ export const deleteTransactions = createAsyncThunk<
   }
 });
 
+export const fetchBalanceSummary = createAsyncThunk<
+  BalanceSummary,
+  void,
+  { rejectValue: string }
+>("transactions/fetchBalanceSummary", async (_, { rejectWithValue }) => {
+  try {
+    const response = await api.get<ResponsePayload<BalanceSummary>>(
+      "api/transacoes/saldo-resumo",
+    );
+    return response.data.data;
+  } catch (err: unknown) {
+    if (axios.isAxiosError<ErrorResponse>(err)) {
+      const data = err.response?.data.errors?.[0];
+      if (data) return rejectWithValue(data);
+    }
+    return rejectWithValue("Erro ao buscar resumo de saldo");
+  }
+});
+
+export const settleTransaction = createAsyncThunk<
+  Transacao,
+  string,
+  { rejectValue: string }
+>("transactions/settle", async (id, { rejectWithValue }) => {
+  try {
+    const response = await api.patch<ResponsePayload<Transacao>>(
+      `api/transacoes/${id}/settle`,
+    );
+    return response.data.data;
+  } catch (err: unknown) {
+    if (axios.isAxiosError<ErrorResponse>(err)) {
+      const data = err.response?.data.errors?.[0];
+      if (data) return rejectWithValue(data);
+    }
+    return rejectWithValue("Erro ao dar baixa na transação");
+  }
+});
+
+export const createRefund = createAsyncThunk<
+  Transacao,
+  CreateRefundPayload,
+  { rejectValue: string }
+>("transactions/createRefund", async (payload, { rejectWithValue }) => {
+  try {
+    const response = await api.post<ResponsePayload<Transacao>>(
+      "api/transacoes/refund",
+      payload,
+    );
+    return response.data.data;
+  } catch (err: unknown) {
+    if (axios.isAxiosError<ErrorResponse>(err)) {
+      const data = err.response?.data.errors?.[0];
+      if (data) return rejectWithValue(data);
+    }
+    return rejectWithValue("Erro ao registrar estorno");
+  }
+});
+
 const transactionSlice = createSlice({
   name: "transactions",
   initialState,
@@ -642,6 +729,24 @@ const transactionSlice = createSlice({
       .addCase(deleteTransactions.rejected, (state, action) => {
         state.loadingDelete = false;
         state.errorDelete = action.payload || "Erro ao deletar transação";
+      })
+      .addCase(fetchBalanceSummary.fulfilled, (state, action) => {
+        state.balanceSummary = action.payload;
+        state.getSaldoTotal = action.payload.realBalance;
+      })
+      .addCase(settleTransaction.fulfilled, (state, action) => {
+        const updated = action.payload;
+        const idx = state.periodoSelecionado.items.findIndex((i) => i.id === updated.id);
+        if (idx >= 0) {
+          state.periodoSelecionado.items[idx] = {
+            ...state.periodoSelecionado.items[idx],
+            ...updated,
+            status: 1,
+          };
+        }
+      })
+      .addCase(createRefund.fulfilled, (state, action) => {
+        state.periodoSelecionado.items.unshift(action.payload);
       });
   },
 });

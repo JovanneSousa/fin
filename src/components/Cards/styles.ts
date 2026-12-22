@@ -17,7 +17,7 @@ export const TopBar = styled.div`
 `;
 
 export const SectionTitle = styled.h2`
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -25,7 +25,7 @@ export const SectionTitle = styled.h2`
 
 export const CardsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: var(--space-4);
 `;
 
@@ -55,14 +55,17 @@ export const CardHeader = styled.div`
 `;
 
 export const CardName = styled.h3`
-  font-size: 16px;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 `;
 
 export const CardSubtitle = styled.span`
-  font-size: 13px;
+  display: block;
+  line-height: var(--lh-normal);
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 `;
@@ -75,7 +78,7 @@ export const BestDayBadge = styled.span`
   border-radius: var(--radius-pill);
   background: var(--color-income-soft);
   color: var(--color-income);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
 `;
@@ -94,14 +97,15 @@ export const MetricBlock = styled.div`
 `;
 
 export const MetricLabel = styled.span`
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 `;
 
 export const MetricValue = styled.span<{ $tone?: "income" | "expense" | "neutral" }>`
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: ${({ $tone }) =>
     $tone === "income"
       ? "var(--color-income)"
@@ -122,7 +126,11 @@ export const LimitBarFill = styled.div<{ $percent: number }>`
   height: 100%;
   width: ${({ $percent }) => `${Math.min(100, Math.max(0, $percent))}%`};
   background: ${({ $percent }) =>
-    $percent >= 85 ? "var(--color-expense)" : "var(--brand-primary)"};
+    $percent >= 85
+      ? "var(--color-expense)"
+      : $percent >= 70
+        ? "var(--color-warning)"
+        : "var(--brand-primary)"};
   border-radius: var(--radius-pill);
 `;
 

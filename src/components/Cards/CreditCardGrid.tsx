@@ -47,8 +47,10 @@ const CreditCardGrid = ({
                 <C.CardName>{card.nickname || card.name}</C.CardName>
                 <C.CardSubtitle>
                   {brandLabels[card.brand]}
-                  {card.lastFourDigits ? ` •••• ${card.lastFourDigits}` : ""} • Fecha dia{" "}
-                  {card.closingDay} / Vence dia {card.dueDay}
+                  {card.lastFourDigits ? ` •••• ${card.lastFourDigits}` : ""}
+                </C.CardSubtitle>
+                <C.CardSubtitle>
+                  Fecha dia {card.closingDay} · Vence dia {card.dueDay}
                 </C.CardSubtitle>
               </div>
               <C.BestDayBadge title="Melhor dia de compra">
@@ -56,9 +58,18 @@ const CreditCardGrid = ({
               </C.BestDayBadge>
             </C.CardHeader>
 
-            <C.LimitBarTrack>
+            <C.LimitBarTrack
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(Math.min(100, usagePercent))}
+              aria-label={`Limite usado do cartao ${card.name}`}
+            >
               <C.LimitBarFill $percent={usagePercent} />
             </C.LimitBarTrack>
+            <C.MetricLabel>
+              {Math.round(Math.min(100, usagePercent))}% do limite usado
+            </C.MetricLabel>
 
             <C.LimitMetrics>
               <C.MetricBlock>

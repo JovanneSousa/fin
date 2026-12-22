@@ -99,14 +99,14 @@ describe("Onda 4 — Tabelas de Transações e Categorias, Busca Estável e Aces
     expect(screen.queryByText('"Sem categoria"')).not.toBeInTheDocument();
 
     // Botões de ação de linha semânticos com ícones lápis e lixeira
-    const editarBtn = screen.getByRole("button", {
-      name: /Editar transação Supermercado/i,
-    });
-    const excluirBtn = screen.getByRole("button", {
-      name: /Excluir transação Supermercado/i,
-    });
+    await user.click(
+      screen.getByRole("button", { name: /Mais ações para Supermercado/i }),
+    );
+    const editarBtn = screen.getByRole("menuitem", { name: /Editar/i });
+    const excluirBtn = screen.getByRole("menuitem", { name: /Excluir/i });
     expect(editarBtn.querySelector('[data-icon="pen-to-square"]')).toBeTruthy();
     expect(excluirBtn.querySelector('[data-icon="trash-can"]')).toBeTruthy();
+    await user.keyboard("{Escape}");
 
     // Ordenação por botão atualizando aria-sort no <th>
     const valorHeader = screen.getByRole("columnheader", { name: /Valor/i });

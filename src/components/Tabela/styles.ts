@@ -22,7 +22,7 @@ export const StyledTable = styled.table.withConfig({
     !["rowHeight", "isMobile", "tableHeight"].includes(props),
 })<TableProps>`
   background-color: var(--bg-surface);
-  font-size: 14px;
+  font-size: var(--fs-md);
   border-collapse: collapse;
   width: 100%;
   table-layout: fixed;
@@ -50,7 +50,7 @@ export const StyledTable = styled.table.withConfig({
   thead th {
     background-color: var(--bg-elevated);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -84,7 +84,7 @@ export const StyledTable = styled.table.withConfig({
   }
 
   th.col-acoes {
-    width: 108px;
+    width: 104px;
     text-align: center;
   }
 
@@ -155,7 +155,7 @@ export const StyledTable = styled.table.withConfig({
       height: 28px;
       min-height: 28px;
       padding: var(--space-1) var(--space-3);
-      font-size: 12px;
+      font-size: var(--fs-xs);
       font-weight: 600;
       color: var(--text-secondary);
       border-bottom: 1px solid var(--border-subtle);
@@ -182,7 +182,7 @@ export const StyledTable = styled.table.withConfig({
   }
 
   .cat {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--text-secondary);
     margin-top: 2px;
   }
@@ -199,7 +199,7 @@ export const StyledTable = styled.table.withConfig({
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    font-size: 13px;
+    font-size: var(--fs-sm);
 
     thead th {
       padding: var(--space-2);
@@ -225,7 +225,7 @@ export const StyledTable = styled.table.withConfig({
     }
 
     th.col-acoes {
-      width: 112px;
+      width: 104px;
       text-align: right;
     }
 
@@ -235,7 +235,7 @@ export const StyledTable = styled.table.withConfig({
   }
 
   @media (max-width: 380px) {
-    font-size: 12px;
+    font-size: var(--fs-xs);
 
     thead th,
     tbody td {
@@ -255,8 +255,121 @@ export const StyledTable = styled.table.withConfig({
     }
 
     th.col-acoes {
-      width: 104px;
+      width: 92px;
     }
+  }
+`;
+
+export const MobileTxList = styled.div`
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background-color: var(--bg-app);
+
+  .sort-chips {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) 0 var(--space-1);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+
+    &.active {
+      color: var(--brand-accent);
+      border-color: var(--brand-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+    }
+  }
+`;
+
+export const MobileTxDay = styled.div`
+  position: sticky;
+  top: 64px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1) var(--space-1);
+  background-color: var(--bg-app);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+`;
+
+export const MobileTxRow = styled.article`
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+
+  .tx-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tx-main {
+    min-width: 0;
+  }
+
+  .tx-title {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tx-sub {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  .tx-value {
+    font-size: var(--fs-md);
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    &.despesa {
+      color: var(--color-expense);
+    }
+
+    &.receita {
+      color: var(--color-income);
+    }
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 0;
+    justify-content: flex-end;
   }
 `;
 
@@ -272,7 +385,7 @@ export const TableStateBox = styled.div`
   padding: var(--space-3) var(--space-2);
 
   .state-icon {
-    font-size: 24px;
+    font-size: var(--fs-2xl);
     color: var(--text-muted);
 
     &.is-error {
@@ -281,7 +394,7 @@ export const TableStateBox = styled.div`
   }
 
   .state-message {
-    font-size: 14px;
+    font-size: var(--fs-md);
     line-height: 1.45;
     color: var(--text-secondary);
     max-width: 360px;
@@ -296,7 +409,7 @@ export const TableStateBox = styled.div`
     width: auto;
     margin: 0;
     padding: var(--space-2) var(--space-4);
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
 `;
 
@@ -315,7 +428,7 @@ export const RowActionButton = styled.button<RowActionButtonProps>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--fs-md);
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -372,7 +485,57 @@ export const RowActionButton = styled.button<RowActionButtonProps>`
     width: 44px;
     height: 44px;
     min-width: 44px;
-    font-size: 16px;
+    font-size: var(--fs-lg);
+  }
+`;
+
+export const RowMenuPopover = styled.div`
+  position: fixed;
+  z-index: var(--z-dropdown);
+  min-width: 172px;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+`;
+
+export const RowMenuItem = styled.button<{ $danger?: boolean }>`
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  color: ${({ $danger }) =>
+    $danger ? "var(--color-expense)" : "var(--text-primary)"};
+
+  svg {
+    width: 16px;
+  }
+
+  &:hover {
+    background-color: ${({ $danger }) =>
+      $danger ? "var(--color-expense-soft)" : "var(--bg-elevated)"};
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: -2px;
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    min-height: 44px;
   }
 `;
 
@@ -383,13 +546,13 @@ export const TxMetaBadges = styled.div`
   margin-top: 4px;
 `;
 
-export const TxMetaPill = styled.span<{ $variant?: "pending" | "card" | "refund" | "tag" }>`
+export const TxMetaPill = styled.span<{ $variant?: "pending" | "card" | "refund" }>`
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 1.3;
   border: 1px solid var(--border-subtle);
@@ -427,7 +590,7 @@ export const RodapeTabela = styled(PerifericosTabela)`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--text-secondary);
   gap: var(--space-4);
   border-top: 1px solid var(--border-subtle);
@@ -446,7 +609,7 @@ export const RodapeTabela = styled(PerifericosTabela)`
 
       label {
         white-space: nowrap;
-        font-size: 13px;
+        font-size: var(--fs-sm);
         color: var(--text-secondary);
       }
 
@@ -454,14 +617,14 @@ export const RodapeTabela = styled(PerifericosTabela)`
         width: auto;
         min-width: 72px;
         padding: var(--space-2) var(--space-3);
-        font-size: 14px;
+        font-size: var(--fs-md);
         min-height: 38px;
       }
     }
   }
 
   .pag-counter {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
     white-space: nowrap;
   }
@@ -488,7 +651,7 @@ export const RodapeTabela = styled(PerifericosTabela)`
       justify-content: space-between;
 
       .input-wrapper select {
-        font-size: 16px;
+        font-size: var(--fs-lg);
         min-height: 44px;
       }
     }
@@ -551,7 +714,7 @@ export const StyledTopoTabela = styled(PerifericosTabela).withConfig({
     select {
       min-height: 40px;
       padding: var(--space-2) var(--space-3);
-      font-size: 14px;
+      font-size: var(--fs-md);
       background-color: var(--bg-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
@@ -573,7 +736,7 @@ export const StyledTopoTabela = styled(PerifericosTabela).withConfig({
       width: auto;
       min-height: 40px;
       padding: var(--space-2) var(--space-4);
-      font-size: 14px;
+      font-size: var(--fs-md);
     }
   }
 
@@ -581,7 +744,7 @@ export const StyledTopoTabela = styled(PerifericosTabela).withConfig({
     width: auto;
     min-height: 40px;
     padding: var(--space-2) var(--space-4);
-    font-size: 14px;
+    font-size: var(--fs-md);
     white-space: nowrap;
   }
 
@@ -619,7 +782,7 @@ export const StyledTopoTabela = styled(PerifericosTabela).withConfig({
       flex: 1 1 auto;
 
       select {
-        font-size: 16px;
+        font-size: var(--fs-lg);
         min-height: 44px;
       }
     }
@@ -657,7 +820,7 @@ export const SearchFieldWrapper = styled.div`
     width: 100%;
     min-height: 40px;
     padding: var(--space-2) 40px var(--space-2) var(--space-3);
-    font-size: 14px;
+    font-size: var(--fs-md);
     border-radius: var(--radius-md);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
@@ -673,7 +836,7 @@ export const SearchFieldWrapper = styled.div`
     right: 12px;
     color: var(--text-muted);
     pointer-events: none;
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
 
   .search-clear-btn {
@@ -712,7 +875,7 @@ export const SearchFieldWrapper = styled.div`
     max-width: 100%;
 
     input.search {
-      font-size: 16px;
+      font-size: var(--fs-lg);
       min-height: 44px;
       padding-right: 44px;
     }

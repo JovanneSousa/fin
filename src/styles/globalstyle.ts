@@ -70,6 +70,53 @@ body {
     @media (max-width: ${breakpoints.tablet}) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-2);
+
+        &.is-mobile-slim {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: var(--space-2);
+
+            > article.saldo {
+                display: none;
+            }
+
+            > article {
+                padding: var(--space-2);
+                border-radius: var(--radius-md);
+                gap: 2px;
+            }
+
+            .card-header-row > div:last-child,
+            .card-scope,
+            .kpi-delta {
+                display: none;
+            }
+
+            .card-meta {
+                width: 100%;
+            }
+
+            .card-title {
+                font-size: var(--fs-2xs);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+
+            .valor {
+                font-size: var(--fs-sm);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+    }
+
+    @media (max-width: 360px) {
+        &.is-mobile-slim .valor {
+            font-size: var(--fs-xs);
+        }
     }
 }
 

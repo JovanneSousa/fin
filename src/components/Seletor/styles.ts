@@ -77,13 +77,13 @@ export const SeletorSection = styled.section.withConfig({
   }
 
   .period-label {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-primary);
   }
 
   .period-hint {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
   }
 
@@ -119,7 +119,7 @@ export const SeletorSection = styled.section.withConfig({
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 500;
     cursor: pointer;
     text-transform: capitalize;
@@ -135,7 +135,7 @@ export const SeletorSection = styled.section.withConfig({
 
     .calendar-icon,
     .chevron-icon {
-      font-size: 12px;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
       transition: transform var(--transition-fast);
     }
@@ -158,7 +158,7 @@ export const SeletorSection = styled.section.withConfig({
   .current-month-btn {
     width: auto;
     margin: 0;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     padding: var(--space-2) var(--space-3);
   }
 
@@ -179,7 +179,7 @@ export const SeletorSection = styled.section.withConfig({
   }
 
   .comparativo-range {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
     text-transform: capitalize;
 
@@ -197,7 +197,7 @@ export const SeletorSection = styled.section.withConfig({
 
     button {
       padding: var(--space-1) var(--space-3);
-      font-size: 13px;
+      font-size: var(--fs-sm);
       border-radius: var(--radius-sm);
     }
   }

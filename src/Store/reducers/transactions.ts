@@ -31,13 +31,6 @@ export type ResponsePayload<T> = {
   data: T;
 };
 
-export type TransacaoTag = {
-  id: string;
-  name: string;
-  corId?: string | null;
-  colorHex?: string | null;
-};
-
 export type BalanceSummary = {
   realBalance: number;
   projectedBalance: number;
@@ -58,8 +51,6 @@ export type Transacao = {
   parcelaAtual?: number | undefined;
   status?: number;
   nature?: number;
-  tags?: TransacaoTag[];
-  tagIds?: string[];
   creditCardId?: string | null;
   creditCardName?: string | null;
   invoiceId?: string | null;
@@ -77,7 +68,6 @@ export type CreateTransactionRequest = {
   walletId?: string | null;
   creditCardId?: string | null;
   status?: number;
-  tagIds?: string[];
 };
 
 export type CreateRefundPayload = {

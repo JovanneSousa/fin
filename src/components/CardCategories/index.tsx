@@ -1,6 +1,10 @@
 import { useEffect, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCaretDown,
+  faCaretUp,
+  faRotateRight,
+} from "@fortawesome/free-solid-svg-icons";
 import { CardIconBadge, CardStyled } from "./styles";
 import { tiposCard } from "../../Utils";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
@@ -14,7 +18,7 @@ interface CardProps {
 }
 
 const CardCategories = ({ type }: CardProps) => {
-  const { formatMoney } = usePrivacy();
+  const { formatMoney, hideValues } = usePrivacy();
   const {
     itemsPeriodo: {
       itemsFiltrados: items,
@@ -22,6 +26,7 @@ const CardCategories = ({ type }: CardProps) => {
       startDate,
       endDate,
     },
+    itemsPeriodoComparativo: { itemsComparativo, statusComparativo },
     saldoTotal,
     balanceSummary,
     statusSaldoTotal,
@@ -49,6 +54,43 @@ const CardCategories = ({ type }: CardProps) => {
 
     return type === 0 ? receita : despesa;
   }, [items, type, saldoTotal]);
+
+  const variacaoMensal = useMemo(() => {
+    if (
+      type === tiposCard.saldoAtual ||
+      statusComparativo !== "succeeded" ||
+      itemsComparativo.length < 2
+    ) {
+      return null;
+    }
+
+    const ordered = [...itemsComparativo].sort(
+      (a, b) => new Date(a.mes).getTime() - new Date(b.mes).getTime(),
+    );
+    const anterior = ordered[ordered.length - 2];
+    const atual = ordered[ordered.length - 1];
+
+    const getVal = (m: typeof atual) => {
+      if (type === tiposCard.receita) return m.receita;
+      if (type === tiposCard.despesa) return m.despesa;
+      return m.receita - m.despesa;
+    };
+
+    const prev = getVal(anterior);
+    const curr = getVal(atual);
+    if (Math.abs(prev) < 0.01) return null;
+
+    const pct = Math.round(((curr - prev) / Math.abs(prev)) * 100);
+    if (pct === 0) return null;
+
+    const up = pct > 0;
+    const isPositive = type === tiposCard.despesa ? !up : up;
+    return {
+      pct: Math.abs(pct),
+      up,
+      isPositive,
+    };
+  }, [itemsComparativo, statusComparativo, type]);
 
   const config = cardConfig[type as keyof typeof cardConfig];
 
@@ -139,6 +181,19 @@ const CardCategories = ({ type }: CardProps) => {
             </CardIconBadge>
           </div>
           <p className="valor tabular-nums">{formatMoney(valorTotal)}</p>
+          {!hideValues && variacaoMensal && (
+            <span
+              className={`kpi-delta tabular-nums ${variacaoMensal.isPositive ? "is-positive" : "is-negative"}`}
+              aria-label={`Variação de ${variacaoMensal.up ? "alta" : "queda"} de ${variacaoMensal.pct}% em relação ao mês anterior`}
+            >
+              <FontAwesomeIcon
+                icon={variacaoMensal.up ? faCaretUp : faCaretDown}
+                aria-hidden="true"
+              />
+              {variacaoMensal.up ? "+" : "−"}
+              {variacaoMensal.pct}% vs mês ant.
+            </span>
+          )}
           {isSaldoCard &&
             balanceSummary &&
             balanceSummary.realBalance === valorTotal &&

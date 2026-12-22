@@ -18,7 +18,7 @@ const TransacaoPage = () => {
 
   return (
     <>
-      <ContainerCategories />
+      <ContainerCategories mobileSlimPeriod />
 
       <S.TabsHeader role="tablist" aria-label="Seções de transações">
         <S.TabButton

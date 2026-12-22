@@ -70,7 +70,7 @@ const PaymentMethodPicker = ({
       </div>
 
       {paymentMethod === "card" && (
-        <div className="input-wrapper">
+        <div className={`input-wrapper ${cards.length > 0 ? "has-icon" : ""}`}>
           <label htmlFor="expense-card">Cartão</label>
           {cards.length > 0 ? (
             <>

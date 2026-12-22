@@ -1,13 +1,10 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
 import Button from "../Button";
 import ButtonPill from "../ButtonPill";
 import useTransactions, { type Filters } from "../../Hooks/useTransactions";
 import { FilterContainer } from "./styles";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Category } from "../../Store/reducers/categories";
-import { fetchTags } from "../../Store/reducers/tags";
-import type { AppDispatch, RootReducer } from "../../Store";
 
 interface FilterSectionProps {
   onClose: () => void;
@@ -35,10 +32,6 @@ const FilterSection = ({
   receita,
   activeFilters,
 }: FilterSectionProps) => {
-  const dispatch = useDispatch<AppDispatch>();
-  const { items: tags, status: tagsStatus } = useSelector(
-    (state: RootReducer) => state.tags,
-  );
   const [filterType, setFilterType] = useState<string>(() =>
     inferirTipoInicial(activeFilters.categories, receita, despesa),
   );
@@ -51,21 +44,6 @@ const FilterSection = ({
   const [statusFilter, setStatusFilter] = useState<"all" | "settled" | "pending">(
     () => activeFilters.status ?? "all",
   );
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(
-    () => activeFilters.tagIds ?? [],
-  );
-
-  useEffect(() => {
-    if (tagsStatus === "idle") {
-      dispatch(fetchTags());
-    }
-  }, [dispatch, tagsStatus]);
-
-  const handleTagToggle = (id: string) => {
-    setSelectedTagIds((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
-    );
-  };
 
   const {
     itemsPeriodo: { todosItemsPeriodo: items },
@@ -190,24 +168,6 @@ const FilterSection = ({
         </div>
       </div>
 
-      {tags.length > 0 && (
-        <div className="filter-group">
-          <p className="filter-label">Tags</p>
-          <div className="container-cat-filter">
-            {tags.map((tag) => (
-              <ButtonPill
-                key={tag.id}
-                aria-pressed={selectedTagIds.includes(tag.id)}
-                className={selectedTagIds.includes(tag.id) ? "is-active" : ""}
-                onClick={() => handleTagToggle(tag.id)}
-              >
-                #{tag.name}
-              </ButtonPill>
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="buttons-container">
         <Button
           padding="small"
@@ -218,7 +178,6 @@ const FilterSection = ({
             setSelectedCategories([]);
             setIsRecurring(false);
             setStatusFilter("all");
-            setSelectedTagIds([]);
           }}
         >
           Limpar
@@ -232,7 +191,6 @@ const FilterSection = ({
               categories: selectedCategories,
               recurring: isRecurring,
               status: statusFilter,
-              tagIds: selectedTagIds,
             });
             onClose();
           }}

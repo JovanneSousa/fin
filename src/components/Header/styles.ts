@@ -27,18 +27,18 @@ export const HeaderSection = styled.header`
   }
 
   .page-title {
-    font-size: 22px;
+    font-size: var(--fs-2xl);
     font-weight: 700;
     line-height: 1.2;
     color: var(--text-primary);
 
     @media (max-width: ${breakpoints.tablet}) {
-      font-size: 18px;
+      font-size: var(--fs-xl);
     }
   }
 
   .greeting {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--text-secondary);
     white-space: nowrap;
     overflow: hidden;
@@ -65,7 +65,7 @@ export const HeaderSection = styled.header`
   .header-logout-btn {
     height: 38px;
     padding: 0 var(--space-3);
-    font-size: 14px;
+    font-size: var(--fs-md);
     border-radius: var(--radius-sm);
   }
 `;

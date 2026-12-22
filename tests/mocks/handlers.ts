@@ -237,24 +237,6 @@ export const handlers = [
     });
   }),
 
-  http.get(`${API_URL}/api/tags`, () =>
-    HttpResponse.json({
-      success: true,
-      data: [
-        { id: "tag-1", name: "Essencial" },
-        { id: "tag-2", name: "Viagem" },
-      ],
-    }),
-  ),
-
-  http.post(`${API_URL}/api/tags`, async ({ request }) => {
-    const body = (await request.json()) as { name: string };
-    return HttpResponse.json({
-      success: true,
-      data: { id: `tag-${Date.now()}`, name: body.name },
-    });
-  }),
-
   http.get(`${API_URL}/api/recurrences`, () =>
     HttpResponse.json({
       success: true,

@@ -8,7 +8,7 @@
 
 - **Aplicação:** **FinControl** (`fin`), SPA React 19 + TypeScript de finanças pessoais.
 - **Autenticação:** OAuth 2.0 / OIDC (PKCE) via [`oidcClient.ts`](src/Services/oidcClient.ts) (`oidc-client-ts`), com rotas `/auth/callback` e `/logout/callback`.
-- **Backend:** `Fin-API` (`VITE_API_URL`) com contratos aditivos das Fases 0 e 1 (Carteiras, Tags, Parcelamentos, Recorrências/Assinaturas, Cartões e Faturas).
+- **Backend:** `Fin-API` (`VITE_API_URL`) com contratos aditivos das Fases 0 e 1 (Carteiras, Parcelamentos, Recorrências/Assinaturas, Cartões e Faturas).
 
 ---
 
@@ -36,7 +36,7 @@ src/
 ├── pages/                        # MainPage, TransacaoPage, CardsPage, CategoriaPage, ReportsPage, AuthPage, AuthCallbackPage, LogoutCallbackPage
 ├── Layouts/DefaultLayout/        # Shell autenticado: Sidebar, Header (Privacy + ThemeCustomizer), Outlet, Modal global e bootstrap
 ├── Store/
-│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, tags, installments, recurrences, cards)
+│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, installments, recurrences, cards)
 │   └── reducers/                 # Slices + thunks de cada domínio
 ├── Services/                     # api.ts (Bearer OIDC), oidcClient.ts, authStorage.ts, authRefresh.ts
 ├── Hooks/                        # useAuth, useCategory, useTransactions, useTransactionTable, useExpenseSubmit, usePaginacao, useIsMobile
@@ -44,7 +44,7 @@ src/
 │   ├── FormNew/                  # Controle do modal global de criação/edição
 │   └── Privacy/                  # PrivacyProvider + usePrivacy (formatMoney, hideValues, togglePrivacy)
 ├── components/
-│   ├── FormNew/                  # FormDespesa, FormReceita, EditTransaction, FormCategoria, EditCategory, TagPicker, PaymentMethodPicker
+│   ├── FormNew/                  # FormDespesa, FormReceita, EditTransaction, FormCategoria, EditCategory, PaymentMethodPicker
 │   ├── Cards/                    # CardFormPanel, CreditCardGrid, InvoiceDetailPanel, styles
 │   ├── Tabela/                   # TransacaoTabela, CategoriaTabela, TransactionRowActions, RefundTransactionModal, TopoTabela, RodapeTabelas
 │   ├── Transacoes/               # RecurrencesTab, InstallmentsTab, Phase0Styles
@@ -54,7 +54,6 @@ src/
 ```
 
 ### Componentes SOLID Reutilizáveis (Obrigatório reutilizar)
-- **`TagPicker` (`src/components/FormNew/TagPicker.tsx`):** seletor de tags + criação rápida inline (usado em `FormDespesa`, `FormReceita` e `EditTransaction`).
 - **`PaymentMethodPicker` (`src/components/FormNew/PaymentMethodPicker.tsx`):** seletor `Carteira` vs `Cartão de Crédito` com carregamento de cartões ativos.
 - **`useExpenseSubmit` (`src/Hooks/useExpenseSubmit.ts`):** encapsula a estratégia de envio por modo (`single` / `installment` / `recurring`) e refresh coordenado dos slices.
 - **`CardFormPanel`, `CreditCardGrid`, `InvoiceDetailPanel` (`src/components/Cards/`):** subcomponentes coesos da página `/cartoes`.

@@ -21,7 +21,6 @@ import {
 import PaymentMethodPicker, {
   type PaymentMethod,
 } from "./PaymentMethodPicker";
-import TagPicker from "./TagPicker";
 import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
 
 const FormDespesa = ({ size }: ChildrenFormProps) => {
@@ -37,7 +36,6 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
   const [status, setStatus] = useState<number>(1);
   const [frequency, setFrequency] = useState<RecurrenceFrequency>(2);
   const [billingDay, setBillingDay] = useState("10");
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
 
   const {
     register,
@@ -59,7 +57,6 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
       isRecurring: false,
     });
     setExpenseMode("single");
-    setSelectedTagIds([]);
   };
 
   const { submitExpense, submitting, error, clearError } = useExpenseSubmit({
@@ -84,8 +81,10 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
       status,
       frequency,
       billingDay,
-      selectedTagIds,
     });
+
+  const showWalletStatus =
+    paymentMethod === "wallet" && expenseMode !== "recurring";
 
   return (
     <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
@@ -100,47 +99,49 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
         onCardChange={setSelectedCardId}
       />
 
-      <div className="input-wrapper">
+      <div className="input-wrapper has-icon">
         <label htmlFor="descript">Descrição</label>
         <input id="descript" type="text" {...register("description")} />
         <StyledIconForm size={size} icon={faNewspaper} />
         <span>{errors.description?.message}</span>
       </div>
 
-      <div className="input-wrapper">
-        <label htmlFor="value">Valor</label>
-        <input
-          id="value"
-          className="tabular-nums"
-          type="text"
-          {...register("amount")}
-        />
-        <StyledIconForm size={size} icon={faCalculator} />
-        <span>{errors.amount?.message}</span>
-      </div>
-
-      <div className="input-wrapper">
-        <label htmlFor="cat-despesa">Categoria</label>
-        <select id="cat-despesa" {...register("categoryId")}>
-          <option value="">Selecione uma categoria</option>
-          {despesa.map((des) => (
-            <option key={des.id} value={des.id}>
-              {des.name}
-            </option>
-          ))}
-        </select>
-        <StyledIconForm size={size} icon={faTags} />
-        <span>{errors.categoryId?.message}</span>
-      </div>
-
       <InlineFieldRow>
-        <div className="input-wrapper">
-          <label htmlFor="date">Data</label>
-          <input id="date" type="date" {...register("transactionDate")} />
-          <span>{errors.transactionDate?.message}</span>
+        <div className="input-wrapper has-icon">
+          <label htmlFor="value">Valor</label>
+          <input
+            id="value"
+            className="tabular-nums"
+            type="text"
+            {...register("amount")}
+          />
+          <StyledIconForm size={size} icon={faCalculator} />
+          <span>{errors.amount?.message}</span>
         </div>
 
-        {paymentMethod === "wallet" && expenseMode !== "recurring" && (
+        <div className="input-wrapper has-icon">
+          <label htmlFor="cat-despesa">Categoria</label>
+          <select id="cat-despesa" {...register("categoryId")}>
+            <option value="">Selecione uma categoria</option>
+            {despesa.map((des) => (
+              <option key={des.id} value={des.id}>
+                {des.name}
+              </option>
+            ))}
+          </select>
+          <StyledIconForm size={size} icon={faTags} />
+          <span>{errors.categoryId?.message}</span>
+        </div>
+      </InlineFieldRow>
+
+      {showWalletStatus ? (
+        <InlineFieldRow>
+          <div className="input-wrapper">
+            <label htmlFor="date">Data</label>
+            <input id="date" type="date" {...register("transactionDate")} />
+            <span>{errors.transactionDate?.message}</span>
+          </div>
+
           <div className="input-wrapper">
             <label htmlFor="expense-status">Status</label>
             <select
@@ -152,8 +153,14 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
               <option value={0}>Pendente</option>
             </select>
           </div>
-        )}
-      </InlineFieldRow>
+        </InlineFieldRow>
+      ) : (
+        <div className="input-wrapper">
+          <label htmlFor="date">Data</label>
+          <input id="date" type="date" {...register("transactionDate")} />
+          <span>{errors.transactionDate?.message}</span>
+        </div>
+      )}
 
       <div className="input-wrapper">
         <label>Forma de lançamento</label>
@@ -233,13 +240,6 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
             />
           </div>
         </InlineFieldRow>
-      )}
-
-      {expenseMode !== "recurring" && (
-        <TagPicker
-          selectedTagIds={selectedTagIds}
-          onChange={setSelectedTagIds}
-        />
       )}
 
       {error && (

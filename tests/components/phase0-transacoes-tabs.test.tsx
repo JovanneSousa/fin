@@ -11,7 +11,6 @@ import {
   fetchBalanceSummary,
   settleTransaction,
 } from "../../src/Store/reducers/transactions";
-import { createTag, fetchTags } from "../../src/Store/reducers/tags";
 
 describe("Fase 0 — TransacaoPage (Abas Lançamentos, Recorrências e Parcelamentos)", () => {
   it("alterna entre abas e permite gerenciar recorrências e parcelamentos", async () => {
@@ -69,7 +68,7 @@ describe("Fase 0 — TransacaoPage (Abas Lançamentos, Recorrências e Parcelame
     expect(screen.queryByRole("button", { name: /Nova recorrência/i })).not.toBeInTheDocument();
   });
 
-  it("executa thunks da Fase 0 (balanceSummary, settle, refund e tags)", async () => {
+  it("executa thunks da Fase 0 (balanceSummary, settle e refund)", async () => {
     const { store } = renderWithProviders(<TransacaoPage />);
 
     const summary = await store.dispatch(fetchBalanceSummary()).unwrap();
@@ -91,11 +90,5 @@ describe("Fase 0 — TransacaoPage (Abas Lançamentos, Recorrências e Parcelame
       .unwrap();
     expect(refund.nature).toBe(5);
     expect(refund.relatedTransactionId).toBe("tx-1");
-
-    const tags = await store.dispatch(fetchTags()).unwrap();
-    expect(tags.length).toBeGreaterThanOrEqual(2);
-
-    const createdTag = await store.dispatch(createTag({ name: "Projeto X" })).unwrap();
-    expect(createdTag.name).toBe("Projeto X");
   });
 });

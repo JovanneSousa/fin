@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -7,8 +7,11 @@ import {
   faCreditCard,
   faInbox,
 } from "@fortawesome/free-solid-svg-icons";
-import { limitarTexto, toLocalDateIgnoreTimezone } from "../../Utils";
+import { toLocalDateIgnoreTimezone } from "../../Utils";
 import {
+  MobileTxDay,
+  MobileTxList,
+  MobileTxRow,
   StyledArrowFilter,
   StyledTable,
   TableStateBox,
@@ -46,7 +49,7 @@ interface ColunaTabela {
 
 const TransacaoTabela = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { formatMoney } = usePrivacy();
+  const { formatMoney, hideValues } = usePrivacy();
   const [isFilterActive, setIsFilterActive] = useState(false);
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<Transacao | null>(null);
@@ -84,8 +87,7 @@ const TransacaoTabela = () => {
   const hasActiveFilters =
     filtroModal.categories.length > 0 ||
     filtroModal.recurring ||
-    Boolean(filtroModal.status && filtroModal.status !== "all") ||
-    Boolean(filtroModal.tagIds && filtroModal.tagIds.length > 0);
+    Boolean(filtroModal.status && filtroModal.status !== "all");
 
   const handleSettle = async (item: Transacao) => {
     if (!item.id) return;
@@ -102,9 +104,8 @@ const TransacaoTabela = () => {
     const showRefund = item.nature === 5;
     const showSettlement = item.nature === 3;
     const showCard = Boolean(item.creditCardName);
-    const hasTags = Boolean(item.tags && item.tags.length > 0);
 
-    if (!showPending && !showRefund && !showSettlement && !showCard && !hasTags) {
+    if (!showPending && !showRefund && !showSettlement && !showCard) {
       return null;
     }
 
@@ -119,17 +120,33 @@ const TransacaoTabela = () => {
             {item.creditCardName}
           </TxMetaPill>
         )}
-        {item.tags?.map((tag) => (
-          <TxMetaPill key={tag.id} $variant="tag">
-            #{tag.name}
-          </TxMetaPill>
-        ))}
       </TxMetaBadges>
     );
   };
 
   const { itemsPaginados, qtdRegistros, isMobile } = paginacao;
-  const colSpanAtual = isMobile ? 4 : 5;
+  const colSpanAtual = isMobile ? 1 : 5;
+
+  const isIncomeItem = (item: Transacao) =>
+    item.type == TransactionType.Renda || item.nature === 5;
+
+  const diasAgrupados = (() => {
+    const grupos: { label: string; itens: Transacao[]; saldo: number }[] = [];
+    itemsPaginados.forEach((item) => {
+      const label = formataDataExtenso(item.dataMovimentacao);
+      let grupo = grupos[grupos.length - 1];
+      if (!grupo || grupo.label !== label) {
+        grupo = { label, itens: [], saldo: 0 };
+        grupos.push(grupo);
+      }
+      grupo.itens.push(item);
+      grupo.saldo += isIncomeItem(item) ? item.valor : -item.valor;
+    });
+    return grupos;
+  })();
+
+  const mostrarListaMobile =
+    isMobile && statusPeriodo === "succeeded" && itemsPaginados.length > 0;
 
   const getAriaSort = (
     coluna: TiposColuna,
@@ -138,43 +155,15 @@ const TransacaoTabela = () => {
     return ordenacaoTabela.type === "asc" ? "ascending" : "descending";
   };
 
-  const valoresTituloTabela: ColunaTabela[] = !isMobile
-    ? [
-        { key: "data", label: "Data", className: "col-data" },
-        { key: "descricao", label: "Descrição" },
-        { key: "categoria", label: "Categoria", className: "col-categoria" },
-        { key: "valor", label: "Valor", className: "col-valor" },
-      ]
-    : [
-        { key: "descricao", label: "Descrição" },
-        { key: "valor", label: "Valor", className: "col-valor" },
-      ];
+  const valoresTituloTabela: ColunaTabela[] = [
+    { key: "data", label: "Data", className: "col-data" },
+    { key: "descricao", label: "Descrição" },
+    { key: "categoria", label: "Categoria", className: "col-categoria" },
+    { key: "valor", label: "Valor", className: "col-valor" },
+  ];
 
   const ComponenteHeaderTabela = (
     <tr>
-      {isMobile && (
-        <th className="col-icone" aria-sort={getAriaSort("data")}>
-          <button
-            type="button"
-            className="th-sort-btn"
-            aria-label="Ordenar por data"
-            title="Ordenar por data"
-            onClick={() => toggleOrdenacaoTabela("data")}
-          >
-            <StyledArrowFilter
-              isActive={ordenacaoTabela.isActive === "data"}
-              icon={faArrowDown}
-              aria-hidden="true"
-              className={
-                ordenacaoTabela.isActive === "data" &&
-                ordenacaoTabela.type === "asc"
-                  ? "rotate"
-                  : ""
-              }
-            />
-          </button>
-        </th>
-      )}
       {valoresTituloTabela.map((t) => (
         <th
           key={t.key}
@@ -283,51 +272,6 @@ const TransacaoTabela = () => {
       );
     }
 
-    if (isMobile) {
-      return itemsPaginados.map((item) => (
-        <Fragment key={item.id}>
-          <tr className="data-wrapper">
-            <td colSpan={4} className="tabular-nums">
-              {formataDataExtenso(item.dataMovimentacao)}
-            </td>
-          </tr>
-          <tr>
-            <td className="icone col-icone">
-              {item.categoria != null && item.categoria != undefined && (
-                <Icone
-                  background={item.categoria.cor.url}
-                  tipoIcone={item.categoria.icone.url}
-                />
-              )}
-            </td>
-            <td>
-              {limitarTexto(item.titulo)}
-              <p className="cat">{item.categoria?.name || "Sem categoria"}</p>
-              {renderMetaBadges(item)}
-            </td>
-            <td
-              className={`tabular-nums ${item.type == TransactionType.Renda || item.nature === 5 ? "receita" : "despesa"}`}
-            >
-              {formatMoney(item.valor)}
-            </td>
-            <td>
-              <TransactionRowActions
-                item={item}
-                settling={settlingId === item.id}
-                onSettle={handleSettle}
-                onRefund={setRefundTarget}
-                onEdit={abrirDetalhes}
-                onDelete={(target) => {
-                  setIsDeleteModalOpen(true);
-                  setItemSelecionado(target);
-                }}
-              />
-            </td>
-          </tr>
-        </Fragment>
-      ));
-    }
-
     return itemsPaginados.map((item) => (
       <tr key={item.id}>
         <td className="tabular-nums">
@@ -353,6 +297,10 @@ const TransacaoTabela = () => {
         <td
           className={`tabular-nums ${item.type == TransactionType.Despesa && item.nature !== 5 ? "despesa" : "receita"}`}
         >
+          {!hideValues &&
+            (item.type == TransactionType.Despesa && item.nature !== 5
+              ? "−"
+              : "+")}
           {formatMoney(item.valor)}
         </td>
         <td>
@@ -387,10 +335,87 @@ const TransacaoTabela = () => {
           setBusca,
         }}
       />
+      {mostrarListaMobile && (
+        <MobileTxList aria-label="Lista de transações">
+          <div className="sort-chips" role="group" aria-label="Ordenar por">
+            {(["data", "valor"] as TiposColuna[]).map((col) => {
+              const ativo = ordenacaoTabela.isActive === col;
+              return (
+                <button
+                  key={col}
+                  type="button"
+                  className={ativo ? "chip active" : "chip"}
+                  aria-pressed={ativo}
+                  onClick={() => toggleOrdenacaoTabela(col)}
+                >
+                  {col === "data" ? "Data" : "Valor"}
+                  <StyledArrowFilter
+                    isActive={ativo}
+                    icon={faArrowDown}
+                    aria-hidden="true"
+                    className={
+                      ativo && ordenacaoTabela.type === "asc" ? "rotate" : ""
+                    }
+                  />
+                </button>
+              );
+            })}
+          </div>
+          {diasAgrupados.map((grupo) => (
+            <section key={grupo.label}>
+              <MobileTxDay className="tabular-nums">
+                <span>{grupo.label}</span>
+                <span>
+                  {!hideValues && (grupo.saldo < 0 ? "−" : "+")}
+                  {formatMoney(Math.abs(grupo.saldo))}
+                </span>
+              </MobileTxDay>
+              {grupo.itens.map((item) => (
+                <MobileTxRow key={item.id}>
+                  <div className="tx-icon">
+                    {item.categoria != null && (
+                      <Icone
+                        background={item.categoria.cor.url}
+                        tipoIcone={item.categoria.icone.url}
+                      />
+                    )}
+                  </div>
+                  <div className="tx-main">
+                    <p className="tx-title">{item.titulo}</p>
+                    <p className="tx-sub">
+                      {item.categoria?.name || "Sem categoria"}
+                    </p>
+                    {renderMetaBadges(item)}
+                  </div>
+                  <span
+                    className={`tx-value tabular-nums ${isIncomeItem(item) ? "receita" : "despesa"}`}
+                  >
+                    {!hideValues && (isIncomeItem(item) ? "+" : "−")}
+                    {formatMoney(item.valor)}
+                  </span>
+                  <TransactionRowActions
+                    item={item}
+                    settling={settlingId === item.id}
+                    onSettle={handleSettle}
+                    onRefund={setRefundTarget}
+                    onEdit={abrirDetalhes}
+                    onDelete={(target) => {
+                      setIsDeleteModalOpen(true);
+                      setItemSelecionado(target);
+                    }}
+                  />
+                </MobileTxRow>
+              ))}
+            </section>
+          ))}
+        </MobileTxList>
+      )}
+      {!mostrarListaMobile && (
       <StyledTable isMobile={isMobile}>
-        <thead>{ComponenteHeaderTabela}</thead>
+        {!isMobile && <thead>{ComponenteHeaderTabela}</thead>}
         <tbody>{conteudoTabela()}</tbody>
       </StyledTable>
+      )}
       <Modal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}

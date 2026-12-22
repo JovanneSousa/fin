@@ -58,7 +58,6 @@ export const useExpenseSubmit = ({
     status: number;
     frequency: RecurrenceFrequency;
     billingDay: string;
-    selectedTagIds: string[];
   }) => {
     const {
       data,
@@ -68,7 +67,6 @@ export const useExpenseSubmit = ({
       status,
       frequency,
       billingDay,
-      selectedTagIds,
     } = params;
 
     setError(null);
@@ -98,7 +96,6 @@ export const useExpenseSubmit = ({
             startDate: data.transactionDate,
             creditCardId: creditCardId ?? null,
             firstInstallmentStatus: creditCardId ? 1 : status,
-            tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
           }),
         );
 
@@ -152,7 +149,6 @@ export const useExpenseSubmit = ({
       parcelas: undefined,
       creditCardId,
       status: creditCardId ? 1 : status,
-      tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
     };
 
     await criaTransacao(payload);

@@ -32,7 +32,7 @@ sequenceDiagram
 
 ## 2. Fluxo de Lançamento de Despesa e Receita
 
-Gerenciado por `FormDespesa` + `PaymentMethodPicker` + `TagPicker` + `useExpenseSubmit`:
+Gerenciado por `FormDespesa` + `PaymentMethodPicker` + `useExpenseSubmit`:
 
 ```mermaid
 flowchart TD
@@ -49,7 +49,7 @@ flowchart TD
     H --> J["Refresh coordenado: subscriptions-summary, periodo, cards"]
 ```
 
-- **Edição (`EditTransaction`):** exibe badge do cartão quando aplicável, permite editar `status` e `tagIds` via `TagPicker`, preserva `creditCardId`/`nature` no `PUT /api/transacoes/:id` e mascara o valor em modo somente leitura quando `hideValues === true`.
+- **Edição (`EditTransaction`):** exibe badge do cartão quando aplicável, permite editar `status`, preserva `creditCardId`/`nature` no `PUT /api/transacoes/:id` e mascara o valor em modo somente leitura quando `hideValues === true`.
 
 ---
 
@@ -57,10 +57,10 @@ flowchart TD
 
 - **Dashboard (`CardCategories`):** carrega `fetchSaldoTotal()` e `fetchBalanceSummary()` (`GET /api/transacoes/saldo-resumo`), exibindo **Saldo Atual** (Real) e **Previsto** (quando há receitas/despesas pendentes).
 - **Tabela (`TransacaoTabela` + `TransactionRowActions` + `RefundTransactionModal`):**
-  - Exibe badges de `Pendente`, `Estorno`, `Pgto. Fatura`, `Cartão` e `#tags`.
+  - Exibe badges de `Pendente`, `Estorno`, `Pgto. Fatura` e `Cartão`.
   - **Dar baixa:** `PATCH /api/transacoes/:id/settle` + refresh de saldo, resumo e comparativo.
   - **Estornar:** `POST /api/transacoes/refund` (em carteira ou fatura do cartão) + refresh de saldo, resumo, comparativo e cartões.
-  - **Filtros (`FilterSection`):** filtra por Tipo, Categorias, Recorrente/Parcelada, **Status** (`Efetivadas` / `Pendentes`) e **Tags**.
+  - **Filtros (`FilterSection`):** filtra por Tipo, Categorias, Recorrente/Parcelada e **Status** (`Efetivadas` / `Pendentes`).
 
 ---
 
@@ -99,7 +99,6 @@ Composto por `CardsPage` -> `CardFormPanel`, `CreditCardGrid` e `InvoiceDetailPa
 | **Transações** | `GET /api/transacoes/periodo`, `/saldo`, `/saldo-resumo`, `/saldo-mes`, `/:id` | `transactions.ts` |
 | **Transações** | `POST /api/transacoes/novo`, `/refund` · `PATCH /:id/settle` · `PUT`/`DELETE /:id` | `transactions.ts` |
 | **Categorias** | `GET`/`POST`/`PUT /atualizar/:id`/`DELETE` `/api/categories` · `/icones`, `/cores` | `categories.ts` |
-| **Tags** | `GET`/`POST`/`DELETE` `/api/tags` | `tags.ts` |
 | **Parcelamentos** | `GET`/`POST`/`DELETE` `/api/installments` | `installments.ts` |
 | **Recorrências** | `GET`/`POST`/`PATCH /:id/amount|/pause|/resume|/cancel` · `/subscriptions-summary` | `recurrences.ts` |
 | **Cartões** | `GET`/`POST`/`PUT`/`DELETE` `/api/cards` · `/:id/invoices/timeline` | `cards.ts` |

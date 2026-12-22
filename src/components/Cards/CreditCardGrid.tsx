@@ -3,6 +3,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPenToSquare, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import type { CardBrand, CreditCardItem } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import Modal from "../ModalContainer";
+import Button from "../Button";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as C from "./styles";
 
@@ -31,9 +33,22 @@ const CreditCardGrid = ({
   onArchive,
 }: CreditCardGridProps) => {
   const { formatMoney } = usePrivacy();
-  const [confirmArchiveId, setConfirmArchiveId] = useState<string | null>(null);
+  const [cardToArchive, setCardToArchive] = useState<CreditCardItem | null>(null);
+  const [archiving, setArchiving] = useState(false);
+
+  const handleConfirmArchive = async () => {
+    if (!cardToArchive) return;
+    setArchiving(true);
+    try {
+      await onArchive(cardToArchive.id);
+      setCardToArchive(null);
+    } finally {
+      setArchiving(false);
+    }
+  };
 
   return (
+    <>
     <C.CardsGrid>
       {cards.map((card) => {
         const usagePercent =
@@ -47,8 +62,10 @@ const CreditCardGrid = ({
                 <C.CardName>{card.nickname || card.name}</C.CardName>
                 <C.CardSubtitle>
                   {brandLabels[card.brand]}
-                  {card.lastFourDigits ? ` •••• ${card.lastFourDigits}` : ""} • Fecha dia{" "}
-                  {card.closingDay} / Vence dia {card.dueDay}
+                  {card.lastFourDigits ? ` •••• ${card.lastFourDigits}` : ""}
+                </C.CardSubtitle>
+                <C.CardSubtitle>
+                  Fecha dia {card.closingDay} · Vence dia {card.dueDay}
                 </C.CardSubtitle>
               </div>
               <C.BestDayBadge title="Melhor dia de compra">
@@ -56,9 +73,18 @@ const CreditCardGrid = ({
               </C.BestDayBadge>
             </C.CardHeader>
 
-            <C.LimitBarTrack>
+            <C.LimitBarTrack
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(Math.min(100, usagePercent))}
+              aria-label={`Limite usado do cartao ${card.name}`}
+            >
               <C.LimitBarFill $percent={usagePercent} />
             </C.LimitBarTrack>
+            <C.MetricLabel>
+              {Math.round(Math.min(100, usagePercent))}% do limite usado
+            </C.MetricLabel>
 
             <C.LimitMetrics>
               <C.MetricBlock>
@@ -93,41 +119,58 @@ const CreditCardGrid = ({
                   <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                 </Shared.GhostIconButton>
 
-                {confirmArchiveId === card.id ? (
-                  <>
-                    <Shared.PrimaryActionButton
-                      type="button"
-                      onClick={async () => {
-                        await onArchive(card.id);
-                        setConfirmArchiveId(null);
-                      }}
-                    >
-                      Confirmar
-                    </Shared.PrimaryActionButton>
-                    <Shared.SecondaryActionButton
-                      type="button"
-                      onClick={() => setConfirmArchiveId(null)}
-                    >
-                      Cancelar
-                    </Shared.SecondaryActionButton>
-                  </>
-                ) : (
-                  <Shared.GhostIconButton
-                    type="button"
-                    $danger
-                    aria-label={`Arquivar cartão ${card.name}`}
-                    title="Arquivar cartão"
-                    onClick={() => setConfirmArchiveId(card.id)}
-                  >
-                    <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                  </Shared.GhostIconButton>
-                )}
+                <Shared.GhostIconButton
+                  type="button"
+                  $danger
+                  aria-label={`Arquivar cartão ${card.name}`}
+                  title="Arquivar cartão"
+                  onClick={() => setCardToArchive(card)}
+                >
+                  <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+                </Shared.GhostIconButton>
               </Shared.ActionsGroup>
             </C.CardFooter>
           </C.CardBox>
         );
       })}
     </C.CardsGrid>
+
+    <Modal
+      isOpen={cardToArchive !== null}
+      onClose={() => !archiving && setCardToArchive(null)}
+      title="Arquivar cartão"
+      maxWidth="420px"
+    >
+      <C.ArchiveModalBody>
+        <p>
+          Deseja arquivar o cartão{" "}
+          <strong>{cardToArchive?.nickname || cardToArchive?.name}</strong>? Ele
+          deixará de aparecer para novos lançamentos, mas o histórico de faturas
+          será mantido.
+        </p>
+        <div className="modal-actions">
+          <Button
+            type="button"
+            variant="secondary"
+            padding="small"
+            disabled={archiving}
+            onClick={() => setCardToArchive(null)}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant="danger"
+            padding="small"
+            disabled={archiving}
+            onClick={handleConfirmArchive}
+          >
+            {archiving ? "Arquivando..." : "Arquivar"}
+          </Button>
+        </div>
+      </C.ArchiveModalBody>
+    </Modal>
+    </>
   );
 };
 

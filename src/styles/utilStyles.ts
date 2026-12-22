@@ -10,7 +10,7 @@ export const IconBox = styled.div<{ color: string }>`
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
   background-color: ${({ color }) => `rgba(${hexToRgb(color)}, 0.2)`};
   color: ${({ color }) => color || colors.verde};
 `;

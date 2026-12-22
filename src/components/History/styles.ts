@@ -41,10 +41,10 @@ export const HistorySection = styled.section`
 
     .title-hist {
       font-weight: bold;
-      font-size: 24px;
+      font-size: var(--fs-2xl);
 
       @media (max-width: ${breakpoints.tablet}) {
-        font-size: 20px;
+        font-size: var(--fs-xl);
       }
     }
 
@@ -53,7 +53,7 @@ export const HistorySection = styled.section`
       border: 1px solid ${({ theme }) => theme.lightGray};
       padding: 8px 32px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: var(--fs-md);
       z-index: 0;
 
       &:focus {
@@ -107,10 +107,10 @@ export const HistorySection = styled.section`
   p.value {
     color: ${colors.verde};
     font-weight: bold;
-    font-size: 16px;
+    font-size: var(--fs-lg);
 
     @media (max-width: ${breakpoints.tablet}) {
-      font-size: 16px;
+      font-size: var(--fs-lg);
     }
   }
   .container-titulo-nome {
@@ -126,17 +126,17 @@ export const HistorySection = styled.section`
   p.data {
     color: ${({ theme }) => theme.gray};
     font-weight: 300;
-    font-size: 14px;
+    font-size: var(--fs-md);
 
     @media (max-width: ${breakpoints.tablet}) {
-      font-size: 12px;
+      font-size: var(--fs-xs);
     }
   }
 
   p.cat {
     color: ${({ theme }) => theme.gray};
     font-weight: 300;
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
 
   .container-value {
@@ -183,7 +183,7 @@ export const CloseBox = styled.div`
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
   color: ${colors.vermelho};
   transition: all 0.3s ease;
   cursor: pointer;
@@ -201,7 +201,7 @@ export const DetailBox = styled.div`
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--fs-md);
   color: ${colors.azul};
   transition: all 0.3s ease;
   cursor: pointer;

@@ -2,6 +2,7 @@ import { useState, type BaseSyntheticEvent } from "react";
 import { useDispatch } from "react-redux";
 import Modal from "../ModalContainer";
 import Formulario from "../Formulario";
+import { NewSection } from "../FormNew/styles";
 import Button from "../Button";
 import { obterDataHojeLocal } from "../../Utils/Datas";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
@@ -69,64 +70,68 @@ const RefundTransactionModal = ({
       maxWidth="440px"
     >
       {target && (
-        <Formulario size="small" onSubmit={handleSubmit}>
-          <div className="input-wrapper">
-            <label htmlFor="refund-amount">
-              Valor do estorno (máx. {formatMoney(target.valor)})
-            </label>
-            <input
-              id="refund-amount"
-              type="text"
-              className="tabular-nums"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
+        <NewSection>
+          <div className="padding">
+            <Formulario size="small" onSubmit={handleSubmit}>
+              <div className="input-wrapper">
+                <label htmlFor="refund-amount">
+                  Valor do estorno (máx. {formatMoney(target.valor)})
+                </label>
+                <input
+                  id="refund-amount"
+                  type="text"
+                  className="tabular-nums"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="input-wrapper">
+                <label htmlFor="refund-date">Data do estorno</label>
+                <input
+                  id="refund-date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="input-wrapper">
+                <label htmlFor="refund-desc">Descrição (opcional)</label>
+                <input
+                  id="refund-desc"
+                  type="text"
+                  placeholder={`Estorno: ${target.titulo}`}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
+              {error && (
+                <div className="input-wrapper">
+                  <span>{error}</span>
+                </div>
+              )}
+              <div className="button-wrapper">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  padding="small"
+                  onClick={onClose}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  padding="small"
+                  disabled={submitting}
+                >
+                  {submitting ? "Estornando..." : "Confirmar estorno"}
+                </Button>
+              </div>
+            </Formulario>
           </div>
-          <div className="input-wrapper">
-            <label htmlFor="refund-date">Data do estorno</label>
-            <input
-              id="refund-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
-            />
-          </div>
-          <div className="input-wrapper">
-            <label htmlFor="refund-desc">Descrição (opcional)</label>
-            <input
-              id="refund-desc"
-              type="text"
-              placeholder={`Estorno: ${target.titulo}`}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-          {error && (
-            <div className="input-wrapper">
-              <span>{error}</span>
-            </div>
-          )}
-          <div className="button-container">
-            <Button
-              type="button"
-              variant="secondary"
-              padding="small"
-              onClick={onClose}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              padding="small"
-              disabled={submitting}
-            >
-              {submitting ? "Estornando..." : "Confirmar estorno"}
-            </Button>
-          </div>
-        </Formulario>
+        </NewSection>
       )}
     </Modal>
   );

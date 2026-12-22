@@ -8,8 +8,8 @@ interface IconProps {
 
 const iconPosition = {
   small: css`
-    left: 14px;
-    top: 46px;
+    left: 12px;
+    top: 42px;
   `,
   default: css`
     left: 20px;
@@ -27,11 +27,32 @@ const estilos = {
     }
   `,
   small: css`
+    .input-wrapper {
+      margin-bottom: var(--space-3);
+    }
+
+    label {
+      padding-bottom: var(--space-1);
+      font-size: var(--fs-sm);
+    }
+
     input,
     select,
     .input-span {
-      padding: 11px 40px;
+      padding: 10px 12px;
       border-radius: var(--radius-md);
+    }
+
+    .input-wrapper.has-icon input,
+    .input-wrapper.has-icon select,
+    .input-wrapper.has-icon .input-span,
+    .input-wrapper:has(> svg) input,
+    .input-wrapper:has(> svg) select,
+    .input-wrapper:has(> svg) .input-span,
+    .input-wrapper:has(> i) input,
+    .input-wrapper:has(> i) select,
+    .input-wrapper:has(> i) .input-span {
+      padding-left: 38px;
     }
   `,
 };
@@ -42,7 +63,7 @@ export const StyledIconForm = styled(FontAwesomeIcon).withConfig({
   position: absolute;
   transform: translateY(-50%);
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: var(--fs-md);
   pointer-events: none;
   transition: color var(--transition-fast);
 
@@ -60,6 +81,7 @@ export const StyledForm = styled.form.withConfig({
     flex-direction: column;
     margin-bottom: var(--space-3);
     position: relative;
+    min-width: 0;
 
     i {
       position: absolute;
@@ -67,7 +89,7 @@ export const StyledForm = styled.form.withConfig({
       top: 46px;
       transform: translateY(-50%);
       color: var(--text-muted);
-      font-size: 15px;
+      font-size: var(--fs-md);
       pointer-events: none;
       transition: color var(--transition-fast);
     }
@@ -77,28 +99,33 @@ export const StyledForm = styled.form.withConfig({
       margin-top: var(--space-1);
       min-height: 16px;
       line-height: 1.35;
-      font-size: 12px;
+      font-size: var(--fs-xs);
       display: block;
+
+      &:empty {
+        display: none;
+      }
     }
   }
 
   label {
     padding-bottom: var(--space-2);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 500;
     color: var(--text-secondary);
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator {
-    position: absolute;
-    left: 12px;
     cursor: pointer;
   }
 
   input,
   select,
   .input-span {
-    font-size: 16px;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    font-size: var(--fs-lg);
     border: 1px solid var(--border-subtle);
     outline: none;
     background-color: var(--bg-elevated);
@@ -139,7 +166,7 @@ export const StyledForm = styled.form.withConfig({
     align-items: center;
     width: 100%;
     padding: var(--space-2) var(--space-3);
-    font-size: 15px;
+    font-size: var(--fs-md);
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-elevated);
@@ -190,7 +217,7 @@ export const StyledForm = styled.form.withConfig({
       }
 
       label {
-        font-size: 13px;
+        font-size: var(--fs-sm);
         display: block;
         padding: var(--space-2) 0 var(--space-1);
         color: var(--text-secondary);

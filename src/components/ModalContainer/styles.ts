@@ -26,7 +26,9 @@ export const Overlay = styled.div<OverlayProps>`
     width: 100%;
     max-width: ${({ $maxWidth }) => $maxWidth};
     max-height: calc(100vh - 32px);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     outline: none;
   }
 
@@ -35,8 +37,9 @@ export const Overlay = styled.div<OverlayProps>`
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-5) var(--space-6) var(--space-4);
+    padding: var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
 
     @media (max-width: ${breakpoints.tablet}) {
       padding: var(--space-4);
@@ -44,7 +47,7 @@ export const Overlay = styled.div<OverlayProps>`
   }
 
   .modal-title {
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 700;
     line-height: 1.3;
     color: var(--text-primary);
@@ -61,5 +64,9 @@ export const Overlay = styled.div<OverlayProps>`
 
   .modal-body {
     width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 `;

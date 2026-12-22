@@ -26,7 +26,6 @@ export interface Filters {
   categories: string[];
   recurring: boolean;
   status?: "all" | "settled" | "pending";
-  tagIds?: string[];
 }
 
 export type TiposColuna = "data" | "descricao" | "categoria" | "valor";
@@ -200,11 +199,6 @@ const useTransactions = () => {
       list = list.filter((i) => i.status === 0);
     } else if (filtro.status === "settled") {
       list = list.filter((i) => i.status !== 0 && i.status !== 2);
-    }
-    if (filtro.tagIds && filtro.tagIds.length > 0) {
-      list = list.filter((i) =>
-        i.tags?.some((t) => filtro.tagIds!.includes(t.id)),
-      );
     }
 
     return list;

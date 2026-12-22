@@ -173,6 +173,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
               key={item.id}
               type="button"
               $active={selectedInvoice?.competence === item.competence}
+              aria-pressed={selectedInvoice?.competence === item.competence}
               onClick={() =>
                 dispatch(
                   fetchInvoiceByCompetence({

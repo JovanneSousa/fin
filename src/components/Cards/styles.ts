@@ -190,7 +190,12 @@ export const TimelineRow = styled.div`
   gap: var(--space-2);
   overflow-x: auto;
   padding: var(--space-3) var(--space-5);
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
+
+  @media (max-width: 768px) {
+    padding: var(--space-3) var(--space-4);
+  }
 `;
 
 export const TimelinePill = styled.button<{ $active: boolean }>`
@@ -201,16 +206,29 @@ export const TimelinePill = styled.button<{ $active: boolean }>`
   padding: var(--space-2) var(--space-3);
   min-width: 112px;
   border: 1px solid
-    ${({ $active }) => ($active ? "var(--brand-primary)" : "var(--border-subtle)")};
+    ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "var(--border-subtle)"};
   border-radius: var(--radius-md);
-  background: ${({ $active }) => ($active ? "var(--color-income-soft)" : "var(--bg-surface)")};
+  background: ${({ $active }) =>
+    $active ? "var(--brand-soft)" : "var(--bg-surface)"};
   color: var(--text-primary);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+
+  &:hover {
+    background: ${({ $active }) =>
+      $active ? "var(--brand-soft)" : "var(--bg-elevated)"};
+    border-color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "var(--border-strong)"};
+  }
 
   &:focus-visible {
-    outline: 2px solid var(--brand-primary);
+    outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 `;
 

@@ -94,6 +94,7 @@ interface CardsState {
   invoiceError: string | null;
   timeline: InvoiceTimelineItem[];
   actionLoading: boolean;
+  actionError: string | null;
 }
 
 const initialState: CardsState = {
@@ -107,6 +108,7 @@ const initialState: CardsState = {
   invoiceError: null,
   timeline: [],
   actionLoading: false,
+  actionError: null,
 };
 
 export const fetchCards = createAsyncThunk<CreditCardItem[], void, { rejectValue: string }>(
@@ -137,6 +139,25 @@ export const createCard = createAsyncThunk<
       return rejectWithValue(error.response?.data?.errors?.[0] ?? "Erro ao cadastrar cartão");
     }
     return rejectWithValue("Erro ao cadastrar cartão");
+  }
+});
+
+export const updateCard = createAsyncThunk<
+  CreditCardItem,
+  { id: string; payload: CreateCreditCardPayload },
+  { rejectValue: string }
+>("cards/update", async ({ id, payload }, { rejectWithValue }) => {
+  try {
+    const response = await api.put<{ success: boolean; data: CreditCardItem }>(
+      `api/cards/${id}`,
+      payload,
+    );
+    return response.data.data;
+  } catch (error) {
+    if (axios.isAxiosError<ErrorResponse>(error)) {
+      return rejectWithValue(error.response?.data?.errors?.[0] ?? "Erro ao atualizar cartão");
+    }
+    return rejectWithValue("Erro ao atualizar cartão");
   }
 });
 
@@ -227,6 +248,61 @@ export const carryOverInvoice = createAsyncThunk<InvoiceDetail, string, { reject
   },
 );
 
+export const applyInvoiceRefund = createAsyncThunk<
+  InvoiceDetail,
+  {
+    invoiceId: string;
+    description: string;
+    amount: number;
+    categoryId: string;
+    refundDate?: string;
+  },
+  { rejectValue: string }
+>(
+  "cards/applyInvoiceRefund",
+  async ({ invoiceId, description, amount, categoryId, refundDate }, { rejectWithValue }) => {
+    try {
+      const response = await api.post<{ success: boolean; data: InvoiceDetail }>(
+        `api/invoices/${invoiceId}/refund`,
+        { description, amount, categoryId, refundDate },
+      );
+      return response.data.data;
+    } catch (error) {
+      if (axios.isAxiosError<ErrorResponse>(error)) {
+        return rejectWithValue(error.response?.data?.errors?.[0] ?? "Erro ao registrar estorno na fatura");
+      }
+      return rejectWithValue("Erro ao registrar estorno na fatura");
+    }
+  },
+);
+
+export const anticipateInvoiceInstallments = createAsyncThunk<
+  InvoiceDetail,
+  {
+    invoiceId: string;
+    transactionIds: string[];
+    discountAmount?: number;
+    discountCategoryId?: string;
+  },
+  { rejectValue: string }
+>(
+  "cards/anticipateInstallments",
+  async ({ invoiceId, transactionIds, discountAmount, discountCategoryId }, { rejectWithValue }) => {
+    try {
+      const response = await api.post<{ success: boolean; data: InvoiceDetail }>(
+        `api/invoices/${invoiceId}/anticipate`,
+        { transactionIds, discountAmount: discountAmount ?? 0, discountCategoryId },
+      );
+      return response.data.data;
+    } catch (error) {
+      if (axios.isAxiosError<ErrorResponse>(error)) {
+        return rejectWithValue(error.response?.data?.errors?.[0] ?? "Erro ao antecipar parcelas");
+      }
+      return rejectWithValue("Erro ao antecipar parcelas");
+    }
+  },
+);
+
 const cardsSlice = createSlice({
   name: "cards",
   initialState,
@@ -261,8 +337,24 @@ const cardsSlice = createSlice({
         state.creating = false;
         state.createError = action.payload ?? "Erro ao cadastrar cartão";
       })
+      .addCase(updateCard.pending, (state) => {
+        state.creating = true;
+        state.createError = null;
+      })
+      .addCase(updateCard.fulfilled, (state, action) => {
+        state.creating = false;
+        state.items = state.items.map((c) => (c.id === action.payload.id ? action.payload : c));
+      })
+      .addCase(updateCard.rejected, (state, action) => {
+        state.creating = false;
+        state.createError = action.payload ?? "Erro ao atualizar cartão";
+      })
       .addCase(archiveCard.fulfilled, (state, action) => {
         state.items = state.items.filter((c) => c.id !== action.payload);
+        if (state.items.length === 0) {
+          state.selectedInvoice = null;
+          state.timeline = [];
+        }
       })
       .addCase(fetchCardTimeline.fulfilled, (state, action) => {
         state.timeline = action.payload;
@@ -281,23 +373,51 @@ const cardsSlice = createSlice({
       })
       .addCase(payInvoice.pending, (state) => {
         state.actionLoading = true;
+        state.actionError = null;
       })
       .addCase(payInvoice.fulfilled, (state, action) => {
         state.actionLoading = false;
         state.selectedInvoice = action.payload;
       })
-      .addCase(payInvoice.rejected, (state) => {
+      .addCase(payInvoice.rejected, (state, action) => {
         state.actionLoading = false;
+        state.actionError = action.payload ?? "Erro ao pagar fatura";
       })
       .addCase(carryOverInvoice.pending, (state) => {
         state.actionLoading = true;
+        state.actionError = null;
       })
       .addCase(carryOverInvoice.fulfilled, (state, action) => {
         state.actionLoading = false;
         state.selectedInvoice = action.payload;
       })
-      .addCase(carryOverInvoice.rejected, (state) => {
+      .addCase(carryOverInvoice.rejected, (state, action) => {
         state.actionLoading = false;
+        state.actionError = action.payload ?? "Erro ao transportar saldo";
+      })
+      .addCase(applyInvoiceRefund.pending, (state) => {
+        state.actionLoading = true;
+        state.actionError = null;
+      })
+      .addCase(applyInvoiceRefund.fulfilled, (state, action) => {
+        state.actionLoading = false;
+        state.selectedInvoice = action.payload;
+      })
+      .addCase(applyInvoiceRefund.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.actionError = action.payload ?? "Erro ao registrar estorno na fatura";
+      })
+      .addCase(anticipateInvoiceInstallments.pending, (state) => {
+        state.actionLoading = true;
+        state.actionError = null;
+      })
+      .addCase(anticipateInvoiceInstallments.fulfilled, (state, action) => {
+        state.actionLoading = false;
+        state.selectedInvoice = action.payload;
+      })
+      .addCase(anticipateInvoiceInstallments.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.actionError = action.payload ?? "Erro ao antecipar parcelas";
       })
       .addCase(logout, () => initialState);
   },

@@ -6,6 +6,8 @@ import {
   faChartPie,
   faCreditCard,
   faEllipsis,
+  faEye,
+  faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
 import * as S from "./styles";
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +16,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ButtonNovo from "./ButtonNovo";
 import useIsMobile from "../../Hooks/useIsMobile";
 import { Tabs } from "../../Utils/Enums/Tabs";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 
 interface SideBarProps {
   activeTab: Tabs;
@@ -22,6 +25,7 @@ interface SideBarProps {
 const Sidebar = ({ activeTab }: SideBarProps) => {
   const [isOpen, setIsOpen] = useState(() => window.innerWidth >= 1024);
   const isMobile = useIsMobile();
+  const { hideValues, togglePrivacy } = usePrivacy();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLLIElement | null>(null);
   const moreActive =
@@ -180,6 +184,21 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
                   <FontAwesomeIcon icon={faChartPie} aria-hidden="true" />
                   Relatórios
                 </NavLink>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mais-action"
+                  onClick={() => {
+                    togglePrivacy();
+                    setMoreOpen(false);
+                  }}
+                >
+                  <FontAwesomeIcon
+                    icon={hideValues ? faEye : faEyeSlash}
+                    aria-hidden="true"
+                  />
+                  {hideValues ? "Mostrar valores" : "Ocultar valores"}
+                </button>
               </div>
             </li>
           )}

@@ -30,6 +30,8 @@ export const CardsGrid = styled.div`
 `;
 
 export const CardBox = styled.article<{ $selected?: boolean }>`
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -38,9 +40,28 @@ export const CardBox = styled.article<{ $selected?: boolean }>`
   border: 1px solid
     ${({ $selected }) => ($selected ? "var(--brand-primary)" : "var(--border-subtle)")};
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: ${({ $selected }) => ($selected ? "var(--shadow-md)" : "var(--shadow-sm)")};
   min-width: 0;
-  transition: border-color 180ms ease;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: ${({ $selected }) =>
+      $selected
+        ? "linear-gradient(90deg, var(--brand-primary), var(--brand-accent))"
+        : "var(--border-subtle)"};
+  }
+
+  @media (max-width: 768px) {
+    padding: var(--space-4);
+  }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -49,6 +70,7 @@ export const CardBox = styled.article<{ $selected?: boolean }>`
 
 export const CardHeader = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);

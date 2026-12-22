@@ -223,19 +223,30 @@ export const SideBarSection = styled.aside.withConfig({
         transform: translateY(0);
       }
 
-      a {
+      a,
+      .mais-action {
         display: flex;
         align-items: center;
         gap: var(--space-3);
+        width: 100%;
         min-height: 44px;
         padding: var(--space-2) var(--space-3);
+        border: none;
         border-radius: var(--radius-sm);
+        background: transparent;
         color: var(--text-primary);
         font-size: var(--fs-md);
         font-weight: 500;
+        text-align: left;
+        cursor: pointer;
 
         &:hover {
           background-color: var(--bg-elevated);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--brand-accent);
+          outline-offset: -2px;
         }
 
         &.active {

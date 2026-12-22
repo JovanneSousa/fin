@@ -125,7 +125,8 @@ export const CardStyled = styled.article<{
   }
 
   .valor {
-    font-size: var(--fs-2xl);
+    font-size: ${({ $isPrimary }) =>
+      $isPrimary ? "var(--fs-3xl)" : "var(--fs-2xl)"};
     font-weight: 700;
     line-height: 1.2;
     color: ${({ $tone, $isPrimary }) =>
@@ -180,7 +181,8 @@ export const CardStyled = styled.article<{
     }
 
     .valor {
-      font-size: var(--fs-md);
+      font-size: ${({ $isPrimary }) =>
+        $isPrimary ? "var(--fs-xl)" : "var(--fs-md)"};
     }
   }
 `;

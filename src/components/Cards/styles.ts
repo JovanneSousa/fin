@@ -255,3 +255,31 @@ export const KpiMiniCard = styled.div`
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 `;
+
+export const ArchiveModalBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+
+  p {
+    font-size: var(--fs-md);
+    line-height: var(--lh-normal);
+    color: var(--text-secondary);
+
+    strong {
+      color: var(--text-primary);
+    }
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+
+    button {
+      width: auto;
+      margin: 0;
+    }
+  }
+`;

@@ -22,7 +22,7 @@ export const CardIconBadge = styled.div<{ $tone: CardTone }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--fs-md);
   background-color: ${({ $tone }) => toneBgMap[$tone]};
   color: ${({ $tone }) => toneTextMap[$tone]};
 
@@ -30,7 +30,7 @@ export const CardIconBadge = styled.div<{ $tone: CardTone }>`
     width: 30px;
     height: 30px;
     min-width: 30px;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     border-radius: var(--radius-sm);
   }
 `;
@@ -106,7 +106,7 @@ export const CardStyled = styled.article<{
   }
 
   .card-title {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--text-secondary);
     line-height: 1.25;
@@ -119,13 +119,13 @@ export const CardStyled = styled.article<{
     border-radius: var(--radius-pill);
     background-color: var(--bg-elevated);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--fs-2xs);
     font-weight: 500;
     line-height: 1.2;
   }
 
   .valor {
-    font-size: 22px;
+    font-size: var(--fs-2xl);
     font-weight: 700;
     line-height: 1.2;
     color: ${({ $tone, $isPrimary }) =>
@@ -152,7 +152,7 @@ export const CardStyled = styled.article<{
     }
 
     .error-text {
-      font-size: 13px;
+      font-size: var(--fs-sm);
       color: var(--color-expense);
       font-weight: 500;
     }
@@ -162,7 +162,7 @@ export const CardStyled = styled.article<{
       align-self: flex-start;
       margin: 0;
       padding: var(--space-1) var(--space-2);
-      font-size: 12px;
+      font-size: var(--fs-xs);
     }
   }
 
@@ -171,16 +171,16 @@ export const CardStyled = styled.article<{
     gap: var(--space-2);
 
     .card-title {
-      font-size: 12px;
+      font-size: var(--fs-xs);
     }
 
     .card-scope {
-      font-size: 10px;
+      font-size: var(--fs-2xs);
       padding: 2px 6px;
     }
 
     .valor {
-      font-size: 15px;
+      font-size: var(--fs-md);
     }
   }
 `;

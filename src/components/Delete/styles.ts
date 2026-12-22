@@ -6,13 +6,13 @@ export const DeleteSection = styled.div`
   width: 100%;
 
   .title-delete {
-    font-size: 14px;
+    font-size: var(--fs-md);
     color: var(--text-secondary);
     padding-bottom: var(--space-2);
   }
 
   .desp-name {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     font-weight: 600;
     color: var(--text-primary);
     padding: var(--space-2) 0 var(--space-5);

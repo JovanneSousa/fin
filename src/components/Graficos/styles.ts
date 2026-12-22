@@ -12,7 +12,7 @@ export const Title = styled.div.withConfig({
   display: flex;
   align-items: center;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   align-self: flex-start;
   gap: var(--space-4);
@@ -60,7 +60,7 @@ export const ChartCard = styled.section`
     border-bottom: 1px solid var(--border-subtle);
 
     h2 {
-      font-size: 16px;
+      font-size: var(--fs-lg);
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.3;
@@ -81,7 +81,7 @@ export const ChartStateBox = styled.div`
   padding: var(--space-4);
 
   p {
-    font-size: 14px;
+    font-size: var(--fs-md);
     color: var(--text-secondary);
     max-width: 300px;
     line-height: 1.45;
@@ -96,6 +96,6 @@ export const ChartStateBox = styled.div`
     width: auto;
     margin: 0;
     padding: var(--space-2) var(--space-4);
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
 `;

@@ -64,7 +64,7 @@ export const ButtonStyled = styled.button.withConfig({
         : "10px 14px"};
   border-radius: var(--radius-md);
   margin-top: var(--space-2);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 500;
   transition:
     background-color var(--transition-fast),

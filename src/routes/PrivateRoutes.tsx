@@ -31,13 +31,13 @@ const ErrorCard = styled.section`
 
   h1 {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: var(--fs-2xl);
     font-weight: 600;
   }
 
   p {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
     line-height: 1.5;
     color: ${(props) => props.theme.gray};
   }

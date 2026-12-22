@@ -39,14 +39,14 @@ export const LoginSection = styled.section`
 
     .brand-title {
       display: block;
-      font-size: 18px;
+      font-size: var(--fs-xl);
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.2;
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
     }
   }
@@ -58,7 +58,7 @@ export const LoginSection = styled.section`
     position: relative;
 
     .title {
-      font-size: 24px;
+      font-size: var(--fs-2xl);
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.2;
@@ -73,7 +73,7 @@ export const LoginSection = styled.section`
     color: var(--text-primary);
     border-radius: var(--radius-md);
     padding: var(--space-3);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     line-height: 1.4;
     margin-top: var(--space-2);
   }
@@ -83,7 +83,7 @@ export const LoginSection = styled.section`
     background: transparent;
     border: none;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     cursor: pointer;
     padding: var(--space-1) 0;
@@ -107,7 +107,7 @@ export const LoginSection = styled.section`
     align-items: center;
     gap: var(--space-3);
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     margin: var(--space-1) 0;
 
     &::before,
@@ -132,7 +132,7 @@ export const LoginSection = styled.section`
     background: transparent;
     border: none;
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 500;
     cursor: pointer;
     padding: var(--space-2);

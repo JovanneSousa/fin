@@ -29,7 +29,7 @@ export const TabButton = styled.button<{ $active: boolean }>`
   min-width: 0;
   border: none;
   border-radius: var(--radius-sm);
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -50,12 +50,12 @@ export const TabButton = styled.button<{ $active: boolean }>`
   @media (max-width: 768px) {
     min-height: 44px;
     padding: var(--space-2) var(--space-1);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     gap: var(--space-1);
   }
 
   @media (max-width: 480px) {
-    font-size: 12px;
+    font-size: var(--fs-xs);
 
     svg {
       display: none;
@@ -92,7 +92,7 @@ export const PanelHeader = styled.div`
 `;
 
 export const PanelTitle = styled.h2`
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -109,7 +109,7 @@ export const PrimaryActionButton = styled.button`
   border-radius: var(--radius-md);
   background: var(--brand-primary);
   color: var(--text-on-brand, var(--bg-surface));
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
 
@@ -143,7 +143,7 @@ export const SecondaryActionButton = styled.button`
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
 
@@ -222,7 +222,7 @@ export const FormHeader = styled.div`
 `;
 
 export const FormHeading = styled.h3`
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -262,7 +262,7 @@ export const FieldGroup = styled.div`
 `;
 
 export const FieldLabel = styled.label`
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
 `;
@@ -273,7 +273,7 @@ export const TextInput = styled.input`
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--fs-md);
   min-height: 40px;
   width: 100%;
 
@@ -284,7 +284,7 @@ export const TextInput = styled.input`
   }
 
   @media (max-width: 768px) {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     min-height: 44px;
   }
 `;
@@ -300,7 +300,7 @@ export const SelectInput = styled.select`
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--fs-md);
   min-height: 40px;
   width: 100%;
 
@@ -311,7 +311,7 @@ export const SelectInput = styled.select`
   }
 
   @media (max-width: 768px) {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     min-height: 44px;
   }
 `;
@@ -329,13 +329,13 @@ export const DataTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   background: var(--bg-surface);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--text-primary);
 
   thead th {
     background: var(--bg-elevated);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -420,19 +420,19 @@ export const MobileCardFooter = styled.div`
 `;
 
 export const ItemTitle = styled.span`
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-primary);
 `;
 
 export const ItemSub = styled.span`
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 `;
 
 export const MoneyValue = styled.span<{ $tone?: "income" | "expense" | "neutral" }>`
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -449,7 +449,7 @@ export const StatusBadge = styled.span<{ $variant: "active" | "paused" | "cancel
   align-items: center;
   padding: 3px var(--space-3);
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
   background: ${({ $variant }) =>
@@ -514,7 +514,7 @@ export const ErrorStateBox = styled(StateBox)`
 export const StateHint = styled.p`
   margin: 0;
   max-width: 460px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: 1.5;
 `;
@@ -527,7 +527,7 @@ export const FormErrorBanner = styled.div`
   border-radius: var(--radius-sm);
   background: var(--color-expense-soft);
   color: var(--color-expense);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 500;
 `;
 

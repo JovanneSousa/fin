@@ -32,7 +32,7 @@ export const ContainerLoader = styled.div<ContainerLoaderProps>`
 
   p {
     margin-top: 0;
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 500;
     color: var(--text-secondary);
   }

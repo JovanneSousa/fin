@@ -9,15 +9,26 @@ ${cssTokens}
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: lexend , sans-serif;
+    font-family: var(--font-ui);
     list-style: none;
     text-decoration: none;
+}
+
+h1, h2, h3, .page-title, .brand-name {
+    font-family: var(--font-display);
+}
+
+body {
+    font-size: var(--fs-md);
+    line-height: var(--lh-normal);
+    -webkit-font-smoothing: antialiased;
 }
 
 
 .main {
   width: 100%;
   max-height: 100vh;
+  max-height: 100dvh;
   overflow-y: scroll;
 
   @media (max-width: ${breakpoints.tablet}) {
@@ -104,7 +115,7 @@ form, .pag-wrapper, div {
     select,
     .input-span {
       padding: var(--space-3);
-      font-size: 16px;
+      font-size: var(--fs-md);
       border: 1px solid var(--border-subtle);
       outline: none;
       border-radius: var(--radius-md);
@@ -120,6 +131,10 @@ form, .pag-wrapper, div {
       &:focus-visible {
         border-color: var(--brand-primary);
         box-shadow: 0 0 0 3px var(--focus-ring);
+      }
+
+      @media (max-width: ${breakpoints.tablet}) {
+        font-size: var(--fs-lg); /* evita zoom automático no iOS */
       }
     }
   }

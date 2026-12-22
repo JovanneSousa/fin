@@ -37,14 +37,14 @@ const ReportsEmptyCard = styled.div`
   }
 
   h2 {
-    font-size: 20px;
+    font-size: var(--fs-xl);
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.3;
   }
 
   p {
-    font-size: 14px;
+    font-size: var(--fs-md);
     line-height: 1.5;
     color: var(--text-secondary);
     max-width: 400px;

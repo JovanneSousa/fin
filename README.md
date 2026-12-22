@@ -1,117 +1,54 @@
-# 💎 Fin-Frontend - Dashboard de Finanças Pessoais
+# 💎 FinControl (`fin`) — Dashboard de Finanças Pessoais
 
-O **Fin-Frontend** é a interface web moderna e responsiva do ecossistema de finanças pessoais. Desenvolvido em **React 19** com **Vite** e **TypeScript**, ele oferece uma experiência de usuário fluida e intuitiva para o gerenciamento de receitas, despesas e análise financeira através de gráficos e dashboards.
-
----
-
-## 🏗️ Papel no Ecossistema
-
-O Frontend atua como a camada de apresentação que orquestra a comunicação entre os principais serviços:
-
-1.  **🔑 Autenticação (Auth.Api):** Gerencia o login, registro de novos usuários e persistência de tokens JWT.
-2.  **💰 Gestão Financeira (Fin-API):** Consome os endpoints de transações, categorias e saldos para exibição em tempo real.
-3.  **📧 Notificações (Email Service):** Embora a comunicação seja via backend, o frontend provê as interfaces para fluxos de "Esqueci minha senha" e feedback de envio.
+O **FinControl** é a aplicação web SPA do ecossistema de finanças pessoais, desenvolvida em **React 19**, **TypeScript** e **Vite**, integrada via **OAuth 2.0 / OIDC (PKCE)** ao **Identix** e à **Fin-API (.NET 10)**.
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## ✨ Funcionalidades Entregues (Fases 0 e 1)
 
-*   **Core:** [React 19](https://react.dev/) & [TypeScript](https://www.typescriptlang.org/)
-*   **Build Tool:** [Vite](https://vite.dev/)
-*   **State Management:** [Redux Toolkit](https://redux-toolkit.js.org/) & [React-Redux](https://react-redux.js.org/)
-*   **Styling:** [Styled Components](https://styled-components.com/) (CSS-in-JS)
-*   **Charts:** [Recharts](https://recharts.org/) (Gráficos interativos)
-*   **Forms:** [React Hook Form](https://react-hook-form.com/) & [Yup](https://github.com/jquense/yup) (Validação)
-*   **Routing:** [React Router Dom](https://reactrouter.com/)
-*   **Icons:** [FontAwesome](https://fontawesome.com/)
-*   **HTTP Client:** [Axios](https://axios-http.com/)
+- **🔐 Autenticação OIDC 2.0 (PKCE):** login seguro via `oidc-client-ts` com callbacks dedicados (`/auth/callback`, `/logout/callback`) e renovação automática de sessão.
+- **📊 Dashboard Financeiro:** KPIs de Saldo Atual (Real vs. Previsto com pendências), Receitas, Despesas, Balanço Mensal e gráficos interativos (Recharts).
+- **💸 Gestão Completa de Transações (`/transacoes`):**
+  - Lançamentos **À vista**, **Parcelados** (`POST /api/installments`) e **Recorrentes** (`POST /api/recurrences`) em **Carteira** ou **Cartão de Crédito**.
+  - **Status (`Efetivada` / `Pendente`)** com ação rápida **"Dar baixa"**, **Estorno** parcial/total e **Tags** transversais com criação rápida e filtros.
+  - Abas dedicadas de **Lançamentos**, **Recorrências & Assinaturas** (com painel mensal/anualizado) e **Parcelamentos** (filtros por status e competência).
+- **💳 Cartões de Crédito e Faturas (`/cartoes`):** CRUD completo de cartões, limite disponível/comprometido, melhor dia de compra, timeline de faturas, pagamento total/parcial, transporte de saldo (`carry-over`), estorno na fatura e antecipação de parcelas com desconto.
+- **👁️ Modo Privacidade Global:** toggle 1-clique no `Header` mascarando valores monetários em cards, gráficos, tabelas, formulários e faturas.
+- **🎨 Personalização de Temas:** seletor de paletas customizáveis e alternância Light/Dark (`ThemeCustomizer`).
 
 ---
 
-## 🏗️ Arquitetura do Projeto
+## 🚀 Stack Principal
 
-O projeto segue uma estrutura modular para facilitar a manutenção e escalabilidade:
+- **React 19** + **TypeScript 5.9** + **Vite 7**
+- **Redux Toolkit** + **React Router DOM v7** + **Styled Components v6**
+- **OIDC (`oidc-client-ts`)** + **Axios**
+- **React Hook Form + Yup**, **Recharts**, **FontAwesome**
+- **Vitest + Testing Library + MSW** + **Playwright + Axe**
 
-*   **`/components`:** Componentes de interface reutilizáveis (Botões, Inputs, Modais, Tabelas).
-*   **`/pages`:** Páginas principais da aplicação (Dashboard, Transações, Categorias, Auth).
-*   **`/Store`:** Configuração central do Redux para gerenciar estados globais (Usuário, Transações, Notificações).
-*   **`/Services`:** Camada de comunicação com as APIs, utilizando instâncias separadas do Axios para cada microserviço.
-*   **`/Hooks`:** Custom hooks para encapsular lógica de negócio e estados locais complexos.
+---
 
-### Diagrama de Fluxo de Dados
+## ⚙️ Configuração de Ambiente (`.env`)
 
-```mermaid
-graph TD
-    UI[Frontend UI] -->|Action| Redux[Redux Store]
-    UI -->|Request| Axios[Axios Service]
-    Axios -->|Token JWT| AuthAPI[Auth.Api]
-    Axios -->|Data| FinAPI[Fin-API]
-    FinAPI -->|Response| Axios
-    AuthAPI -->|Response| Axios
-    Axios -->|Dispatch| Redux
-    Redux -->|State Change| UI
+Consulte [`.env.example`](.env.example) para as variáveis de ambiente (`VITE_API_URL`, `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_REDIRECT_URI`, `VITE_OIDC_POST_LOGOUT_REDIRECT_URI`, `VITE_OIDC_SCOPE`).
+
+---
+
+## 🛠️ Comandos Principais
+
+```bash
+npm install
+npm run dev           # Desenvolvimento (Vite)
+npm run lint          # ESLint
+npm run test:run      # Suíte Vitest + MSW
+npm run build         # Type-check (tsc -b) + build de produção
 ```
 
 ---
 
-## ✨ Funcionalidades
+## 🤖 Documentação AI-First
 
-*   **Dashboard Inteligente:** Visualização consolidada de saldos, entradas e saídas através de gráficos de barras e pizzas (Recharts).
-*   **Gestão de Transações:** CRUD completo de transações com filtros por período e categoria.
-*   **Categorias Personalizadas:** Organização de despesas/receitas com escolha de ícones e cores customizadas.
-*   **Fluxo de Autenticação:** Login, Cadastro e Recuperação de Senha com validações robustas.
-*   **Feedback Visual:** Esqueletos de carregamento (Skeleton Screens) e indicadores de progresso para melhor UX.
-
----
-
-## ⚙️ Configuração de Ambiente
-
-Para que o frontend se comunique corretamente com o ecossistema, o arquivo `.env` deve estar configurado:
-
-```env
-# URL da API de Finanças (fin-api)
-VITE_API_URL=http://localhost:5087
-
-# URL da API de Autenticação (auth.api)
-VITE_API_URL_LOGIN=http://localhost:5071
-
-# Nome identificador do sistema no Auth.Api
-VITE_SYSTEM_NAME=fin
-```
-
----
-
-## 🛠️ Como Executar
-
-1.  **Pré-requisitos:**
-    *   Node.js (versão 20 ou superior)
-    *   npm ou yarn
-
-2.  **Instalação de Dependências:**
-    ```bash
-    npm install
-    ```
-
-3.  **Execução em Modo Desenvolvimento:**
-    ```bash
-    npm run dev
-    ```
-
-4.  **Build para Produção:**
-    ```bash
-    npm run build
-    ```
-
----
-
-## 🤖 Documentação & Estratégia AI-First
-
-* **[CONTEXT.md](CONTEXT.md):** Ponto de entrada rápido para agentes de IA e devs (arquitetura, regras de TS/ESLint, variáveis de ambiente e pontos de atenção).
-* **[docs/FLOWS.md](docs/FLOWS.md):** Mapeamento detalhado dos fluxos existentes e endpoints consumidos.
-* **[docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md):** Convenções de branches (`branch -> preview -> main`), commits e templates de PR.
-
----
-
-## 📝 Licença
-
-Desenvolvido para fins de estudo e portfólio por **Jovane Sousa**.
+- **[CONTEXT.md](CONTEXT.md):** Mapa de arquitetura, slices, componentes SOLID, regras de TypeScript/UI e pontos de atenção.
+- **[docs/FLOWS.md](docs/FLOWS.md):** Diagramas e mapeamento detalhado de todos os fluxos e endpoints consumidos.
+- **[docs/ui-guidelines.md](docs/ui-guidelines.md):** Diretrizes obrigatórias de UI/UX, tokens e acessibilidade.
+- **[docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md):** Convenções de branches (`branch -> preview -> main`) e commits.

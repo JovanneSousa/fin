@@ -1,115 +1,80 @@
 # CONTEXT.md — FinControl (`fin`)
 
-> **Ponto de entrada AI-First** para orientar agentes e desenvolvedores sobre arquitetura, fluxos reais, pontos de atenção, diretrizes de UI/UX ([`docs/ui-guidelines.md`](docs/ui-guidelines.md)) e regras de entrega deste repositório.
+> **Ponto de entrada AI-First** para agentes de IA e desenvolvedores entenderem rapidamente a arquitetura atual (pós-OIDC e Fases 0/1), slices Redux, componentes SOLID, diretrizes de UI ([`docs/ui-guidelines.md`](docs/ui-guidelines.md)) e fluxos reais deste repositório.
 
 ---
 
 ## 1. Visão Geral do Projeto
 
-- **Aplicação:** **FinControl** (`fin`), dashboard web de finanças pessoais (receitas, despesas, categorias, gráficos e autenticação).
-- **Stack principal:** React 19, TypeScript (`~5.9.3`), Vite (`7.2.2`), Redux Toolkit + React-Redux, React Router DOM v7, Styled Components v6, React Hook Form + Yup, Recharts, Axios, FontAwesome.
-- **Deploy:** SPA hospedada na Vercel ([`vercel.json`](vercel.json) reescreve todas as rotas para `/`).
-- **Ecossistema de APIs externas:**
-  - `Auth.Api` (`VITE_API_URL_LOGIN`): login, registro, recuperação/reset de senha e refresh token.
-  - `Fin-API` (`VITE_API_URL`): transações, saldos, categorias, ícones, cores e dados do usuário.
+- **Aplicação:** **FinControl** (`fin`), SPA React 19 + TypeScript de finanças pessoais.
+- **Autenticação:** OAuth 2.0 / OIDC (PKCE) via [`oidcClient.ts`](src/Services/oidcClient.ts) (`oidc-client-ts`), com rotas `/auth/callback` e `/logout/callback`.
+- **Backend:** `Fin-API` (`VITE_API_URL`) com contratos aditivos das Fases 0 e 1 (Carteiras, Tags, Parcelamentos, Recorrências/Assinaturas, Cartões e Faturas).
 
 ---
 
-## 2. Comandos e Regras de Qualidade
+## 2. Comandos e Qualidade
 
 ```bash
-npm run dev           # Servidor de desenvolvimento (Vite)
-npm run build         # Type-check (tsc -b) + build de produção (vite build)
-npm run lint          # ESLint em todo o projeto
-npm run preview       # Preview local do build
-npm test              # Vitest em modo watch
-npm run test:run      # Executa toda a suíte de testes uma única vez (CI)
-npm run test:coverage # Executa a suíte com relatório de cobertura V8
-npm run lint:ui-diff  # Linter Ratchet de UI/UX sobre linhas novas em src/ e index.html
-npm run test:ui       # Suíte Playwright + @axe-core/playwright (overflow, WCAG AA, screenshots)
-npm run ai:ui-gate    # AI UI Finish Gate multimodal (Gemini) sobre ui-evidence + docs/ui-guidelines.md
+npm run dev           # Servidor de desenvolvimento
+npm run lint          # ESLint (0 erros obrigatórios)
+npm run lint:ui-diff  # Linter Ratchet de UI/UX sobre linhas novas
+npm run test:run      # Vitest + Testing Library + MSW
+npm run build         # tsc -b && vite build
+npm run test:ui       # Playwright + @axe-core/playwright
 ```
 
-**Regras estritas de TypeScript ([`tsconfig.app.json`](tsconfig.app.json) e [`tsconfig.test.json`](tsconfig.test.json)):**
-- `strict: true`
-- `noUnusedLocals: true` e `noUnusedParameters: true`
-- `verbatimModuleSyntax: true` (use `import type { ... }` para tipos)
-- **Sempre rode `npm run lint`, `npm run lint:ui-diff`, `npm run test:run` e `npm run build` antes de abrir PR** (validados automaticamente pelos workflows [`.github/workflows/ci.yml`](.github/workflows/ci.yml) e [`.github/workflows/ui-ci-gate.yml`](.github/workflows/ui-ci-gate.yml)).
+Regras TypeScript estritas: `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `verbatimModuleSyntax: true`.
 
 ---
 
-## 3. Variáveis de Ambiente (`.env`)
-
-| Variável | Uso | Onde é lida |
-| :--- | :--- | :--- |
-| `VITE_API_URL` | Base URL da `Fin-API` | [`src/Services/api.ts`](src/Services/api.ts) |
-| `VITE_API_URL_LOGIN` | Base URL da `Auth.Api` | [`src/Services/apiAuth.ts`](src/Services/apiAuth.ts) |
-| `VITE_SYSTEM_NAME` | Identificador do sistema no `Auth.Api` (ex: `fin`) | [`src/Services/systemName.ts`](src/Services/systemName.ts) |
-| `VITE_LOGIN_VISIT` | E-mail do botão "Logar como visitante" | [`src/Hooks/useAuth.ts`](src/Hooks/useAuth.ts) |
-| `VITE_PASS_VISIT` | Senha do botão "Logar como visitante" | [`src/Hooks/useAuth.ts`](src/Hooks/useAuth.ts) |
-
----
-
-## 4. Mapa da Arquitetura (`src/`)
+## 3. Mapa da Arquitetura (`src/`)
 
 ```text
 src/
-├── App.tsx                  # ThemeProvider + FormNewProvider + GlobalStyle + BrowserRouter
-├── main.tsx                 # StrictMode + Redux Provider
-├── routes/                  # Rotas públicas (/auth), privadas (PrivateRoute) e DefaultLayout
-├── pages/                   # Páginas lazy-loaded (Auth, Main/Dashboard, Transacao, Categoria, Reports)
-├── Layouts/DefaultLayout/   # Shell autenticado: Sidebar, Header, Outlet, Modal global e bootstrap de dados
+├── App.tsx                       # ThemeProvider + PrivacyProvider + FormNewProvider + GlobalStyle + BrowserRouter
+├── routes/                       # PrivateRoute + rotas (/dashboard, /transacoes, /cartoes, /categorias, /relatorios, /auth/callback, /logout/callback)
+├── pages/                        # MainPage, TransacaoPage, CardsPage, CategoriaPage, ReportsPage, AuthPage, AuthCallbackPage, LogoutCallbackPage
+├── Layouts/DefaultLayout/        # Shell autenticado: Sidebar, Header (Privacy + ThemeCustomizer), Outlet, Modal global e bootstrap
 ├── Store/
-│   ├── index.ts             # Store Redux (auth, categories, transactions, usuarios, theme)
-│   ├── middleware/          # authMiddleware (refresh token automático quando access token expira)
-│   └── reducers/            # Slices + createAsyncThunk de cada domínio
-├── Services/                # Instâncias Axios (api, apiAuth), authStorage (localStorage) e systemName
-├── Hooks/                   # Custom hooks que encapsulam dispatch, selectors, filtros e ordenação
-├── contexts/FormNew/        # Contexto global de controle do modal de criação/edição
-├── components/              # Componentes de UI (Auth, Dashboards, Graficos, Tabela, FormNew, etc.)
-├── validations/             # Schemas Yup para auth, categorias e transações
-├── styles/                  # Tema light/dark, cores, GlobalStyle e utilitários
-└── Utils/                   # Datas, formatação/normalização de texto, filtros e Enums (Tabs, TransactionType)
+│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, tags, installments, recurrences, cards)
+│   └── reducers/                 # Slices + thunks de cada domínio
+├── Services/                     # api.ts (Bearer OIDC), oidcClient.ts, authStorage.ts, authRefresh.ts
+├── Hooks/                        # useAuth, useCategory, useTransactions, useTransactionTable, useExpenseSubmit, usePaginacao, useIsMobile
+├── contexts/
+│   ├── FormNew/                  # Controle do modal global de criação/edição
+│   └── Privacy/                  # PrivacyProvider + usePrivacy (formatMoney, hideValues, togglePrivacy)
+├── components/
+│   ├── FormNew/                  # FormDespesa, FormReceita, EditTransaction, FormCategoria, EditCategory, TagPicker, PaymentMethodPicker
+│   ├── Cards/                    # CardFormPanel, CreditCardGrid, InvoiceDetailPanel, styles
+│   ├── Tabela/                   # TransacaoTabela, CategoriaTabela, TransactionRowActions, RefundTransactionModal, TopoTabela, RodapeTabelas
+│   ├── Transacoes/               # RecurrencesTab, InstallmentsTab, Phase0Styles
+│   ├── ThemeCustomizer/          # Paletas de tema + modo claro/escuro
+│   └── ...                       # Dashboards, Graficos, CardCategories, FilterSection, Header, SideBar, ModalContainer
+└── styles/                       # tokens.ts, theme.ts, themePalettes.ts, globalstyle.ts
 ```
 
-### Convenção de Camadas (Onde mexer ao implementar algo)
-1. **Novo endpoint / estado global:** criar thunk e casos no slice em `src/Store/reducers/` + expor via hook em `src/Hooks/`.
-2. **Nova validação de formulário:** criar/estender schema Yup em `src/validations/`.
-3. **Novo modal de formulário:** registrar o tipo em `ModalTypes` ([`src/contexts/FormNew/FormNewContext.ts`](src/contexts/FormNew/FormNewContext.ts)) e mapear em [`src/components/FormNew/index.tsx`](src/components/FormNew/index.tsx).
-4. **Nova página autenticada:** criar em `src/pages/`, adicionar lazy route dentro de `PrivateRoute` em [`src/routes/index.tsx`](src/routes/index.tsx), adicionar tab em [`src/Utils/Enums/Tabs.ts`](src/Utils/Enums/Tabs.ts), mapear em [`src/Layouts/DefaultLayout/index.tsx`](src/Layouts/DefaultLayout/index.tsx) e linkar em [`src/components/SideBar/index.tsx`](src/components/SideBar/index.tsx).
-5. **Nova tela, modal ou alteração visual:** ler obrigatoriamente **[`docs/ui-guidelines.md`](docs/ui-guidelines.md)** antes de codar, usar os tokens híbridos (`theme.tokens.*` / `var(--*)` em [`src/styles/tokens.ts`](src/styles/tokens.ts)) sem `#hex` literais fora de `src/styles/`, garantir `tabular-nums`, acessibilidade de teclado, suporte a `light`/`dark` (`html[data-theme="dark"]`) e zero overflow mobile (`390px`/`320px`).
+### Componentes SOLID Reutilizáveis (Obrigatório reutilizar)
+- **`TagPicker` (`src/components/FormNew/TagPicker.tsx`):** seletor de tags + criação rápida inline (usado em `FormDespesa`, `FormReceita` e `EditTransaction`).
+- **`PaymentMethodPicker` (`src/components/FormNew/PaymentMethodPicker.tsx`):** seletor `Carteira` vs `Cartão de Crédito` com carregamento de cartões ativos.
+- **`useExpenseSubmit` (`src/Hooks/useExpenseSubmit.ts`):** encapsula a estratégia de envio por modo (`single` / `installment` / `recurring`) e refresh coordenado dos slices.
+- **`CardFormPanel`, `CreditCardGrid`, `InvoiceDetailPanel` (`src/components/Cards/`):** subcomponentes coesos da página `/cartoes`.
+- **`TransactionRowActions` e `RefundTransactionModal` (`src/components/Tabela/`):** ações de linha unificadas (mobile/desktop) e modal isolado de estorno.
 
 ---
 
-## 5. Fluxos Críticos (Resumo)
+## 4. Fluxos Críticos (Resumo)
 
-> Detalhamento completo com diagramas e endpoints em **[`docs/FLOWS.md`](docs/FLOWS.md)**.
+> Diagramas e tabela completa de endpoints em **[`docs/FLOWS.md`](docs/FLOWS.md)**.
 
-1. **Autenticação & Refresh:** Login salva tokens e claims no `localStorage` via [`authStorage`](src/Services/authStorage.ts). Toda action Redux passa pelo [`authMiddleware`](src/Store/middleware/authMiddleware.ts), que verifica `authStorage.isExpired()` e dispara `refreshUsuario` ou `logout`.
-2. **Bootstrap do Usuário Logado:** [`DefaultLayout`](src/Layouts/DefaultLayout/index.tsx) verifica `statusPeriodo`, `statusComparativo` e `status` (categorias) e, quando `"idle"`, carrega automaticamente transações do último mês, comparativo de 3 meses e categorias.
-3. **Transações & Hidratação:** [`useTransactions`](src/Hooks/useTransactions.ts) hidrata cada transação com sua categoria (caso `item.categoria` venha vazio da API) usando `categorias.receita` / `categorias.despesa`, e aplica em memória: filtro por tipo (`todos`/`receita`/`despesa`), filtro de texto (`normalizaTexto`), filtro do modal (categorias/recorrência) e ordenação por coluna.
-4. **Categorias:** [`categoriesSlice`](src/Store/reducers/categories.ts) separa `items.receita` (`TransactionType.Renda = 0`) e `items.despesa` (`TransactionType.Despesa = 1`). [`useCategory`](src/Hooks/useCategory.ts) hidrata ícones e cores via `Map`.
-5. **Modais Globais:** [`FormNewProvider`](src/contexts/FormNew/FormNewProvider.tsx) controla `isOpenModal` (`"receita" | "despesa" | "categoria" | "editCategoria" | "editTransacao" | null`), renderizado dentro do `DefaultLayout`.
-
----
-
-## 6. Pontos de Atenção e Débitos Conhecidos (Leitura Obrigatória para IA)
-
-- **Contratos híbridos de Transação na `Fin-API`:** `POST api/transacoes/novo` espera `CreateTransactionRequest` em inglês (`type`, `description`, `amount`, `categoryId`, `transactionDate`, `isRecurring`, `parcelas`), enquanto o retorno e os endpoints `GET`/`PUT api/transacoes/*` ainda utilizam `TransacaoDTO` em português (`titulo`, `valor`, `categoriaId`, `dataMovimentacao`).
-- **Autenticação & Refresh Single-Flight:** [`api.ts`](src/Services/api.ts) possui interceptors de request (aguarda `refreshAccessToken()` quando expirado e injeta o `Bearer` atualizado) e response `401` (retry único com refresh ou `logout`), compartilhando uma única Promise em [`authRefresh.ts`](src/Services/authRefresh.ts) com [`authMiddleware.ts`](src/Store/middleware/authMiddleware.ts).
-- **Datas & Fuso Horário:** filtros de período enviam datas puras `YYYY-MM-DD` geradas via [`Datas.ts`](src/Utils/Datas.ts) (`formatarDataISO` / `criarFiltro`) e a data padrão dos formulários é calculada dinamicamente via `obterDataHojeLocal()`.
-- **Suíte de Testes:** localizada em `tests/` e documentada em **[`docs/TESTS.md`](docs/TESTS.md)**.
-- **Rotas / Funcionalidades em construção:**
-  - [`ReportsPage`](src/pages/ReportsPage.tsx) (`/relatorios`) é atualmente um placeholder (`"pagina de relatórios"`) e só aparece na Sidebar quando `!isMobile`.
-  - `Tabs.PLANEJAMENTO` existe em [`src/Utils/Enums/Tabs.ts`](src/Utils/Enums/Tabs.ts), mas não possui rota nem item na Sidebar.
+1. **OIDC PKCE:** `oidcClient` redireciona para o IdP, recebe o callback em `/auth/callback`, armazena a sessão em `sessionStorage` e injeta o `Bearer` token em `api.ts`.
+2. **Despesa no Cartão / Carteira:** `FormDespesa` usa `PaymentMethodPicker` + `useExpenseSubmit` para enviar `creditCardId` em `/api/transacoes/novo` (à vista), `/api/installments` (parcelado) ou `/api/recurrences` (recorrente) e sincroniza `cards`, `saldoTotal` e `balanceSummary`.
+3. **Status, Dar Baixa, Estorno e Saldo Previsto:** `CardCategories` consulta `/api/transacoes/saldo-resumo` exibindo `Previsto` quando há pendências; `TransacaoTabela` oferece ações rápidas de `settleTransaction` e `createRefund`.
+4. **Modo Privacidade:** todo valor monetário exibido na UI (cards, tabelas, gráficos Recharts, faturas e modo leitura de edição) **deve** usar `usePrivacy().formatMoney` / `hideValues` — nunca `formatCurrency` direto.
 
 ---
 
-## 7. Fluxo Git, Branches, Commits e PRs
+## 5. Pontos de Atenção
 
-> Guia completo e templates em **[`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)**.
-
-- **Fluxo padrão:** `branch-funcionalidade` → **PR** → `preview` → **PR** → `main`
-- **Exceções diretas na `main`:** `hotfix`, `docs` ou ajustes urgentes (sempre sincronizar `main` → `preview` depois para evitar conflitos).
-- **Commits:** Conventional Commits (`feat`, `fix`, `hotfix`, `docs`, `refactor`, `style`, `chore`, `test`), **sempre em commits atômicos** (uma mudança lógica coesa e autocontida por commit, sem misturar escopos distintos, garantindo `git revert <hash>` seguro).
-- **PRs:** usar o template em [`.github/pull_request_template.md`](.github/pull_request_template.md).
+- **Contratos híbridos:** `POST api/transacoes/novo` envia `CreateTransactionRequest` (inglês), enquanto `GET`/`PUT api/transacoes/*` retornam/recebem `TransacaoDTO` (português + campos aditivos da Fase 0/1). A unificação completa ocorrerá na Fase 5.
+- **Rotas em construção:** `/relatorios` (`ReportsPage`) ainda é placeholder (Fase 3) e `Tabs.PLANEJAMENTO` será ativado na Fase 4.
+- **Fluxo Git:** `branch -> PR -> preview -> PR -> main` ([`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)).

@@ -14,6 +14,12 @@ import {
   type InstallmentFilterStatus,
   type InstallmentPlanItem,
 } from "../../Store/reducers/installments";
+import {
+  fetchBalanceSummary,
+  fetchSaldoTotal,
+  fetchTransactionsPeriod,
+} from "../../Store/reducers/transactions";
+import { fetchCards } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
@@ -29,6 +35,9 @@ const InstallmentsTab = () => {
   const { formatMoney } = usePrivacy();
   const { items, status, error, deletingId } = useSelector(
     (state: RootReducer) => state.installments,
+  );
+  const { startDate, endDate } = useSelector(
+    (state: RootReducer) => state.transactions.periodoSelecionado,
   );
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<InstallmentFilterStatus>("active");
@@ -46,7 +55,15 @@ const InstallmentsTab = () => {
   const isFailed = status === "failed" || Boolean(error);
 
   const handleConfirmDelete = async (id: string) => {
-    await dispatch(deleteInstallmentPlan(id));
+    const res = await dispatch(deleteInstallmentPlan(id));
+    if (deleteInstallmentPlan.fulfilled.match(res)) {
+      void dispatch(fetchSaldoTotal());
+      void dispatch(fetchBalanceSummary());
+      void dispatch(fetchCards());
+      if (startDate && endDate) {
+        void dispatch(fetchTransactionsPeriod({ startDate, endDate, silent: true }));
+      }
+    }
     setConfirmId(null);
   };
 

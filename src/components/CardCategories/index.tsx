@@ -23,6 +23,7 @@ const CardCategories = ({ type }: CardProps) => {
       endDate,
     },
     saldoTotal,
+    balanceSummary,
     statusSaldoTotal,
     buscaSaldoTotal,
     fetchPeriodo,
@@ -138,6 +139,15 @@ const CardCategories = ({ type }: CardProps) => {
             </CardIconBadge>
           </div>
           <p className="valor tabular-nums">{formatMoney(valorTotal)}</p>
+          {isSaldoCard &&
+            balanceSummary &&
+            balanceSummary.realBalance === valorTotal &&
+            (balanceSummary.pendingIncome > 0 ||
+              balanceSummary.pendingExpense > 0) && (
+              <span className="card-scope tabular-nums">
+                Previsto: {formatMoney(balanceSummary.projectedBalance)}
+              </span>
+            )}
         </>
       )}
     </CardStyled>

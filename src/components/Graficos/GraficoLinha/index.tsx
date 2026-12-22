@@ -17,9 +17,10 @@ import { useFormNew } from "../../../contexts/FormNew/useFormNew";
 import Loader from "../../Loader";
 import Button from "../../Button";
 import useIsMobile from "../../../Hooks/useIsMobile";
-import { formatCurrency } from "../../../Utils";
+import { usePrivacy } from "../../../contexts/Privacy/usePrivacy";
 
 const GraficoLinha = () => {
+  const { formatMoney, hideValues } = usePrivacy();
   const {
     itemsPeriodoComparativo: {
       itemsComparativo: items,
@@ -124,7 +125,9 @@ const GraficoLinha = () => {
                   tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
-                  tickFormatter={(value) => formatCurrency(Number(value))}
+                  tickFormatter={(value) =>
+                    hideValues ? "R$ •••" : formatMoney(Number(value))
+                  }
                 />
                 <Tooltip
                   contentStyle={{
@@ -133,7 +136,7 @@ const GraficoLinha = () => {
                     borderRadius: "var(--radius-md)",
                     color: "var(--text-primary)",
                   }}
-                  formatter={(value) => formatCurrency(Number(value))}
+                  formatter={(value) => formatMoney(Number(value))}
                 />
                 <Legend />
                 <Line

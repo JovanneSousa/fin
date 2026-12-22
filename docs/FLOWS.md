@@ -1,136 +1,107 @@
-# Mapeamento de Fluxos Existentes (`docs/FLOWS.md`)
+# Mapeamento de Fluxos — FinControl (`docs/FLOWS.md`)
 
-Este documento detalha os fluxos reais implementados no **FinControl** (`fin`), indicando os arquivos, hooks, slices, contextos e endpoints envolvidos em cada jornada.
+Este documento mapeia os fluxos reais implementados no **FinControl** (`fin`) após a migração OIDC e a entrega/saneamento das **Fases 0 e 1** da Issue #16.
 
 ---
 
-## 1. Fluxo de Autenticação e Refresh Token
+## 1. Fluxo de Autenticação OAuth 2.0 / OIDC (PKCE)
 
-### 1.1 Entrada (`/auth`)
-1. Ao acessar `/`, o roteador redireciona para `/auth` ([`src/routes/index.tsx`](../src/routes/index.tsx)).
-2. [`AuthPage`](../src/pages/AuthPage.tsx) lê `email` e `token` dos query params (`useSearchParams`). Se ambos existirem, [`Auth`](../src/components/Auth/index.tsx) abre diretamente a tela `"Reset"` (`FormReset`). Caso contrário, exibe `"Login"` com alternância interna para `"Registrar"` e `"Forgot"`.
+```mermaid
+sequenceDiagram
+    participant User as Usuário
+    participant App as FinControl (SPA)
+    participant OIDC as oidc-client-ts
+    participant IdP as Identix / Auth.Api
+    participant API as Fin-API
 
-### 1.2 Login, Registro, Visitante e Recuperação
-O hook [`useAuth`](../src/Hooks/useAuth.ts) orquestra os dispatches para [`authSlice`](../src/Store/reducers/auth.ts):
-- **Login (`logar`)** e **Visitante (`loginTeste`)**: enviam `{ email, password, system: systemName }` para `POST api/auth/login` (`apiAuth`). Em caso de sucesso, `authStorage.save(token)` persiste `token`, `refreshToken`, `claims`, `user`, `userId` e `expiresIn` no `localStorage`, e o usuário é redirecionado para `/dashboard`.
-- **Registro (`registrar`)**: envia `{ ...data, system: systemName, profile: "fin_usuario" }` para `POST api/auth/registrar`.
-- **Esqueci a senha (`recoverToken`)**: envia `{ email }` para `POST api/auth/forgot-password`.
-- **Redefinir senha (`redefinirSenha`)**: envia `ResetPassFormData` para `POST api/auth/reset-pass`.
+    User->>App: Acessa rota privada sem sessão
+    App->>OIDC: signinRedirect() (PKCE)
+    OIDC->>IdP: /connect/authorize
+    IdP-->>App: Redirect /auth/callback?code=...
+    App->>OIDC: signinRedirectCallback()
+    OIDC->>IdP: /connect/token (troca code + code_verifier)
+    IdP-->>OIDC: access_token + id_token (sessionStorage)
+    App->>API: Requests com Authorization: Bearer <token>
+    API-->>App: UserJitProvisioningMiddleware provisiona usuário + Carteira Principal
+```
 
-### 1.3 Hidratação e Refresh Automático (`authMiddleware`)
-Na inicialização da Store, `authStorage.hydrate()` ([`src/Services/authStorage.ts`](../src/Services/authStorage.ts)) verifica se `expiresIn` já venceu e se `user` e `userId` existem no `localStorage`.
+- **Rotas públicas:** `/auth`, `/auth/callback` (`AuthCallbackPage`), `/logout/callback` (`LogoutCallbackPage`).
+- **Rotas privadas (`PrivateRoute` + `DefaultLayout`):** `/dashboard`, `/transacoes`, `/cartoes`, `/categorias`, `/relatorios`.
 
-Durante o uso da aplicação, **toda action Redux** passa pelo [`authMiddleware`](../src/Store/middleware/authMiddleware.ts):
+---
+
+## 2. Fluxo de Lançamento de Despesa e Receita
+
+Gerenciado por `FormDespesa` + `PaymentMethodPicker` + `TagPicker` + `useExpenseSubmit`:
 
 ```mermaid
 flowchart TD
-    A[Action Redux disparada] --> B{É logout ou refreshUsuario?}
-    B -- Sim --> Z[Segue fluxo normal]
-    B -- Não --> C{authStorage.isExpired?}
-    C -- Não --> Z
-    C -- Sim --> D{Existe refreshToken e não está refreshing?}
-    D -- Não --> E[Dispatch logout]
-    D -- Sim --> F[Dispatch refreshUsuario]
-    F --> G[POST api/auth/refresh-token]
-    G -- Sucesso --> H[authStorage.save novo LoginResponse completo]
-    G -- Erro --> E
+    A["Modal Nova Despesa (FormDespesa)"] --> B{"Meio de Pagamento"}
+    B -- Carteira --> C["walletId padrão + Status (Efetivada/Pendente)"]
+    B -- Cartão --> D["creditCardId selecionado (Status fixo Settled)"]
+    C --> E{"Forma de Lançamento"}
+    D --> E
+    E -- "À vista" --> F["POST /api/transacoes/novo"]
+    E -- "Parcelado" --> G["POST /api/installments"]
+    E -- "Recorrente" --> H["POST /api/recurrences"]
+    F --> I["Refresh coordenado: periodo, saldo, saldo-resumo, cards"]
+    G --> I
+    H --> J["Refresh coordenado: subscriptions-summary, periodo, cards"]
 ```
 
-> **Coordenação Single-Flight:** [`authRefresh.ts`](../src/Services/authRefresh.ts) compartilha uma única Promise de refresh entre o interceptor do [`api.ts`](../src/Services/api.ts) (que aguarda a renovação antes do envio e faz retry único em `401`) e o [`authMiddleware.ts`](../src/Store/middleware/authMiddleware.ts), usando `systemName` (`VITE_SYSTEM_NAME`). No `logout`, [`authStorage.clear()`](../src/Services/authStorage.ts) remove todas as 6 chaves do `localStorage` e todos os slices de domínio são resetados.
+- **Edição (`EditTransaction`):** exibe badge do cartão quando aplicável, permite editar `status` e `tagIds` via `TagPicker`, preserva `creditCardId`/`nature` no `PUT /api/transacoes/:id` e mascara o valor em modo somente leitura quando `hideValues === true`.
 
 ---
 
-## 2. Roteamento, Layout e Bootstrap de Dados
+## 3. Fluxo de Transações, Filtros, Dar Baixa, Estorno e Dashboard
 
-1. **Proteção de Rotas:** [`PrivateRoute`](../src/routes/PrivateRoutes.tsx) consulta `useAuth().isAuthenticated`. Se `false`, redireciona para `/auth`.
-2. **Rotas Privadas** (todas dentro de [`DefaultLayout`](../src/Layouts/DefaultLayout/index.tsx)):
-   - `/dashboard` → [`MainPage`](../src/pages/MainPage.tsx) (`ContainerCategories` + `Dashboards` com `GraficoBarras`, `GraficoRosca`, `GraficoLinha`).
-   - `/transacoes` → [`TransacaoPage`](../src/pages/TransacaoPage.tsx) (`ContainerCategories` no desktop + `Transacoes`).
-   - `/categorias` → [`CategoriaPage`](../src/pages/CategoriaPage.tsx) (`Tabela type="categorias"`).
-   - `/relatorios` → [`ReportsPage`](../src/pages/ReportsPage.tsx) (placeholder atual, visível na Sidebar apenas quando `!isMobile`).
-   - `*` → redireciona para `/auth`.
-3. **Bootstrap Automático no `DefaultLayout`:**
-   Assim que o layout monta, 3 `useEffect` verificam os status no Redux e disparam buscas quando `"idle"`:
-   - `statusPeriodo === "idle"` → `aplicarPeriodo(subtraiMeses(ultimoDiaMesAtual(), 1), ultimoDiaMesAtual())`
-   - `statusComparativo === "idle"` → `aplicarPeriodoComparativo(3)` (últimos 3 meses)
-   - `status === "idle"` (categorias) → `buscaCategorias()`
+- **Dashboard (`CardCategories`):** carrega `fetchSaldoTotal()` e `fetchBalanceSummary()` (`GET /api/transacoes/saldo-resumo`), exibindo **Saldo Atual** (Real) e **Previsto** (quando há receitas/despesas pendentes).
+- **Tabela (`TransacaoTabela` + `TransactionRowActions` + `RefundTransactionModal`):**
+  - Exibe badges de `Pendente`, `Estorno`, `Pgto. Fatura`, `Cartão` e `#tags`.
+  - **Dar baixa:** `PATCH /api/transacoes/:id/settle` + refresh de saldo, resumo e comparativo.
+  - **Estornar:** `POST /api/transacoes/refund` (em carteira ou fatura do cartão) + refresh de saldo, resumo, comparativo e cartões.
+  - **Filtros (`FilterSection`):** filtra por Tipo, Categorias, Recorrente/Parcelada, **Status** (`Efetivadas` / `Pendentes`) e **Tags**.
 
 ---
 
-## 3. Fluxo de Transações
+## 4. Fluxo de Cartões de Crédito e Faturas (`/cartoes`)
 
-Gerenciado por [`transactionsSlice`](../src/Store/reducers/transactions.ts) + hook [`useTransactions`](../src/Hooks/useTransactions.ts).
+Composto por `CardsPage` -> `CardFormPanel`, `CreditCardGrid` e `InvoiceDetailPanel`:
 
-```mermaid
-flowchart LR
-    API["GET api/transacoes/periodo"] --> Slice["periodoSelecionado.items"]
-    Slice --> Tipo["Filtro por tipo: todos | receita | despesa"]
-    Tipo --> Hydrate["Hidrata categoria via useCategory() se ausente"]
-    Hydrate --> Texto["Filtro de busca (normalizaTexto em titulo, categoria, valor)"]
-    Texto --> Modal["Filtro do modal (categories[], recurring)"]
-    Modal --> Sort["Ordenação (data | descricao | categoria | valor, asc/desc)"]
-    Sort --> UI["Tabela / Gráficos"]
-```
-
-### Operações e Efeitos no Estado
-- **Criar (`createTransaction` → `POST api/transacoes/novo`):** envia `CreateTransactionRequest` (contrato em inglês: `type`, `description`, `amount`, `categoryId`, `transactionDate`, `isRecurring`, `parcelas`), recebe `TransacaoDTO` (`Transacao`), adiciona o item em `periodoSelecionado.items` e atualiza `getSaldoTotal` localmente (`+valor` se `TransactionType.Renda`, `-valor` se `Despesa`).
-- **Atualizar (`updateTransaction` → `PUT api/transacoes/:id`):** envia `Transacao` (`TransacaoDTO` em português) e substitui o item em `periodoSelecionado.items` (não recalcula `getSaldoTotal`).
-- **Deletar (`deleteTransactions` → `DELETE api/transacoes/:id`):** remove o item de `periodoSelecionado.items` e reverte o impacto em `getSaldoTotal`.
-- **Buscar por ID (`getTransacao` → `GET api/transacoes/:id`):** preenche `itemById.item` para edição em `EditTransaction`.
-- **Saldo Total (`fetchSaldoTotal` → `GET api/transacoes/saldo`)** e **Comparativo (`fetchTransactionsPeriodoComparativo` → `GET api/transacoes/saldo-mes`)**.
-
-> **Nota:** Ao trocar de usuário (novo `logarUsuario.fulfilled`), `transactionsSlice`, `categoriesSlice` e `usuarioSlice` resetam seus estados para `initialState`.
+1. **Gestão de Cartões:** criar (`POST /api/cards`), editar (`PUT /api/cards/:id`) e arquivar com confirmação inline (`DELETE /api/cards/:id`). Exibe barra de uso do limite, `availableLimit`, `committedLimit` e `bestPurchaseDay`.
+2. **Timeline e Detalhe da Fatura:** `GET /api/cards/:id/invoices/timeline` e `GET /api/invoices/card/:cardId/competence/:yyyy-MM`.
+3. **Operações Avançadas:**
+   - **Pagar fatura (`POST /api/invoices/:id/pay`):** total ou parcial; atualiza cartões, timeline, saldo da carteira (`saldo` / `saldo-resumo`) e transações do período.
+   - **Transportar saldo (`POST /api/invoices/:id/carry-over`):** disponível para faturas pagas parcialmente.
+   - **Estorno na fatura (`POST /api/invoices/:id/refund`):** registra crédito na fatura aberta.
+   - **Antecipar parcelas (`POST /api/invoices/:id/anticipate`):** ao visualizar uma fatura futura aberta, permite selecionar parcelas e aplicar desconto opcional trazendo-as para a fatura aberta atual.
 
 ---
 
-## 4. Fluxo de Categorias
+## 5. Recorrências, Assinaturas e Parcelamentos (`/transacoes`)
 
-Gerenciado por [`categoriesSlice`](../src/Store/reducers/categories.ts) + hook [`useCategory`](../src/Hooks/useCategory.ts).
-
-- **Listagem (`getCategories` → `GET api/categories`):** separa automaticamente em `items.receita` (`type === TransactionType.Renda`) e `items.despesa` (`type === TransactionType.Despesa`).
-- **Ícones e Cores (`getIcones` → `GET api/categories/icones`, `getCores` → `GET api/categories/cores`):** carregados sob demanda para seleção em formulários e hidratação via `Map` no `useCategory`.
-- **CRUD:**
-  - Criar (`postCategories` → `POST api/categories`): insere na lista `receita` ou `despesa` conforme `type === 1`.
-  - Buscar por ID (`getCategorieById` → `GET api/categories/:id`): usado para edição em `EditCategory`.
-  - Atualizar (`updateCategoria` → `PUT api/categories/atualizar/:id`).
-  - Deletar (`deleteCategories` → `DELETE api/categories/:id`).
+- **Aba `Recorrências` (`RecurrencesTab`):** exibe KPIs do Painel de Assinaturas (`GET /api/recurrences/subscriptions-summary`), permite criar recorrências/assinaturas em **Carteira** ou **Cartão** (`creditCardId`), pausar/retomar/cancelar e reajustar valor com histórico — sempre sincronizando o resumo de assinaturas.
+- **Aba `Parcelamentos` (`InstallmentsTab`):** lista `GET /api/installments` com filtros por status (`active`/`completed`/`all`) e competência (`YYYY-MM`), barra de progresso e exclusão segura com refresh de transações, saldo e cartões.
 
 ---
 
-## 5. Fluxo de Modais Globais e Tema
+## 6. Modo Privacidade & Personalização de Temas
 
-### 5.1 Modais (`FormNewContext`)
-- [`FormNewProvider`](../src/contexts/FormNew/FormNewProvider.tsx) mantém `isOpenModal` com os tipos `"receita" | "despesa" | "categoria" | "editCategoria" | "editTransacao" | null`.
-- O `<Modal>` é montado uma única vez em [`DefaultLayout`](../src/Layouts/DefaultLayout/index.tsx) e renderiza [`FormNew`](../src/components/FormNew/index.tsx).
-- `FormNew` centraliza a exibição de `Feedback` (erro/sucesso) e `Loader` observando os estados de `useTransactions()` e `useCategory()`.
-
-### 5.2 Tema (Dark / Light)
-- [`themeSlice`](../src/Store/reducers/theme.ts) inicializa `dark` a partir de `localStorage.getItem("theme") == "dark"` e alterna via `toggleTheme`.
-- [`App.tsx`](../src/App.tsx) injeta `darkTheme` ou `lightTheme` ([`src/styles/theme.ts`](../src/styles/theme.ts)) no `ThemeProvider` do `styled-components`.
+- **`PrivacyProvider` (`src/contexts/Privacy/`):** persiste `fin_privacy_mode` no `localStorage`, alternado no `Header`. Todos os valores monetários em `CardCategories`, `TransacaoTabela`, `GraficoBarras` (+ `LegendaItem`), `GraficoRosca`, `GraficoLinha`, `CardsPage` (`InvoiceDetailPanel`), `RecurrencesTab`, `InstallmentsTab` e `EditTransaction` passam por `formatMoney` / `hideValues`.
+- **`ThemeCustomizer` (`src/components/ThemeCustomizer/`):** permite selecionar paletas de tema (`themePalettes.ts`) e alternar `light`/`dark`.
 
 ---
 
-## 6. Mapa Consolidado de Endpoints
+## 7. Mapa Consolidado de Endpoints Consumidos
 
-| Serviço | Método & Rota | Thunk / Hook |
+| Módulo | Método & Rota | Slice / Thunk |
 | :--- | :--- | :--- |
-| `apiAuth` | `POST api/auth/login` | `logarUsuario` |
-| `apiAuth` | `POST api/auth/registrar` | `registrarUsuario` |
-| `apiAuth` | `POST api/auth/forgot-password` | `emitirRecoveryToken` |
-| `apiAuth` | `POST api/auth/reset-pass` | `resetarSenha` |
-| `apiAuth` | `POST api/auth/refresh-token` | `refreshUsuario` |
-| `api` | `GET api/transacoes/periodo` | `fetchTransactionsPeriod` |
-| `api` | `GET api/transacoes/saldo` | `fetchSaldoTotal` |
-| `api` | `GET api/transacoes/saldo-mes` | `fetchTransactionsPeriodoComparativo` |
-| `api` | `GET api/transacoes/:id` | `getTransacao` |
-| `api` | `POST api/transacoes/novo` | `createTransaction` |
-| `api` | `PUT api/transacoes/:id` | `updateTransaction` |
-| `api` | `DELETE api/transacoes/:id` | `deleteTransactions` |
-| `api` | `GET api/categories` | `getCategories` |
-| `api` | `GET api/categories/:id` | `getCategorieById` |
-| `api` | `POST api/categories` | `postCategories` |
-| `api` | `PUT api/categories/atualizar/:id` | `updateCategoria` |
-| `api` | `DELETE api/categories/:id` | `deleteCategories` |
-| `api` | `GET api/categories/icones` | `getIcones` |
-| `api` | `GET api/categories/cores` | `getCores` |
-| `api` | `GET api/usuarios` | `getUserData` |
+| **Transações** | `GET /api/transacoes/periodo`, `/saldo`, `/saldo-resumo`, `/saldo-mes`, `/:id` | `transactions.ts` |
+| **Transações** | `POST /api/transacoes/novo`, `/refund` · `PATCH /:id/settle` · `PUT`/`DELETE /:id` | `transactions.ts` |
+| **Categorias** | `GET`/`POST`/`PUT /atualizar/:id`/`DELETE` `/api/categories` · `/icones`, `/cores` | `categories.ts` |
+| **Tags** | `GET`/`POST`/`DELETE` `/api/tags` | `tags.ts` |
+| **Parcelamentos** | `GET`/`POST`/`DELETE` `/api/installments` | `installments.ts` |
+| **Recorrências** | `GET`/`POST`/`PATCH /:id/amount|/pause|/resume|/cancel` · `/subscriptions-summary` | `recurrences.ts` |
+| **Cartões** | `GET`/`POST`/`PUT`/`DELETE` `/api/cards` · `/:id/invoices/timeline` | `cards.ts` |
+| **Faturas** | `GET /api/invoices/card/:cardId/competence/:comp` · `POST /:id/pay|/carry-over|/refund|/anticipate` | `cards.ts` |
+| **Usuário** | `GET /api/usuarios` | `user.ts` |

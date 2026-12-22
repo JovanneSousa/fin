@@ -29,6 +29,8 @@ export interface RecurrenceRuleItem {
   categoryId: string;
   categoryName?: string | null;
   walletId?: string | null;
+  creditCardId?: string | null;
+  creditCardName?: string | null;
   status: RecurrenceStatus;
   startDate: string;
   endDate?: string | null;
@@ -50,7 +52,9 @@ export interface SubscriptionsSummary {
     categoryId: string;
     categoryName?: string | null;
     creditCardId?: string | null;
+    creditCardName?: string | null;
     walletId?: string | null;
+    walletName?: string | null;
     nextDueDate?: string | null;
   }[];
 }

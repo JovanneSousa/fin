@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
-import { formatCurrency } from "../../../Utils";
+import { usePrivacy } from "../../../contexts/Privacy/usePrivacy";
 import useTransactions from "../../../Hooks/useTransactions";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
 import useIsMobile from "../../../Hooks/useIsMobile";
@@ -12,6 +12,7 @@ import Loader from "../../Loader";
 type TipoGrafico = "receita" | "despesa";
 
 const GraficoRosca = () => {
+  const { formatMoney } = usePrivacy();
   const [typeCategoria, setTypeCategoria] = useState<TipoGrafico>("despesa");
   const {
     itemsPeriodo: {
@@ -164,7 +165,7 @@ const GraficoRosca = () => {
                       borderRadius: "var(--radius-md)",
                       color: "var(--text-primary)",
                     }}
-                    formatter={(value) => formatCurrency(Number(value))}
+                    formatter={(value) => formatMoney(Number(value))}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -178,7 +179,7 @@ const GraficoRosca = () => {
                     <span className="cat-name">{c.name}</span>
                   </div>
                   <p className={`tabular-nums ${typeCategoria}`}>
-                    {formatCurrency(c.value)}
+                    {formatMoney(c.value)}
                   </p>
                 </div>
               ))}

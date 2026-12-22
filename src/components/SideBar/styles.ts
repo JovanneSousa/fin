@@ -104,7 +104,7 @@ export const SideBarSection = styled.aside.withConfig({
   }
 
   .nav-label {
-    font-size: 14px;
+    font-size: var(--fs-md);
     white-space: nowrap;
   }
 
@@ -160,11 +160,89 @@ export const SideBarSection = styled.aside.withConfig({
     }
 
     .nav-label {
-      font-size: 10px;
+      font-size: var(--fs-2xs);
       line-height: 1.1;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(64px + env(safe-area-inset-bottom));
+
+    .mais-slot {
+      position: relative;
+    }
+
+    .mais-btn {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 2px;
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--brand-accent);
+        outline-offset: -2px;
+      }
+    }
+
+    .mais-menu {
+      position: absolute;
+      right: var(--space-2);
+      bottom: calc(100% + 10px);
+      min-width: 188px;
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition:
+        opacity var(--transition-fast),
+        transform var(--transition-fast),
+        visibility var(--transition-fast);
+
+      &.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-height: 44px;
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: var(--fs-md);
+        font-weight: 500;
+
+        &:hover {
+          background-color: var(--bg-elevated);
+        }
+
+        &.active {
+          color: var(--brand-accent);
+          background-color: var(--bg-elevated);
+        }
+      }
     }
   }
 `;
@@ -182,7 +260,7 @@ export const StyledIcon = styled(FontAwesomeIcon).withConfig({
 
   @media (max-width: ${breakpoints.tablet}) {
     padding: 0;
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
 `;
 
@@ -249,7 +327,7 @@ export const ButtonContainer = styled.div`
       border-radius: var(--radius-sm);
       background-color: transparent;
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: var(--fs-md);
       font-weight: 500;
       cursor: pointer;
       text-align: left;
@@ -307,14 +385,14 @@ export const Logo = styled.div`
 
   .brand-name {
     display: block;
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.2;
   }
 
   p {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--text-muted);
   }
 

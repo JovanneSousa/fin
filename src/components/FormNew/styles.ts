@@ -6,7 +6,7 @@ export const ContainerDetails = styled.div`
   width: 100%;
 
   p {
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 600;
     text-align: center;
   }
@@ -93,7 +93,7 @@ export const NewSection = styled.section`
   }
 
   label {
-    font-size: 14px;
+    font-size: var(--fs-md);
     color: var(--text-secondary);
     font-weight: 500;
   }
@@ -116,7 +116,7 @@ export const NewSection = styled.section`
     }
 
     .label {
-      font-size: 14px;
+      font-size: var(--fs-md);
       font-weight: 500;
       color: var(--text-secondary);
       align-self: flex-start;
@@ -138,7 +138,7 @@ export const NewSection = styled.section`
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    padding: var(--space-5) var(--space-6) var(--space-6);
+    padding: var(--space-4) var(--space-5) var(--space-5);
 
     @media (max-width: ${breakpoints.tablet}) {
       padding: var(--space-4);
@@ -153,7 +153,8 @@ export const SegmentedGroup = styled.div`
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-elevated);
-  margin-bottom: var(--space-3);
+  width: 100%;
+  min-width: 0;
 `;
 
 export const SegmentedOption = styled.button<{ $active: boolean }>`
@@ -161,7 +162,7 @@ export const SegmentedOption = styled.button<{ $active: boolean }>`
   border: none;
   border-radius: var(--radius-sm);
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -193,65 +194,20 @@ export const SegmentedOption = styled.button<{ $active: boolean }>`
   }
 `;
 
-export const TagPickerWrapper = styled.div`
-  margin-bottom: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-`;
-
-export const TagChipsRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-`;
-
-export const TagChipButton = styled.button<{ $selected: boolean }>`
-  border: 1px solid
-    ${({ $selected }) =>
-      $selected ? "var(--brand-primary)" : "var(--border-subtle)"};
-  background-color: ${({ $selected }) =>
-    $selected ? "var(--brand-primary)" : "var(--bg-elevated)"};
-  color: ${({ $selected }) =>
-    $selected ? "var(--text-on-brand)" : "var(--text-secondary)"};
-  border-radius: var(--radius-pill);
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-
-  &:focus-visible {
-    outline: 2px solid var(--brand-accent);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-`;
-
-export const TagQuickAddRow = styled.div`
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-
-  input {
-    flex: 1;
-    padding: 8px 12px;
-    font-size: 16px;
-  }
-`;
-
 export const InlineFieldRow = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+
+  & > * {
+    min-width: 0;
+  }
 
   @media (max-width: ${breakpoints.tablet}) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 `;
 
@@ -264,7 +220,7 @@ export const MetaInfoBanner = styled.div`
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-elevated);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 
   strong {

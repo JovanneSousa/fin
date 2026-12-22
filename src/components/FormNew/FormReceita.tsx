@@ -12,7 +12,6 @@ import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
-import TagPicker from "./TagPicker";
 import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
 
 type ReceitaFormData = {
@@ -32,7 +31,6 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
 
   const [isRecurringMode, setIsRecurringMode] = useState(false);
   const [status, setStatus] = useState<number>(1);
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
 
   const {
     register,
@@ -54,48 +52,48 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       isRecurring: isRecurringMode,
       type: TransactionType.Renda,
       status,
-      tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
     };
     criaTransacao(payload).then(() => {
       reset({ transactionDate: obterDataHojeLocal(), isRecurring: false });
       setIsRecurringMode(false);
-      setSelectedTagIds([]);
       setValue("transactionDate", obterDataHojeLocal());
     });
   };
 
   return (
     <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
-      <div className="input-wrapper">
+      <div className="input-wrapper has-icon">
         <label htmlFor="descript">Descrição</label>
         <input id="descript" type="text" {...register("description")} />
         <StyledIconForm size={size} icon={faNewspaper} />
         <span>{errors.description?.message}</span>
       </div>
-      <div className="input-wrapper">
-        <label htmlFor="value">Valor</label>
-        <input
-          id="value"
-          className="tabular-nums"
-          type="text"
-          {...register("amount")}
-        />
-        <StyledIconForm size={size} icon={faCalculator} />
-        <span>{errors.amount?.message}</span>
-      </div>
-      <div className="input-wrapper">
-        <label htmlFor="cat-receita">Categoria</label>
-        <select id="cat-receita" {...register("categoryId")}>
-          <option value="">Selecione uma categoria</option>
-          {receita.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
-        <StyledIconForm size={size} icon={faTags} />
-        <span>{errors.categoryId?.message}</span>
-      </div>
+      <InlineFieldRow>
+        <div className="input-wrapper has-icon">
+          <label htmlFor="value">Valor</label>
+          <input
+            id="value"
+            className="tabular-nums"
+            type="text"
+            {...register("amount")}
+          />
+          <StyledIconForm size={size} icon={faCalculator} />
+          <span>{errors.amount?.message}</span>
+        </div>
+        <div className="input-wrapper has-icon">
+          <label htmlFor="cat-receita">Categoria</label>
+          <select id="cat-receita" {...register("categoryId")}>
+            <option value="">Selecione uma categoria</option>
+            {receita.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+          <StyledIconForm size={size} icon={faTags} />
+          <span>{errors.categoryId?.message}</span>
+        </div>
+      </InlineFieldRow>
       <InlineFieldRow>
         <div className="input-wrapper">
           <label htmlFor="transactionDate">Data</label>
@@ -147,7 +145,6 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
           </SegmentedOption>
         </SegmentedGroup>
       </div>
-      <TagPicker selectedTagIds={selectedTagIds} onChange={setSelectedTagIds} />
       <Button padding="small" variant="primary" type="submit">
         Adicionar Transação
       </Button>

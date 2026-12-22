@@ -10,7 +10,6 @@ import authReducer, {
 } from "../../src/Store/reducers/auth";
 import categoriesReducer from "../../src/Store/reducers/categories";
 import transactionsReducer from "../../src/Store/reducers/transactions";
-import tagsReducer from "../../src/Store/reducers/tags";
 import recurrencesReducer from "../../src/Store/reducers/recurrences";
 import installmentsReducer from "../../src/Store/reducers/installments";
 import cardsReducer from "../../src/Store/reducers/cards";
@@ -26,7 +25,6 @@ const rootReducer = combineReducers({
   auth: authReducer,
   categories: categoriesReducer,
   transactions: transactionsReducer,
-  tags: tagsReducer,
   recurrences: recurrencesReducer,
   installments: installmentsReducer,
   cards: cardsReducer,

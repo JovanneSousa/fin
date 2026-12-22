@@ -75,7 +75,13 @@ const DefaultLayout = () => {
         onClose={fechaModal}
         isOpen={isOpenModal !== null}
         title={isOpenModal ? MODAL_TITLES[isOpenModal] : undefined}
-        maxWidth="480px"
+        maxWidth={
+          isOpenModal === "despesa" ||
+          isOpenModal === "receita" ||
+          isOpenModal === "editTransacao"
+            ? "540px"
+            : "480px"
+        }
       >
         {isOpenModal && <FormNew onClose={fechaModal} typeForm={isOpenModal} />}
       </Modal>

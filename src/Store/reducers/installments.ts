@@ -38,7 +38,6 @@ export interface CreateInstallmentPlanPayload {
   walletId?: string | null;
   creditCardId?: string | null;
   firstInstallmentStatus?: number;
-  tagIds?: string[];
 }
 
 interface InstallmentsState {

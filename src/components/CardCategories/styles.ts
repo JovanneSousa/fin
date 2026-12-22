@@ -139,6 +139,23 @@ export const CardStyled = styled.article<{
     color: var(--text-primary);
   }
 
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 1.2;
+
+    &.is-positive {
+      color: var(--color-income);
+    }
+
+    &.is-negative {
+      color: var(--color-expense);
+    }
+  }
+
   .card-error {
     display: flex;
     flex-direction: column;

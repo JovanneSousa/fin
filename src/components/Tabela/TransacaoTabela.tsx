@@ -1,23 +1,20 @@
 import { Fragment, useState } from "react";
+import { useDispatch } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowDown,
   faCircleExclamation,
+  faCreditCard,
   faInbox,
-  faPenToSquare,
-  faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
+import { limitarTexto, toLocalDateIgnoreTimezone } from "../../Utils";
 import {
-  formatCurrency,
-  limitarTexto,
-  toLocalDateIgnoreTimezone,
-} from "../../Utils";
-import {
-  RowActionButton,
   StyledArrowFilter,
   StyledTable,
   TableStateBox,
   TableWrapper,
+  TxMetaBadges,
+  TxMetaPill,
 } from "./styles";
 import Modal from "../ModalContainer";
 import { useTransactionTable } from "../../Hooks/useTransactionTable";
@@ -32,6 +29,14 @@ import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { TiposColuna } from "../../Hooks/useTransactions";
 import TopoTabela from "./TopoTabela";
 import Button from "../Button";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import {
+  settleTransaction,
+  type Transacao,
+} from "../../Store/reducers/transactions";
+import type { AppDispatch } from "../../Store";
+import TransactionRowActions from "./TransactionRowActions";
+import RefundTransactionModal from "./RefundTransactionModal";
 
 interface ColunaTabela {
   key: TiposColuna;
@@ -40,7 +45,11 @@ interface ColunaTabela {
 }
 
 const TransacaoTabela = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { formatMoney } = usePrivacy();
   const [isFilterActive, setIsFilterActive] = useState(false);
+  const [settlingId, setSettlingId] = useState<string | null>(null);
+  const [refundTarget, setRefundTarget] = useState<Transacao | null>(null);
   const {
     isDeleteModalOpen,
     itemSelecionado,
@@ -73,7 +82,51 @@ const TransacaoTabela = () => {
   } = filtros;
 
   const hasActiveFilters =
-    filtroModal.categories.length > 0 || filtroModal.recurring;
+    filtroModal.categories.length > 0 ||
+    filtroModal.recurring ||
+    Boolean(filtroModal.status && filtroModal.status !== "all") ||
+    Boolean(filtroModal.tagIds && filtroModal.tagIds.length > 0);
+
+  const handleSettle = async (item: Transacao) => {
+    if (!item.id) return;
+    setSettlingId(item.id);
+    try {
+      await dispatch(settleTransaction(item.id));
+    } finally {
+      setSettlingId(null);
+    }
+  };
+
+  const renderMetaBadges = (item: Transacao) => {
+    const showPending = item.status === 0;
+    const showRefund = item.nature === 5;
+    const showSettlement = item.nature === 3;
+    const showCard = Boolean(item.creditCardName);
+    const hasTags = Boolean(item.tags && item.tags.length > 0);
+
+    if (!showPending && !showRefund && !showSettlement && !showCard && !hasTags) {
+      return null;
+    }
+
+    return (
+      <TxMetaBadges>
+        {showPending && <TxMetaPill $variant="pending">Pendente</TxMetaPill>}
+        {showRefund && <TxMetaPill $variant="refund">Estorno</TxMetaPill>}
+        {showSettlement && <TxMetaPill $variant="card">Pgto. Fatura</TxMetaPill>}
+        {showCard && (
+          <TxMetaPill $variant="card">
+            <FontAwesomeIcon icon={faCreditCard} aria-hidden="true" />
+            {item.creditCardName}
+          </TxMetaPill>
+        )}
+        {item.tags?.map((tag) => (
+          <TxMetaPill key={tag.id} $variant="tag">
+            #{tag.name}
+          </TxMetaPill>
+        ))}
+      </TxMetaBadges>
+    );
+  };
 
   const { itemsPaginados, qtdRegistros, isMobile } = paginacao;
   const colSpanAtual = isMobile ? 4 : 5;
@@ -250,36 +303,25 @@ const TransacaoTabela = () => {
             <td>
               {limitarTexto(item.titulo)}
               <p className="cat">{item.categoria?.name || "Sem categoria"}</p>
+              {renderMetaBadges(item)}
             </td>
             <td
-              className={`tabular-nums ${item.type == TransactionType.Renda ? "receita" : "despesa"}`}
+              className={`tabular-nums ${item.type == TransactionType.Renda || item.nature === 5 ? "receita" : "despesa"}`}
             >
-              {formatCurrency(item.valor)}
+              {formatMoney(item.valor)}
             </td>
             <td>
-              <div className="button-container">
-                <RowActionButton
-                  type="button"
-                  $tone="edit"
-                  aria-label={`Editar transação ${item.titulo}`}
-                  title="Editar transação"
-                  onClick={() => abrirDetalhes(item.id!)}
-                >
-                  <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
-                </RowActionButton>
-                <RowActionButton
-                  type="button"
-                  $tone="delete"
-                  aria-label={`Excluir transação ${item.titulo}`}
-                  title="Excluir transação"
-                  onClick={() => {
-                    setIsDeleteModalOpen(true);
-                    setItemSelecionado(item);
-                  }}
-                >
-                  <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                </RowActionButton>
-              </div>
+              <TransactionRowActions
+                item={item}
+                settling={settlingId === item.id}
+                onSettle={handleSettle}
+                onRefund={setRefundTarget}
+                onEdit={abrirDetalhes}
+                onDelete={(target) => {
+                  setIsDeleteModalOpen(true);
+                  setItemSelecionado(target);
+                }}
+              />
             </td>
           </tr>
         </Fragment>
@@ -291,7 +333,10 @@ const TransacaoTabela = () => {
         <td className="tabular-nums">
           {toLocalDateIgnoreTimezone(item.dataMovimentacao)}
         </td>
-        <td>{item.titulo}</td>
+        <td>
+          {item.titulo}
+          {renderMetaBadges(item)}
+        </td>
         <td>
           {item.categoria != null && item.categoria != undefined ? (
             <div className="button-container categorias">
@@ -306,34 +351,22 @@ const TransacaoTabela = () => {
           )}
         </td>
         <td
-          className={`tabular-nums ${item.type == TransactionType.Despesa ? "despesa" : "receita"}`}
+          className={`tabular-nums ${item.type == TransactionType.Despesa && item.nature !== 5 ? "despesa" : "receita"}`}
         >
-          {formatCurrency(item.valor)}
+          {formatMoney(item.valor)}
         </td>
         <td>
-          <div className="button-container">
-            <RowActionButton
-              type="button"
-              $tone="edit"
-              aria-label={`Editar transação ${item.titulo}`}
-              title="Editar transação"
-              onClick={() => abrirDetalhes(item.id!)}
-            >
-              <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
-            </RowActionButton>
-            <RowActionButton
-              type="button"
-              $tone="delete"
-              aria-label={`Excluir transação ${item.titulo}`}
-              title="Excluir transação"
-              onClick={() => {
-                setIsDeleteModalOpen(true);
-                setItemSelecionado(item);
-              }}
-            >
-              <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-            </RowActionButton>
-          </div>
+          <TransactionRowActions
+            item={item}
+            settling={settlingId === item.id}
+            onSettle={handleSettle}
+            onRefund={setRefundTarget}
+            onEdit={abrirDetalhes}
+            onDelete={(target) => {
+              setIsDeleteModalOpen(true);
+              setItemSelecionado(target);
+            }}
+          />
         </td>
       </tr>
     ));
@@ -391,6 +424,11 @@ const TransacaoTabela = () => {
           />
         )}
       </Modal>
+      <RefundTransactionModal
+        key={refundTarget?.id ?? "closed"}
+        target={refundTarget}
+        onClose={() => setRefundTarget(null)}
+      />
       <RodapeTabelas paginacao={paginacao} />
     </TableWrapper>
   );

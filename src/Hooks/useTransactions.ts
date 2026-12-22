@@ -3,6 +3,7 @@ import type { AppDispatch, RootReducer } from "../Store";
 import { useCallback, useMemo, useState } from "react";
 import {
   createTransaction,
+  fetchBalanceSummary,
   fetchSaldoTotal,
   fetchTransactionsPeriod,
   fetchTransactionsPeriodoComparativo,
@@ -24,6 +25,8 @@ import { criarFiltro } from "../Utils/transactionFilter";
 export interface Filters {
   categories: string[];
   recurring: boolean;
+  status?: "all" | "settled" | "pending";
+  tagIds?: string[];
 }
 
 export type TiposColuna = "data" | "descricao" | "categoria" | "valor";
@@ -77,6 +80,7 @@ const useTransactions = () => {
 
   const {
     getSaldoTotal: saldoTotal,
+    balanceSummary,
     statusSaldoTotal,
     loadingGetSaldoTotal,
     periodoSelecionado: { loading },
@@ -192,6 +196,16 @@ const useTransactions = () => {
         Boolean(i.isRecurring || (i.parcelas && i.parcelas > 1)),
       );
     }
+    if (filtro.status === "pending") {
+      list = list.filter((i) => i.status === 0);
+    } else if (filtro.status === "settled") {
+      list = list.filter((i) => i.status !== 0 && i.status !== 2);
+    }
+    if (filtro.tagIds && filtro.tagIds.length > 0) {
+      list = list.filter((i) =>
+        i.tags?.some((t) => filtro.tagIds!.includes(t.id)),
+      );
+    }
 
     return list;
   };
@@ -265,6 +279,7 @@ const useTransactions = () => {
 
   const buscaSaldoTotal = useCallback(() => {
     dispatch(fetchSaldoTotal());
+    dispatch(fetchBalanceSummary());
   }, [dispatch]);
 
   const onSelectMonth = (month: number) =>
@@ -359,6 +374,7 @@ const useTransactions = () => {
     itemsPeriodo,
     itemsPeriodoComparativo,
     saldoTotal,
+    balanceSummary,
     statusSaldoTotal,
     loadingGetSaldoTotal,
     loading,

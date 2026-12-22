@@ -145,3 +145,117 @@ export const NewSection = styled.section`
     }
   }
 `;
+
+export const SegmentedGroup = styled.div`
+  display: flex;
+  gap: var(--space-1);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  margin-bottom: var(--space-3);
+`;
+
+export const SegmentedOption = styled.button<{ $active: boolean }>`
+  flex: 1;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: ${({ $active }) =>
+    $active ? "var(--brand-primary)" : "transparent"};
+  color: ${({ $active }) =>
+    $active ? "var(--text-on-brand)" : "var(--text-secondary)"};
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover:not(:disabled) {
+    color: ${({ $active }) =>
+      $active ? "var(--text-on-brand)" : "var(--text-primary)"};
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+export const TagPickerWrapper = styled.div`
+  margin-bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+`;
+
+export const TagChipsRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+export const TagChipButton = styled.button<{ $selected: boolean }>`
+  border: 1px solid
+    ${({ $selected }) =>
+      $selected ? "var(--brand-primary)" : "var(--border-subtle)"};
+  background-color: ${({ $selected }) =>
+    $selected ? "var(--brand-primary)" : "var(--bg-elevated)"};
+  color: ${({ $selected }) =>
+    $selected ? "var(--text-on-brand)" : "var(--text-secondary)"};
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+export const TagQuickAddRow = styled.div`
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+
+  input {
+    flex: 1;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+`;
+
+export const InlineFieldRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @media (max-width: ${breakpoints.tablet}) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const MetaInfoBanner = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  font-size: 13px;
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--text-primary);
+  }
+`;

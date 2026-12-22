@@ -301,7 +301,7 @@ export const TableStateBox = styled.div`
 `;
 
 interface RowActionButtonProps {
-  $tone: "edit" | "delete";
+  $tone: "edit" | "delete" | "settle" | "refund";
 }
 
 export const RowActionButton = styled.button<RowActionButtonProps>`
@@ -334,14 +334,33 @@ export const RowActionButton = styled.button<RowActionButtonProps>`
             color: var(--brand-accent);
           }
         `
-      : css`
-          color: var(--color-expense);
+      : $tone === "settle"
+        ? css`
+            color: var(--color-income);
 
-          &:hover:not(:disabled) {
-            background-color: var(--color-expense-soft);
-            border-color: var(--color-expense);
-          }
-        `}
+            &:hover:not(:disabled) {
+              background-color: var(--bg-elevated);
+              border-color: var(--color-income);
+            }
+          `
+        : $tone === "refund"
+          ? css`
+              color: var(--text-secondary);
+
+              &:hover:not(:disabled) {
+                background-color: var(--bg-elevated);
+                border-color: var(--border-subtle);
+                color: var(--text-primary);
+              }
+            `
+          : css`
+              color: var(--color-expense);
+
+              &:hover:not(:disabled) {
+                background-color: var(--color-expense-soft);
+                border-color: var(--color-expense);
+              }
+            `}
 
   &:focus-visible {
     outline: 2px solid var(--brand-accent);
@@ -355,6 +374,34 @@ export const RowActionButton = styled.button<RowActionButtonProps>`
     min-width: 44px;
     font-size: 16px;
   }
+`;
+
+export const TxMetaBadges = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+`;
+
+export const TxMetaPill = styled.span<{ $variant?: "pending" | "card" | "refund" | "tag" }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: ${({ $variant }) =>
+    $variant === "pending"
+      ? "var(--color-expense)"
+      : $variant === "refund"
+        ? "var(--color-income)"
+        : $variant === "card"
+          ? "var(--brand-accent)"
+          : "var(--text-secondary)"};
 `;
 
 const PerifericosTabela = styled.div`

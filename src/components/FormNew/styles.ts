@@ -181,6 +181,12 @@ export const SegmentedOption = styled.button<{ $active: boolean }>`
       $active ? "var(--text-on-brand)" : "var(--text-primary)"};
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -215,6 +221,12 @@ export const TagChipButton = styled.button<{ $selected: boolean }>`
   cursor: pointer;
   transition: all var(--transition-fast);
 
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -228,8 +240,8 @@ export const TagQuickAddRow = styled.div`
 
   input {
     flex: 1;
-    padding: 8px 12px !important;
-    font-size: 13px !important;
+    padding: 8px 12px;
+    font-size: 16px;
   }
 `;
 

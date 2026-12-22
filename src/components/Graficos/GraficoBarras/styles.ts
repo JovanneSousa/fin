@@ -6,7 +6,7 @@ export const BarContainer = styled(ChartCard)`
   grid-area: a;
 
   .chart-month-badge {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 500;
     color: var(--text-secondary);
     background-color: var(--bg-elevated);
@@ -55,7 +55,7 @@ export const LegendItemStyled = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
-  font-size: 14px;
+  font-size: var(--fs-md);
 
   p {
     color: var(--text-secondary);
@@ -89,7 +89,7 @@ export const LegendItemStyled = styled.div`
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     gap: var(--space-1);
 
     p {

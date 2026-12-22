@@ -1,61 +1,88 @@
 import styled from "styled-components";
 
 export const TabsHeader = styled.div`
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-1);
-  margin: var(--space-4) 0;
-  padding: var(--space-1);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  width: 100%;
+  margin: var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
   max-width: 100%;
 
   @media (max-width: 768px) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
+    gap: 0;
+    margin: var(--space-2) 0 var(--space-3);
   }
 `;
 
 export const TabButton = styled.button<{ $active: boolean }>`
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  min-height: 40px;
+  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
   min-width: 0;
   border: none;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-size: var(--fs-md);
+  font-weight: ${({ $active }) => ($active ? 600 : 500)};
   cursor: pointer;
   white-space: nowrap;
-  background: ${({ $active }) => ($active ? "var(--brand-primary)" : "transparent")};
-  color: ${({ $active }) => ($active ? "var(--text-on-brand, var(--bg-surface))" : "var(--text-secondary)")};
-  transition: background 180ms ease, color 180ms ease;
+  background: transparent;
+  color: ${({ $active }) =>
+    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: -1px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "transparent"};
+    transition: background-color var(--transition-fast);
+  }
+
+  svg {
+    font-size: var(--fs-sm);
+    opacity: ${({ $active }) => ($active ? 1 : 0.75)};
+  }
 
   &:hover {
-    background: ${({ $active }) => ($active ? "var(--brand-primary-hover)" : "var(--bg-elevated)")};
-    color: ${({ $active }) => ($active ? "var(--text-on-brand, var(--bg-surface))" : "var(--text-primary)")};
+    background: var(--bg-elevated);
+    color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "var(--text-primary)"};
   }
 
   &:focus-visible {
-    outline: 2px solid var(--brand-primary);
-    outline-offset: 2px;
+    outline: 2px solid var(--brand-accent);
+    outline-offset: -2px;
   }
 
   @media (max-width: 768px) {
     min-height: 44px;
     padding: var(--space-2) var(--space-1);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     gap: var(--space-1);
+
+    &::after {
+      left: var(--space-1);
+      right: var(--space-1);
+    }
   }
 
-  @media (max-width: 480px) {
-    font-size: 12px;
+  @media (max-width: 420px) {
+    font-size: var(--fs-xs);
 
     svg {
       display: none;
@@ -64,6 +91,10 @@ export const TabButton = styled.button<{ $active: boolean }>`
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+
+    &::after {
+      transition: none;
+    }
   }
 `;
 
@@ -92,7 +123,7 @@ export const PanelHeader = styled.div`
 `;
 
 export const PanelTitle = styled.h2`
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -109,7 +140,7 @@ export const PrimaryActionButton = styled.button`
   border-radius: var(--radius-md);
   background: var(--brand-primary);
   color: var(--text-on-brand, var(--bg-surface));
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
 
@@ -143,7 +174,7 @@ export const SecondaryActionButton = styled.button`
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
 
@@ -222,7 +253,7 @@ export const FormHeader = styled.div`
 `;
 
 export const FormHeading = styled.h3`
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -262,7 +293,7 @@ export const FieldGroup = styled.div`
 `;
 
 export const FieldLabel = styled.label`
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
 `;
@@ -273,7 +304,7 @@ export const TextInput = styled.input`
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--fs-md);
   min-height: 40px;
   width: 100%;
 
@@ -284,7 +315,7 @@ export const TextInput = styled.input`
   }
 
   @media (max-width: 768px) {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     min-height: 44px;
   }
 `;
@@ -300,7 +331,7 @@ export const SelectInput = styled.select`
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--fs-md);
   min-height: 40px;
   width: 100%;
 
@@ -311,7 +342,7 @@ export const SelectInput = styled.select`
   }
 
   @media (max-width: 768px) {
-    font-size: 16px;
+    font-size: var(--fs-lg);
     min-height: 44px;
   }
 `;
@@ -329,13 +360,13 @@ export const DataTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   background: var(--bg-surface);
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--text-primary);
 
   thead th {
     background: var(--bg-elevated);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -420,19 +451,19 @@ export const MobileCardFooter = styled.div`
 `;
 
 export const ItemTitle = styled.span`
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-primary);
 `;
 
 export const ItemSub = styled.span`
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 `;
 
 export const MoneyValue = styled.span<{ $tone?: "income" | "expense" | "neutral" }>`
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -449,7 +480,7 @@ export const StatusBadge = styled.span<{ $variant: "active" | "paused" | "cancel
   align-items: center;
   padding: 3px var(--space-3);
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
   background: ${({ $variant }) =>
@@ -514,7 +545,7 @@ export const ErrorStateBox = styled(StateBox)`
 export const StateHint = styled.p`
   margin: 0;
   max-width: 460px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: 1.5;
 `;
@@ -527,7 +558,7 @@ export const FormErrorBanner = styled.div`
   border-radius: var(--radius-sm);
   background: var(--color-expense-soft);
   color: var(--color-expense);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 500;
 `;
 

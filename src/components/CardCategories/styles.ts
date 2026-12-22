@@ -15,22 +15,22 @@ const toneBgMap: Record<CardTone, string> = {
 };
 
 export const CardIconBadge = styled.div<{ $tone: CardTone }>`
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  border-radius: var(--radius-md);
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--fs-sm);
   background-color: ${({ $tone }) => toneBgMap[$tone]};
   color: ${({ $tone }) => toneTextMap[$tone]};
 
   @media (max-width: ${breakpoints.tablet}) {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    font-size: 13px;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    font-size: var(--fs-xs);
     border-radius: var(--radius-sm);
   }
 `;
@@ -47,11 +47,11 @@ export const CardStyled = styled.article<{
       : "1px solid var(--border-subtle)"};
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
   transition: border-color var(--transition-fast);
 
@@ -94,19 +94,21 @@ export const CardStyled = styled.article<{
   .card-header-row {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-2);
   }
 
   .card-meta {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
     min-width: 0;
   }
 
   .card-title {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--text-secondary);
     line-height: 1.25;
@@ -119,13 +121,14 @@ export const CardStyled = styled.article<{
     border-radius: var(--radius-pill);
     background-color: var(--bg-elevated);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--fs-2xs);
     font-weight: 500;
     line-height: 1.2;
   }
 
   .valor {
-    font-size: 22px;
+    font-size: ${({ $isPrimary }) =>
+      $isPrimary ? "var(--fs-2xl)" : "var(--fs-xl)"};
     font-weight: 700;
     line-height: 1.2;
     color: ${({ $tone, $isPrimary }) =>
@@ -136,6 +139,23 @@ export const CardStyled = styled.article<{
 
   &.balanco .valor {
     color: var(--text-primary);
+  }
+
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    line-height: 1.2;
+
+    &.is-positive {
+      color: var(--color-income);
+    }
+
+    &.is-negative {
+      color: var(--color-expense);
+    }
   }
 
   .card-error {
@@ -152,7 +172,7 @@ export const CardStyled = styled.article<{
     }
 
     .error-text {
-      font-size: 13px;
+      font-size: var(--fs-sm);
       color: var(--color-expense);
       font-weight: 500;
     }
@@ -162,25 +182,36 @@ export const CardStyled = styled.article<{
       align-self: flex-start;
       margin: 0;
       padding: var(--space-1) var(--space-2);
-      font-size: 12px;
+      font-size: var(--fs-xs);
     }
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    padding: var(--space-3);
-    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-1);
+
+    .card-header-row {
+      align-items: flex-start;
+    }
+
+    .card-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
 
     .card-title {
-      font-size: 12px;
+      font-size: var(--fs-xs);
     }
 
     .card-scope {
-      font-size: 10px;
-      padding: 2px 6px;
+      font-size: var(--fs-2xs);
+      padding: 1px 6px;
     }
 
     .valor {
-      font-size: 15px;
+      font-size: ${({ $isPrimary }) =>
+        $isPrimary ? "var(--fs-lg)" : "var(--fs-md)"};
     }
   }
 `;

@@ -16,9 +16,10 @@ import useIsMobile from "../../../Hooks/useIsMobile";
 import Loader from "../../Loader";
 import LegendaItem from "./LegendaItem";
 import Button from "../../Button";
-import { formatCurrency } from "../../../Utils";
+import { usePrivacy } from "../../../contexts/Privacy/usePrivacy";
 
 const GraficoBarras = () => {
+  const { formatMoney, hideValues } = usePrivacy();
   const {
     itemsPeriodo: {
       itemsFiltrados,
@@ -127,7 +128,9 @@ const GraficoBarras = () => {
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(value) =>
-                        `R$ ${Number(value).toLocaleString("pt-BR")}`
+                        hideValues
+                          ? "R$ •••"
+                          : `R$ ${Number(value).toLocaleString("pt-BR")}`
                       }
                     />
                   )}
@@ -138,7 +141,7 @@ const GraficoBarras = () => {
                       borderRadius: "var(--radius-md)",
                       color: "var(--text-primary)",
                     }}
-                    formatter={(value) => formatCurrency(Number(value))}
+                    formatter={(value) => formatMoney(Number(value))}
                   />
                   <Bar
                     dataKey="receita"

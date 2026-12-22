@@ -16,7 +16,7 @@ export const cssTokens = css`
     /* Tipografia (Zero preto puro; WCAG AA >= 4.5:1) */
     --text-primary: #111827;
     --text-secondary: #475569;
-    --text-muted: #64748b;
+    --text-muted: #5b6b82;
     --text-on-brand: #ffffff;
 
     /* Marca (DNA Verde FinControl calibrado: #15803d x #fff = 5.02:1) */
@@ -67,6 +67,30 @@ export const cssTokens = css`
     --z-dropdown: 400;
     --z-modal: 1000;
     --z-toast: 1200;
+
+    /* Tipografia: Inter (UI/números) + Lexend (títulos/marca) */
+    --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Lexend", "Inter", system-ui, sans-serif;
+
+    /* Escala tipográfica (rem, base 16px) */
+    --fs-2xs: 0.6875rem; /* 11 */
+    --fs-xs: 0.75rem; /* 12 */
+    --fs-sm: 0.8125rem; /* 13 */
+    --fs-md: 0.875rem; /* 14 */
+    --fs-lg: 1rem; /* 16 */
+    --fs-xl: 1.125rem; /* 18 */
+    --fs-2xl: 1.375rem; /* 22 */
+    --fs-3xl: 1.75rem; /* 28 */
+    --lh-tight: 1.2;
+    --lh-normal: 1.45;
+  }
+
+  @media (min-width: 769px) {
+    :root,
+    html[data-theme="light"] {
+      --fs-xl: 1.25rem; /* 20 */
+      --fs-3xl: 2rem; /* 32 */
+    }
   }
 
   html[data-theme="dark"] {
@@ -107,7 +131,7 @@ export const cssTokens = css`
     --overlay-backdrop: rgba(3, 7, 18, 0.72);
   }
 
-  /* ── Paleta Rosa Quartzo (WCAG AA >= 4.5:1) ── */
+  /* -- Paleta Rosa Quartzo (WCAG AA >= 4.5:1) -- */
   html[data-palette="rose"] {
     --bg-app: #fdf7f9;
     --bg-surface: #ffffff;
@@ -150,7 +174,7 @@ export const cssTokens = css`
     --focus-ring: rgba(244, 114, 182, 0.35);
   }
 
-  /* ── Paleta Lavanda (WCAG AA >= 4.5:1) ── */
+  /* -- Paleta Lavanda (WCAG AA >= 4.5:1) -- */
   html[data-palette="violet"] {
     --bg-app: #f8f7fd;
     --bg-surface: #ffffff;
@@ -193,7 +217,7 @@ export const cssTokens = css`
     --focus-ring: rgba(167, 139, 250, 0.35);
   }
 
-  /* ── Paleta Oceano (WCAG AA >= 4.5:1) ── */
+  /* -- Paleta Oceano (WCAG AA >= 4.5:1) -- */
   html[data-palette="ocean"] {
     --bg-app: #f4f8fc;
     --bg-surface: #ffffff;
@@ -236,7 +260,7 @@ export const cssTokens = css`
     --focus-ring: rgba(96, 165, 250, 0.35);
   }
 
-  /* ── Paleta Terracota (WCAG AA >= 4.5:1) ── */
+  /* -- Paleta Terracota (WCAG AA >= 4.5:1) -- */
   html[data-palette="amber"] {
     --bg-app: #fbf8f4;
     --bg-surface: #ffffff;
@@ -279,7 +303,7 @@ export const cssTokens = css`
     --focus-ring: rgba(251, 191, 36, 0.35);
   }
 
-  /* ── Paleta Turquesa (WCAG AA >= 4.5:1) ── */
+  /* -- Paleta Turquesa (WCAG AA >= 4.5:1) -- */
   html[data-palette="teal"] {
     --bg-app: #f4fafa;
     --bg-surface: #ffffff;
@@ -322,7 +346,7 @@ export const cssTokens = css`
     --focus-ring: rgba(45, 212, 191, 0.35);
   }
 
-  /* ── Swatches de preview das paletas (sem hex literal em componentes) ── */
+  /* -- Swatches de preview das paletas (sem hex literal em componentes) -- */
   [data-palette-preview="emerald"] {
     --preview-primary: #15803d;
   }

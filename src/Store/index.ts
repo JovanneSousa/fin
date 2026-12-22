@@ -2,9 +2,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer, { logout, setOidcSession } from "./reducers/auth";
 import categoriesReducer from "./reducers/categories";
 import transactionsReducer from "./reducers/transactions";
-import tagsReducer from "./reducers/tags";
 import recurrencesReducer from "./reducers/recurrences";
 import installmentsReducer from "./reducers/installments";
+import cardsReducer from "./reducers/cards";
 import usuariosReducer from "./reducers/user";
 import themeReducer from "./reducers/theme";
 import { userManager } from "../Services/oidcClient";
@@ -14,9 +14,9 @@ export const store = configureStore({
     auth: authReducer,
     categories: categoriesReducer,
     transactions: transactionsReducer,
-    tags: tagsReducer,
     recurrences: recurrencesReducer,
     installments: installmentsReducer,
+    cards: cardsReducer,
     usuarios: usuariosReducer,
     theme: themeReducer,
   },

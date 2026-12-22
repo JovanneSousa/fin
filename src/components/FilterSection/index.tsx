@@ -41,6 +41,9 @@ const FilterSection = ({
   const [isRecurring, setIsRecurring] = useState<boolean>(
     () => activeFilters.recurring,
   );
+  const [statusFilter, setStatusFilter] = useState<"all" | "settled" | "pending">(
+    () => activeFilters.status ?? "all",
+  );
 
   const {
     itemsPeriodo: { todosItemsPeriodo: items },
@@ -141,6 +144,30 @@ const FilterSection = ({
         </ButtonPill>
       </div>
 
+      <div className="filter-group">
+        <p className="filter-label">Status</p>
+        <div className="filtros">
+          <ButtonPill
+            aria-pressed={statusFilter === "settled"}
+            className={statusFilter === "settled" ? "is-active" : ""}
+            onClick={() =>
+              setStatusFilter(statusFilter === "settled" ? "all" : "settled")
+            }
+          >
+            Efetivadas
+          </ButtonPill>
+          <ButtonPill
+            aria-pressed={statusFilter === "pending"}
+            className={statusFilter === "pending" ? "is-active" : ""}
+            onClick={() =>
+              setStatusFilter(statusFilter === "pending" ? "all" : "pending")
+            }
+          >
+            Pendentes
+          </ButtonPill>
+        </div>
+      </div>
+
       <div className="buttons-container">
         <Button
           padding="small"
@@ -150,6 +177,7 @@ const FilterSection = ({
             setFilterType("");
             setSelectedCategories([]);
             setIsRecurring(false);
+            setStatusFilter("all");
           }}
         >
           Limpar
@@ -162,6 +190,7 @@ const FilterSection = ({
             onApplyFilters({
               categories: selectedCategories,
               recurring: isRecurring,
+              status: statusFilter,
             });
             onClose();
           }}

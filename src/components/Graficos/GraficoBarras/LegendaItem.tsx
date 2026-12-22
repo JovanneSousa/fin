@@ -1,6 +1,6 @@
 import "react-loading-skeleton/dist/skeleton.css";
 import { LegendItemStyled } from "./styles";
-import { formatCurrency } from "../../../Utils";
+import { usePrivacy } from "../../../contexts/Privacy/usePrivacy";
 import SkeletonCustom from "../../SkeletonCustom";
 
 type LegendItemProps = {
@@ -11,6 +11,8 @@ type LegendItemProps = {
 };
 
 const LegendaItem = ({ label, loading, value, className }: LegendItemProps) => {
+  const { formatMoney } = usePrivacy();
+
   return (
     <LegendItemStyled>
       <p>{label}</p>
@@ -18,7 +20,7 @@ const LegendaItem = ({ label, loading, value, className }: LegendItemProps) => {
         {loading ? (
           <SkeletonCustom altura="18px" largura="84px" />
         ) : (
-          formatCurrency(value ?? 0)
+          formatMoney(value ?? 0)
         )}
       </span>
     </LegendItemStyled>

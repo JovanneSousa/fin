@@ -6,7 +6,7 @@ export const ContainerDetails = styled.div`
   width: 100%;
 
   p {
-    font-size: 18px;
+    font-size: var(--fs-xl);
     font-weight: 600;
     text-align: center;
   }
@@ -93,7 +93,7 @@ export const NewSection = styled.section`
   }
 
   label {
-    font-size: 14px;
+    font-size: var(--fs-md);
     color: var(--text-secondary);
     font-weight: 500;
   }
@@ -116,7 +116,7 @@ export const NewSection = styled.section`
     }
 
     .label {
-      font-size: 14px;
+      font-size: var(--fs-md);
       font-weight: 500;
       color: var(--text-secondary);
       align-self: flex-start;
@@ -138,10 +138,92 @@ export const NewSection = styled.section`
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    padding: var(--space-5) var(--space-6) var(--space-6);
+    padding: var(--space-4) var(--space-5) var(--space-5);
 
     @media (max-width: ${breakpoints.tablet}) {
       padding: var(--space-4);
     }
+  }
+`;
+
+export const SegmentedGroup = styled.div`
+  display: flex;
+  gap: var(--space-1);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  width: 100%;
+  min-width: 0;
+`;
+
+export const SegmentedOption = styled.button<{ $active: boolean }>`
+  flex: 1;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: ${({ $active }) =>
+    $active ? "var(--brand-primary)" : "transparent"};
+  color: ${({ $active }) =>
+    $active ? "var(--text-on-brand)" : "var(--text-secondary)"};
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover:not(:disabled) {
+    color: ${({ $active }) =>
+      $active ? "var(--text-on-brand)" : "var(--text-primary)"};
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+export const InlineFieldRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+
+  & > * {
+    min-width: 0;
+  }
+
+  @media (max-width: ${breakpoints.tablet}) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+`;
+
+export const MetaInfoBanner = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--text-primary);
   }
 `;

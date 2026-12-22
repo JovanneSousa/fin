@@ -16,7 +16,7 @@ export const Input = styled.div.withConfig({
   background-color: ${({ color }) => color};
   color: var(--text-primary);
   padding: var(--space-3) var(--space-6);
-  font-size: 15px;
+  font-size: var(--fs-md);
   width: 100%;
 
   .switch {

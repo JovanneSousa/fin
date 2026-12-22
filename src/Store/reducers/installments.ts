@@ -18,6 +18,8 @@ export interface InstallmentPlanItem {
   categoryId: string;
   categoryName?: string | null;
   walletId?: string | null;
+  creditCardId?: string | null;
+  creditCardName?: string | null;
   status: number;
   createdAt: string;
 }
@@ -34,8 +36,8 @@ export interface CreateInstallmentPlanPayload {
   categoryId: string;
   startDate: string;
   walletId?: string | null;
+  creditCardId?: string | null;
   firstInstallmentStatus?: number;
-  tagIds?: string[];
 }
 
 interface InstallmentsState {

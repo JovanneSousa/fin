@@ -1,5 +1,6 @@
 import Button from "../Button";
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 import { receitaSchema } from "../../validations/receitaSchema";
 import { despesaSchema } from "../../validations/despesaSchema";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -7,10 +8,19 @@ import { useForm } from "react-hook-form";
 import Formulario from "../Formulario";
 import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import { StyledIconForm } from "../Formulario/styles";
-import { faCalculator, faTags } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCalculator,
+  faCreditCard,
+  faTags,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Transacao } from "../../Store/reducers/transactions";
+import { fetchCards } from "../../Store/reducers/cards";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import type { AppDispatch } from "../../Store";
+import { InlineFieldRow, MetaInfoBanner } from "./styles";
 
 interface TransacaoDetailsProps {
   onClose: () => void;
@@ -37,12 +47,15 @@ const mapTransactionToFormValues = (
 });
 
 const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { formatMoney, hideValues } = usePrivacy();
   const {
     itemById,
     transacaoUpdate,
     categorias: { receita, despesa },
   } = useTransactions();
   const [isEditing, setIsEditing] = useState(false);
+  const [status, setStatus] = useState<number>(1);
 
   const selected = itemById.item;
 
@@ -69,10 +82,17 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
       dataMovimentacao: data.transactionDate,
       isRecurring: data.isRecurring,
       parcelas: data.isRecurring ? data.parcelas : undefined,
+      status: selected?.invoiceId ? 1 : status,
+      nature: selected?.nature,
+      creditCardId: selected?.creditCardId,
+      invoiceId: selected?.invoiceId,
     };
 
     try {
       await transacaoUpdate.atualizarTransacao(payload);
+      if (selected?.invoiceId || selected?.creditCardId) {
+        void dispatch(fetchCards());
+      }
       reset(data);
       setIsEditing(false);
     } catch {
@@ -83,6 +103,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
   const handleCancelEdit = () => {
     if (selected) {
       reset(mapTransactionToFormValues(selected));
+      setStatus(selected.status ?? 1);
     }
     setIsEditing(false);
   };
@@ -92,6 +113,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
   useEffect(() => {
     if (selected) {
       reset(mapTransactionToFormValues(selected));
+      setStatus(selected.status ?? 1);
     }
   }, [selected, reset]);
 
@@ -102,7 +124,16 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className={isEditing ? "is-editing" : ""}
       >
-        <div className="input-wrapper">
+        {selected?.creditCardName && (
+          <MetaInfoBanner>
+            <FontAwesomeIcon icon={faCreditCard} aria-hidden="true" />
+            <span>
+              Compra no cartão <strong>{selected.creditCardName}</strong>
+            </span>
+          </MetaInfoBanner>
+        )}
+
+        <div className="input-wrapper has-icon">
           <label htmlFor="edit-descript">Descrição</label>
 
           {isEditing ? (
@@ -113,50 +144,91 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
           <StyledIconForm size="small" icon={faNewspaper} />
           <span>{errors.description?.message}</span>
         </div>
-        <div className="input-wrapper">
-          <label htmlFor="edit-value">Valor</label>
-          <input
-            id="edit-value"
-            className="tabular-nums"
-            type="text"
-            {...register("amount")}
-            disabled={!isEditing}
-          />
-          <StyledIconForm size="small" icon={faCalculator} />
-          <span>{errors.amount?.message}</span>
-        </div>
-        <div className="input-wrapper">
-          <label htmlFor="edit-cat-receita">Categoria</label>
-          <select
-            disabled={!isEditing}
-            id="edit-cat-receita"
-            {...register("categoryId")}
-          >
-            {selected?.type === 0
-              ? receita.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))
-              : despesa.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-          </select>
-          <StyledIconForm size="small" icon={faTags} />
-          <span>{errors.categoryId?.message}</span>
-        </div>
-        <div className="input-wrapper">
-          <label htmlFor="edit-transactionDate">Data</label>
-          <input
-            disabled={!isEditing}
-            id="edit-transactionDate"
-            type="date"
-            {...register("transactionDate")}
-          />
-          <span>{errors.transactionDate?.message}</span>
-        </div>
+        <InlineFieldRow>
+          <div className="input-wrapper has-icon">
+            <label htmlFor="edit-value">Valor</label>
+            {!isEditing && hideValues ? (
+              <input
+                id="edit-value"
+                className="tabular-nums"
+                type="text"
+                value={formatMoney(selected?.valor ?? 0)}
+                disabled
+                readOnly
+              />
+            ) : (
+              <input
+                id="edit-value"
+                className="tabular-nums"
+                type="text"
+                {...register("amount")}
+                disabled={!isEditing}
+              />
+            )}
+            <StyledIconForm size="small" icon={faCalculator} />
+            <span>{errors.amount?.message}</span>
+          </div>
+          <div className="input-wrapper has-icon">
+            <label htmlFor="edit-cat-receita">Categoria</label>
+            <select
+              disabled={!isEditing}
+              id="edit-cat-receita"
+              {...register("categoryId")}
+            >
+              {selected?.type === 0
+                ? receita.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))
+                : despesa.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+            </select>
+            <StyledIconForm size="small" icon={faTags} />
+            <span>{errors.categoryId?.message}</span>
+          </div>
+        </InlineFieldRow>
+
+        {!selected?.invoiceId ? (
+          <InlineFieldRow>
+            <div className="input-wrapper">
+              <label htmlFor="edit-transactionDate">Data</label>
+              <input
+                disabled={!isEditing}
+                id="edit-transactionDate"
+                type="date"
+                {...register("transactionDate")}
+              />
+              <span>{errors.transactionDate?.message}</span>
+            </div>
+            <div className="input-wrapper">
+              <label htmlFor="edit-status">Status</label>
+              <select
+                id="edit-status"
+                disabled={!isEditing}
+                value={status}
+                onChange={(e) => setStatus(Number(e.target.value))}
+              >
+                <option value={1}>Efetivada</option>
+                <option value={0}>Pendente</option>
+              </select>
+            </div>
+          </InlineFieldRow>
+        ) : (
+          <div className="input-wrapper">
+            <label htmlFor="edit-transactionDate">Data</label>
+            <input
+              disabled={!isEditing}
+              id="edit-transactionDate"
+              type="date"
+              {...register("transactionDate")}
+            />
+            <span>{errors.transactionDate?.message}</span>
+          </div>
+        )}
 
         {selected?.type === 0 ? (
           <div className="input-check">

@@ -16,7 +16,7 @@ export const FilterContainer = styled.div`
   }
 
   .filter-label {
-    font-size: 14px;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--text-secondary);
   }
@@ -58,7 +58,7 @@ export const FilterContainer = styled.div`
     }
 
     .filter-hint {
-      font-size: 12px;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
       line-height: 1.35;
     }

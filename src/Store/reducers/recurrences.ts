@@ -29,11 +29,34 @@ export interface RecurrenceRuleItem {
   categoryId: string;
   categoryName?: string | null;
   walletId?: string | null;
+  creditCardId?: string | null;
+  creditCardName?: string | null;
   status: RecurrenceStatus;
   startDate: string;
   endDate?: string | null;
   lastGeneratedCompetence?: string | null;
   amountHistory: RecurrenceAmountHistoryItem[];
+}
+
+export interface SubscriptionsSummary {
+  activeCount: number;
+  monthlyTotal: number;
+  annualizedTotal: number;
+  items: {
+    recurrenceRuleId: string;
+    title: string;
+    currentAmount: number;
+    monthlyEquivalent: number;
+    annualizedAmount: number;
+    frequency: RecurrenceFrequency;
+    categoryId: string;
+    categoryName?: string | null;
+    creditCardId?: string | null;
+    creditCardName?: string | null;
+    walletId?: string | null;
+    walletName?: string | null;
+    nextDueDate?: string | null;
+  }[];
 }
 
 export interface CreateRecurrenceRulePayload {
@@ -46,12 +69,14 @@ export interface CreateRecurrenceRulePayload {
   autoSettle: boolean;
   categoryId: string;
   walletId?: string | null;
+  creditCardId?: string | null;
   startDate: string;
   endDate?: string | null;
 }
 
 interface RecurrencesState {
   items: RecurrenceRuleItem[];
+  subscriptionsSummary: SubscriptionsSummary | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
   creating: boolean;
@@ -61,6 +86,7 @@ interface RecurrencesState {
 
 const initialState: RecurrencesState = {
   items: [],
+  subscriptionsSummary: null,
   status: "idle",
   error: null,
   creating: false,
@@ -82,6 +108,24 @@ export const fetchRecurrences = createAsyncThunk<RecurrenceRuleItem[], void, { r
     }
   },
 );
+
+export const fetchSubscriptionsSummary = createAsyncThunk<
+  SubscriptionsSummary,
+  void,
+  { rejectValue: string }
+>("recurrences/fetchSubscriptionsSummary", async (_, { rejectWithValue }) => {
+  try {
+    const response = await api.get<{ success: boolean; data: SubscriptionsSummary }>(
+      "api/recurrences/subscriptions-summary",
+    );
+    return response.data.data;
+  } catch (error) {
+    if (axios.isAxiosError<ErrorResponse>(error)) {
+      return rejectWithValue(error.response?.data?.errors?.[0] ?? "Erro ao carregar resumo de assinaturas");
+    }
+    return rejectWithValue("Erro ao carregar resumo de assinaturas");
+  }
+});
 
 export const createRecurrence = createAsyncThunk<
   RecurrenceRuleItem,
@@ -190,6 +234,9 @@ const recurrencesSlice = createSlice({
       .addCase(fetchRecurrences.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload ?? "Erro ao carregar recorrências";
+      })
+      .addCase(fetchSubscriptionsSummary.fulfilled, (state, action) => {
+        state.subscriptionsSummary = action.payload;
       })
       .addCase(createRecurrence.pending, (state) => {
         state.creating = true;

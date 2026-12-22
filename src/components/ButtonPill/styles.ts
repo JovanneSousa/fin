@@ -13,7 +13,7 @@ export const PillStyled = styled.button.withConfig({
   justify-content: center;
   align-items: center;
   padding: var(--space-2) var(--space-4);
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 500;
   cursor: pointer;
   transition:

@@ -27,7 +27,7 @@ export const ContainerFeedback = styled.div<ContainerFeedbackProps>`
   }
 
   .feedback-message {
-    font-size: 14px;
+    font-size: var(--fs-md);
     line-height: 1.45;
     font-weight: 500;
     color: var(--text-primary);

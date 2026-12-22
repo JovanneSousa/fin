@@ -20,7 +20,7 @@ export const TriggerButton = styled.button`
   border: 1px solid transparent;
   background-color: transparent;
   color: var(--text-secondary);
-  font-size: 15px;
+  font-size: var(--fs-md);
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -96,7 +96,7 @@ export const PopoverPanel = styled.div`
   }
 
   .popover-title {
-    font-size: 15px;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: var(--text-primary);
     line-height: 1.2;
@@ -140,7 +140,7 @@ export const PopoverPanel = styled.div`
   }
 
   .section-label {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--text-muted);
     letter-spacing: 0.02em;
@@ -167,7 +167,7 @@ export const PopoverPanel = styled.div`
     border-radius: var(--radius-sm);
     background-color: transparent;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     cursor: pointer;
     transition:
@@ -262,13 +262,13 @@ export const PopoverPanel = styled.div`
   }
 
   .palette-check {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--brand-accent);
     flex-shrink: 0;
   }
 
   .palette-name {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--text-primary);
     line-height: 1.25;

@@ -18,6 +18,7 @@ import {
   clearRecurrenceCreateError,
   createRecurrence,
   fetchRecurrences,
+  fetchSubscriptionsSummary,
   pauseRecurrence,
   resumeRecurrence,
   updateRecurrenceAmount,
@@ -26,10 +27,12 @@ import {
   type RecurrenceRuleItem,
 } from "../../Store/reducers/recurrences";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import { formatCurrency } from "../../Utils";
 import { obterDataHojeLocal } from "../../Utils/Datas";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { fetchCards } from "../../Store/reducers/cards";
 import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
+import * as C from "../Cards/styles";
 
 const frequencyLabels: Record<RecurrenceFrequency, string> = {
   0: "Semanal",
@@ -54,10 +57,13 @@ const statusInfo = (status: number) => {
 
 const RecurrencesTab = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { items, status, error, creating, createError, actionLoadingId } = useSelector(
-    (state: RootReducer) => state.recurrences,
-  );
+  const { formatMoney } = usePrivacy();
+  const { items, subscriptionsSummary, status, error, creating, createError, actionLoadingId } =
+    useSelector((state: RootReducer) => state.recurrences);
   const categorias = useSelector((state: RootReducer) => state.categories.items);
+  const { items: cards, status: cardsStatus } = useSelector(
+    (state: RootReducer) => state.cards,
+  );
 
   const [showForm, setShowForm] = useState(false);
   const [type, setType] = useState<TransactionType>(TransactionType.Despesa);
@@ -68,6 +74,7 @@ const RecurrencesTab = () => {
   const [billingDay, setBillingDay] = useState("10");
   const [autoSettle, setAutoSettle] = useState(false);
   const [categoryId, setCategoryId] = useState("");
+  const [creditCardId, setCreditCardId] = useState("");
   const [startDate, setStartDate] = useState(obterDataHojeLocal());
 
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
@@ -76,8 +83,12 @@ const RecurrencesTab = () => {
   useEffect(() => {
     if (status === "idle") {
       dispatch(fetchRecurrences());
+      dispatch(fetchSubscriptionsSummary());
     }
-  }, [dispatch, status]);
+    if (cardsStatus === "idle") {
+      dispatch(fetchCards());
+    }
+  }, [dispatch, status, cardsStatus]);
 
   const availableCategories =
     type === TransactionType.Renda ? categorias.receita : categorias.despesa;
@@ -100,8 +111,9 @@ const RecurrencesTab = () => {
         frequency,
         dayRule,
         billingDay: Number(billingDay) || 1,
-        autoSettle,
+        autoSettle: Boolean(creditCardId) || autoSettle,
         categoryId,
+        creditCardId: type === TransactionType.Despesa && creditCardId ? creditCardId : null,
         startDate,
       }),
     );
@@ -109,7 +121,12 @@ const RecurrencesTab = () => {
     if (createRecurrence.fulfilled.match(result)) {
       setTitle("");
       setAmount("");
+      setCreditCardId("");
       setShowForm(false);
+      void dispatch(fetchSubscriptionsSummary());
+      if (creditCardId) {
+        void dispatch(fetchCards());
+      }
     }
   };
 
@@ -120,6 +137,7 @@ const RecurrencesTab = () => {
     if (updateRecurrenceAmount.fulfilled.match(result)) {
       setEditingAmountId(null);
       setNewAmountValue("");
+      void dispatch(fetchSubscriptionsSummary());
     }
   };
 
@@ -148,7 +166,10 @@ const RecurrencesTab = () => {
             disabled={busy}
             aria-label={`Pausar ${rule.title}`}
             title="Pausar recorrência"
-            onClick={() => dispatch(pauseRecurrence(rule.id))}
+            onClick={async () => {
+              await dispatch(pauseRecurrence(rule.id));
+              void dispatch(fetchSubscriptionsSummary());
+            }}
           >
             <FontAwesomeIcon icon={faPause} aria-hidden="true" />
           </S.GhostIconButton>
@@ -160,7 +181,10 @@ const RecurrencesTab = () => {
             disabled={busy}
             aria-label={`Reativar ${rule.title}`}
             title="Reativar recorrência"
-            onClick={() => dispatch(resumeRecurrence(rule.id))}
+            onClick={async () => {
+              await dispatch(resumeRecurrence(rule.id));
+              void dispatch(fetchSubscriptionsSummary());
+            }}
           >
             <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
           </S.GhostIconButton>
@@ -173,7 +197,10 @@ const RecurrencesTab = () => {
             disabled={busy}
             aria-label={`Cancelar ${rule.title}`}
             title="Cancelar recorrência"
-            onClick={() => dispatch(cancelRecurrence(rule.id))}
+            onClick={async () => {
+              await dispatch(cancelRecurrence(rule.id));
+              void dispatch(fetchSubscriptionsSummary());
+            }}
           >
             <FontAwesomeIcon icon={faBan} aria-hidden="true" />
           </S.GhostIconButton>
@@ -193,6 +220,27 @@ const RecurrencesTab = () => {
           </S.PrimaryActionButton>
         )}
       </S.PanelHeader>
+
+      {!isFailed && subscriptionsSummary && subscriptionsSummary.activeCount > 0 && (
+        <C.SubscriptionsKpiGrid aria-label="Resumo de assinaturas">
+          <C.KpiMiniCard>
+            <C.MetricLabel>Custo Mensal (Assinaturas)</C.MetricLabel>
+            <C.MetricValue $tone="expense">
+              {formatMoney(subscriptionsSummary.monthlyTotal)}
+            </C.MetricValue>
+          </C.KpiMiniCard>
+          <C.KpiMiniCard>
+            <C.MetricLabel>Custo Anualizado</C.MetricLabel>
+            <C.MetricValue $tone="expense">
+              {formatMoney(subscriptionsSummary.annualizedTotal)}
+            </C.MetricValue>
+          </C.KpiMiniCard>
+          <C.KpiMiniCard>
+            <C.MetricLabel>Assinaturas Ativas</C.MetricLabel>
+            <C.MetricValue>{subscriptionsSummary.activeCount}</C.MetricValue>
+          </C.KpiMiniCard>
+        </C.SubscriptionsKpiGrid>
+      )}
 
       {showForm && !isFailed && (
         <S.FormPanel onSubmit={handleSubmit}>
@@ -323,6 +371,24 @@ const RecurrencesTab = () => {
                 required
               />
             </S.FieldGroup>
+
+            {type === TransactionType.Despesa && cards.length > 0 && (
+              <S.FieldGroup>
+                <S.FieldLabel htmlFor="rec-card">Meio de pagamento</S.FieldLabel>
+                <S.SelectInput
+                  id="rec-card"
+                  value={creditCardId}
+                  onChange={(e) => setCreditCardId(e.target.value)}
+                >
+                  <option value="">Carteira padrão</option>
+                  {cards.map((card) => (
+                    <option key={card.id} value={card.id}>
+                      Cartão: {card.nickname || card.name}
+                    </option>
+                  ))}
+                </S.SelectInput>
+              </S.FieldGroup>
+            )}
 
             <S.FieldGroup>
               <S.FieldLabel htmlFor="rec-autosettle">Efetivação automática</S.FieldLabel>
@@ -502,7 +568,7 @@ const RecurrencesTab = () => {
                           <S.MoneyValue
                             $tone={rule.type === TransactionType.Renda ? "income" : "expense"}
                           >
-                            {formatCurrency(rule.currentAmount)}
+                            {formatMoney(rule.currentAmount)}
                           </S.MoneyValue>
                         )}
                       </td>
@@ -556,7 +622,7 @@ const RecurrencesTab = () => {
                       <S.MoneyValue
                         $tone={rule.type === TransactionType.Renda ? "income" : "expense"}
                       >
-                        {formatCurrency(rule.currentAmount)}
+                        {formatMoney(rule.currentAmount)}
                       </S.MoneyValue>
                     )}
 

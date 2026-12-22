@@ -1,0 +1,162 @@
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import type { DespesaFormData } from "../validations/despesaSchema";
+import { TransactionType } from "../Utils/Enums/Transacao";
+import {
+  fetchBalanceSummary,
+  fetchSaldoTotal,
+  fetchTransactionsPeriod,
+  type CreateTransactionRequest,
+} from "../Store/reducers/transactions";
+import { createInstallmentPlan } from "../Store/reducers/installments";
+import {
+  createRecurrence,
+  fetchSubscriptionsSummary,
+  type RecurrenceFrequency,
+} from "../Store/reducers/recurrences";
+import { fetchCards } from "../Store/reducers/cards";
+import type { AppDispatch } from "../Store";
+import type { PaymentMethod } from "../components/FormNew/PaymentMethodPicker";
+
+export type ExpenseMode = "single" | "installment" | "recurring";
+
+interface UseExpenseSubmitParams {
+  criaTransacao: (payload: CreateTransactionRequest) => Promise<void>;
+  startDate: string | null;
+  endDate: string | null;
+  onSuccess: () => void;
+}
+
+export const useExpenseSubmit = ({
+  criaTransacao,
+  startDate,
+  endDate,
+  onSuccess,
+}: UseExpenseSubmitParams) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refreshAfterMutation = (creditCardId?: string) => {
+    if (startDate && endDate) {
+      void dispatch(
+        fetchTransactionsPeriod({ startDate, endDate, silent: true }),
+      );
+    }
+    void dispatch(fetchSaldoTotal());
+    void dispatch(fetchBalanceSummary());
+    if (creditCardId) {
+      void dispatch(fetchCards());
+    }
+  };
+
+  const submitExpense = async (params: {
+    data: DespesaFormData;
+    paymentMethod: PaymentMethod;
+    selectedCardId: string;
+    expenseMode: ExpenseMode;
+    status: number;
+    frequency: RecurrenceFrequency;
+    billingDay: string;
+  }) => {
+    const {
+      data,
+      paymentMethod,
+      selectedCardId,
+      expenseMode,
+      status,
+      frequency,
+      billingDay,
+    } = params;
+
+    setError(null);
+
+    if (paymentMethod === "card" && !selectedCardId) {
+      setError("Selecione um cartão de crédito ativo.");
+      return;
+    }
+
+    const creditCardId = paymentMethod === "card" ? selectedCardId : undefined;
+
+    if (expenseMode === "installment") {
+      const totalInstallments = Number(data.parcelas);
+      if (!totalInstallments || totalInstallments < 2) {
+        setError("Informe pelo menos 2 parcelas.");
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        const res = await dispatch(
+          createInstallmentPlan({
+            description: data.description,
+            totalAmount: data.amount,
+            totalInstallments,
+            categoryId: data.categoryId,
+            startDate: data.transactionDate,
+            creditCardId: creditCardId ?? null,
+            firstInstallmentStatus: creditCardId ? 1 : status,
+          }),
+        );
+
+        if (createInstallmentPlan.fulfilled.match(res)) {
+          refreshAfterMutation(creditCardId);
+          onSuccess();
+        } else {
+          setError(res.payload ?? "Erro ao criar parcelamento.");
+        }
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    if (expenseMode === "recurring") {
+      setSubmitting(true);
+      try {
+        const res = await dispatch(
+          createRecurrence({
+            type: TransactionType.Despesa,
+            title: data.description,
+            amount: data.amount,
+            frequency,
+            dayRule: 0,
+            billingDay: Number(billingDay) || 10,
+            autoSettle: Boolean(creditCardId) || status === 1,
+            categoryId: data.categoryId,
+            creditCardId: creditCardId ?? null,
+            startDate: data.transactionDate,
+          }),
+        );
+
+        if (createRecurrence.fulfilled.match(res)) {
+          void dispatch(fetchSubscriptionsSummary());
+          refreshAfterMutation(creditCardId);
+          onSuccess();
+        } else {
+          setError(res.payload ?? "Erro ao criar recorrência.");
+        }
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    const payload: CreateTransactionRequest = {
+      ...data,
+      type: TransactionType.Despesa,
+      isRecurring: false,
+      parcelas: undefined,
+      creditCardId,
+      status: creditCardId ? 1 : status,
+    };
+
+    await criaTransacao(payload);
+    if (creditCardId) {
+      void dispatch(fetchCards());
+    }
+    onSuccess();
+  };
+
+  return { submitExpense, submitting, error, clearError: () => setError(null) };
+};

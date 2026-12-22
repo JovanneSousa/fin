@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Button from "../Button";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -12,14 +13,29 @@ import { StyledIconForm } from "../Formulario/styles";
 import type { ChildrenFormProps } from ".";
 import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
-import { TransactionType } from "../../Utils/Enums/Transacao";
-import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
+import type { RecurrenceFrequency } from "../../Store/reducers/recurrences";
+import {
+  useExpenseSubmit,
+  type ExpenseMode,
+} from "../../Hooks/useExpenseSubmit";
+import PaymentMethodPicker, {
+  type PaymentMethod,
+} from "./PaymentMethodPicker";
+import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
 
 const FormDespesa = ({ size }: ChildrenFormProps) => {
   const {
     categorias: { despesa },
     transacaoCreate: { criaTransacao },
+    itemsPeriodo: { startDate, endDate },
   } = useTransactions();
+
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("wallet");
+  const [selectedCardId, setSelectedCardId] = useState("");
+  const [expenseMode, setExpenseMode] = useState<ExpenseMode>("single");
+  const [status, setStatus] = useState<number>(1);
+  const [frequency, setFrequency] = useState<RecurrenceFrequency>(2);
+  const [billingDay, setBillingDay] = useState("10");
 
   const {
     register,
@@ -27,78 +43,217 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
     formState: { errors },
     reset,
     setValue,
-    watch,
   } = useForm({
     resolver: yupResolver(despesaSchema),
     defaultValues: {
       transactionDate: obterDataHojeLocal(),
+      isRecurring: false,
     },
   });
 
-  const onSubmit = (data: DespesaFormData) => {
-    const payload: CreateTransactionRequest = {
-      ...data,
-      type: TransactionType.Despesa,
-      parcelas: data.isRecurring ? data.parcelas : undefined,
-    };
-    criaTransacao(payload).then(() => {
-      reset();
-      setValue("transactionDate", obterDataHojeLocal());
+  const resetFormState = () => {
+    reset({
+      transactionDate: obterDataHojeLocal(),
+      isRecurring: false,
     });
+    setExpenseMode("single");
   };
 
-  const isParcelado = watch("isRecurring");
+  const { submitExpense, submitting, error, clearError } = useExpenseSubmit({
+    criaTransacao,
+    startDate,
+    endDate,
+    onSuccess: resetFormState,
+  });
+
+  const handleModeChange = (mode: ExpenseMode) => {
+    setExpenseMode(mode);
+    clearError();
+    setValue("isRecurring", mode === "installment");
+  };
+
+  const onSubmit = (data: DespesaFormData) =>
+    submitExpense({
+      data,
+      paymentMethod,
+      selectedCardId,
+      expenseMode,
+      status,
+      frequency,
+      billingDay,
+    });
+
+  const showWalletStatus =
+    paymentMethod === "wallet" && expenseMode !== "recurring";
 
   return (
     <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
-      <div className="input-wrapper">
+      <PaymentMethodPicker
+        size={size}
+        paymentMethod={paymentMethod}
+        selectedCardId={selectedCardId}
+        onMethodChange={(method) => {
+          setPaymentMethod(method);
+          clearError();
+        }}
+        onCardChange={setSelectedCardId}
+      />
+
+      <div className="input-wrapper has-icon">
         <label htmlFor="descript">Descrição</label>
         <input id="descript" type="text" {...register("description")} />
         <StyledIconForm size={size} icon={faNewspaper} />
         <span>{errors.description?.message}</span>
       </div>
-      <div className="input-wrapper">
-        <label htmlFor="value">Valor</label>
-        <input
-          id="value"
-          className="tabular-nums"
-          type="text"
-          {...register("amount")}
-        />
-        <StyledIconForm size={size} icon={faCalculator} />
-        <span>{errors.amount?.message}</span>
-      </div>
-      <div className="input-wrapper">
-        <label htmlFor="cat-despesa">Categoria</label>
-        <select id="cat-despesa" {...register("categoryId")}>
-          <option value="">Selecione uma categoria</option>
-          {despesa.map((des) => (
-            <option key={des.id} value={des.id}>
-              {des.name}
-            </option>
-          ))}
-        </select>
-        <StyledIconForm size={size} icon={faTags} />
-        <span>{errors.categoryId?.message}</span>
-      </div>
-      <div className="input-wrapper">
-        <label htmlFor="date">Data</label>
-        <input id="date" type="date" {...register("transactionDate")} />
-        <span>{errors.transactionDate?.message}</span>
-      </div>
-      <div className={`container-check ${isParcelado ? "open" : ""}`}>
-        <div className="input-check">
-          <input id="recurrency" type="checkbox" {...register("isRecurring")} />
-          <label htmlFor="recurrency">Despesa Parcelada</label>
-          <span>{errors.isRecurring?.message}</span>
+
+      <InlineFieldRow>
+        <div className="input-wrapper has-icon">
+          <label htmlFor="value">Valor</label>
+          <input
+            id="value"
+            className="tabular-nums"
+            type="text"
+            {...register("amount")}
+          />
+          <StyledIconForm size={size} icon={faCalculator} />
+          <span>{errors.amount?.message}</span>
         </div>
-        <div className={`parcelas ${isParcelado ? "open" : ""}`}>
+
+        <div className="input-wrapper has-icon">
+          <label htmlFor="cat-despesa">Categoria</label>
+          <select id="cat-despesa" {...register("categoryId")}>
+            <option value="">Selecione uma categoria</option>
+            {despesa.map((des) => (
+              <option key={des.id} value={des.id}>
+                {des.name}
+              </option>
+            ))}
+          </select>
+          <StyledIconForm size={size} icon={faTags} />
+          <span>{errors.categoryId?.message}</span>
+        </div>
+      </InlineFieldRow>
+
+      {showWalletStatus ? (
+        <InlineFieldRow>
+          <div className="input-wrapper">
+            <label htmlFor="date">Data</label>
+            <input id="date" type="date" {...register("transactionDate")} />
+            <span>{errors.transactionDate?.message}</span>
+          </div>
+
+          <div className="input-wrapper">
+            <label htmlFor="expense-status">Status</label>
+            <select
+              id="expense-status"
+              value={status}
+              onChange={(e) => setStatus(Number(e.target.value))}
+            >
+              <option value={1}>Efetivada</option>
+              <option value={0}>Pendente</option>
+            </select>
+          </div>
+        </InlineFieldRow>
+      ) : (
+        <div className="input-wrapper">
+          <label htmlFor="date">Data</label>
+          <input id="date" type="date" {...register("transactionDate")} />
+          <span>{errors.transactionDate?.message}</span>
+        </div>
+      )}
+
+      <div className="input-wrapper">
+        <label>Forma de lançamento</label>
+        <SegmentedGroup role="radiogroup" aria-label="Forma de lançamento">
+          <SegmentedOption
+            type="button"
+            role="radio"
+            aria-checked={expenseMode === "single"}
+            $active={expenseMode === "single"}
+            onClick={() => handleModeChange("single")}
+          >
+            À vista
+          </SegmentedOption>
+          <SegmentedOption
+            type="button"
+            role="radio"
+            aria-checked={expenseMode === "installment"}
+            $active={expenseMode === "installment"}
+            onClick={() => handleModeChange("installment")}
+          >
+            Parcelado
+          </SegmentedOption>
+          <SegmentedOption
+            type="button"
+            role="radio"
+            aria-checked={expenseMode === "recurring"}
+            $active={expenseMode === "recurring"}
+            onClick={() => handleModeChange("recurring")}
+          >
+            Recorrente
+          </SegmentedOption>
+        </SegmentedGroup>
+      </div>
+
+      {expenseMode === "installment" && (
+        <div className="input-wrapper">
           <label htmlFor="parc">Quantidade de parcelas</label>
-          <input type="number" id="parc" {...register("parcelas")} />
+          <input
+            type="number"
+            id="parc"
+            min={2}
+            max={120}
+            {...register("parcelas")}
+          />
           <span>{errors.parcelas?.message}</span>
         </div>
-      </div>
-      <Button padding="small" variant="primary" type="submit">
+      )}
+
+      {expenseMode === "recurring" && (
+        <InlineFieldRow>
+          <div className="input-wrapper">
+            <label htmlFor="exp-rec-freq">Frequência</label>
+            <select
+              id="exp-rec-freq"
+              value={frequency}
+              onChange={(e) =>
+                setFrequency(Number(e.target.value) as RecurrenceFrequency)
+              }
+            >
+              <option value={0}>Semanal</option>
+              <option value={1}>Quinzenal</option>
+              <option value={2}>Mensal</option>
+              <option value={3}>Trimestral</option>
+              <option value={4}>Semestral</option>
+              <option value={5}>Anual</option>
+            </select>
+          </div>
+          <div className="input-wrapper">
+            <label htmlFor="exp-rec-day">Dia da cobrança</label>
+            <input
+              id="exp-rec-day"
+              type="number"
+              min={1}
+              max={31}
+              value={billingDay}
+              onChange={(e) => setBillingDay(e.target.value)}
+            />
+          </div>
+        </InlineFieldRow>
+      )}
+
+      {error && (
+        <div className="input-wrapper">
+          <span>{error}</span>
+        </div>
+      )}
+
+      <Button
+        padding="small"
+        variant="primary"
+        type="submit"
+        disabled={submitting}
+      >
         Adicionar Transação
       </Button>
     </Formulario>

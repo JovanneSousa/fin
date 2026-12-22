@@ -17,7 +17,7 @@ export const GraficoRoscaContainer = styled(ChartCard)`
       width: auto;
       margin: 0;
       padding: var(--space-1) var(--space-3);
-      font-size: 13px;
+      font-size: var(--fs-sm);
       border-radius: var(--radius-sm);
     }
   }
@@ -59,7 +59,7 @@ export const GraficoRoscaContainer = styled(ChartCard)`
       justify-content: space-between;
       align-items: center;
       gap: var(--space-2);
-      font-size: 14px;
+      font-size: var(--fs-md);
 
       .cat-name-group {
         display: flex;
@@ -88,7 +88,7 @@ export const GraficoRoscaContainer = styled(ChartCard)`
       }
 
       @media (max-width: ${breakpoints.tablet}) {
-        font-size: 12px;
+        font-size: var(--fs-xs);
         gap: var(--space-1);
       }
     }

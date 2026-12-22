@@ -10,7 +10,15 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Transacao } from "../../Store/reducers/transactions";
-import { RowActionButton, RowMenuItem, RowMenuPopover } from "./styles";
+import useIsMobile from "../../Hooks/useIsMobile";
+import {
+  RowActionButton,
+  RowMenuItem,
+  RowMenuPopover,
+  RowSheetBackdrop,
+  RowSheetHeader,
+  RowSheetPanel,
+} from "./styles";
 
 interface TransactionRowActionsProps {
   item: Transacao;
@@ -31,17 +39,26 @@ const TransactionRowActions = ({
   onEdit,
   onDelete,
 }: TransactionRowActionsProps) => {
+  const isMobile = useIsMobile();
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const isOpen = menuStyle !== null;
+  const isOpen = isMobile ? sheetOpen : menuStyle !== null;
   const canRefund =
     item.type === TransactionType.Despesa && (item.nature ?? 1) === 1;
 
-  const close = () => setMenuStyle(null);
+  const close = () => {
+    setMenuStyle(null);
+    setSheetOpen(false);
+  };
 
   const toggle = () => {
     if (isOpen) return close();
+    if (isMobile) {
+      setSheetOpen(true);
+      return;
+    }
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const right = window.innerWidth - rect.right;
@@ -57,6 +74,7 @@ const TransactionRowActions = ({
   useEffect(() => {
     if (!isOpen) return;
     const onPointerDown = (e: MouseEvent) => {
+      if (isMobile) return;
       const target = e.target as Node;
       if (
         menuRef.current?.contains(target) ||
@@ -68,10 +86,13 @@ const TransactionRowActions = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuStyle(null);
+        setSheetOpen(false);
         triggerRef.current?.focus();
       }
     };
-    const onViewportChange = () => setMenuStyle(null);
+    const onViewportChange = () => {
+      if (!isMobile) setMenuStyle(null);
+    };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onViewportChange);
@@ -82,16 +103,59 @@ const TransactionRowActions = ({
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
     };
-  }, [isOpen]);
+  }, [isOpen, isMobile]);
 
   const run = (action: () => void) => {
     close();
     action();
   };
 
+  const menuItems = (
+    <>
+      {isMobile && item.status === 0 && (
+        <RowMenuItem
+          type="button"
+          role="menuitem"
+          disabled={settling}
+          onClick={() => run(() => onSettle(item))}
+        >
+          <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
+          Dar baixa
+        </RowMenuItem>
+      )}
+      <RowMenuItem
+        type="button"
+        role="menuitem"
+        onClick={() => run(() => onEdit(item.id!))}
+      >
+        <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
+        Editar
+      </RowMenuItem>
+      {canRefund && (
+        <RowMenuItem
+          type="button"
+          role="menuitem"
+          onClick={() => run(() => onRefund(item))}
+        >
+          <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
+          Estornar
+        </RowMenuItem>
+      )}
+      <RowMenuItem
+        type="button"
+        role="menuitem"
+        $danger
+        onClick={() => run(() => onDelete(item))}
+      >
+        <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+        Excluir
+      </RowMenuItem>
+    </>
+  );
+
   return (
     <div className="button-container row-actions">
-      {item.status === 0 && (
+      {!isMobile && item.status === 0 && (
         <RowActionButton
           type="button"
           $tone="settle"
@@ -118,40 +182,29 @@ const TransactionRowActions = ({
 
       {isOpen &&
         createPortal(
-          <RowMenuPopover
-            ref={menuRef}
-            role="menu"
-            aria-label={`Ações de ${item.titulo}`}
-            style={menuStyle ?? undefined}
-          >
-            <RowMenuItem
-              type="button"
-              role="menuitem"
-              onClick={() => run(() => onEdit(item.id!))}
-            >
-              <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
-              Editar
-            </RowMenuItem>
-            {canRefund && (
-              <RowMenuItem
-                type="button"
-                role="menuitem"
-                onClick={() => run(() => onRefund(item))}
+          isMobile ? (
+            <RowSheetBackdrop onClick={close}>
+              <RowSheetPanel
+                ref={menuRef}
+                role="menu"
+                aria-label={`Ações de ${item.titulo}`}
+                onClick={(e) => e.stopPropagation()}
               >
-                <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
-                Estornar
-              </RowMenuItem>
-            )}
-            <RowMenuItem
-              type="button"
-              role="menuitem"
-              $danger
-              onClick={() => run(() => onDelete(item))}
+                <div className="sheet-handle" aria-hidden="true" />
+                <RowSheetHeader>{item.titulo}</RowSheetHeader>
+                {menuItems}
+              </RowSheetPanel>
+            </RowSheetBackdrop>
+          ) : (
+            <RowMenuPopover
+              ref={menuRef}
+              role="menu"
+              aria-label={`Ações de ${item.titulo}`}
+              style={menuStyle ?? undefined}
             >
-              <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-              Excluir
-            </RowMenuItem>
-          </RowMenuPopover>,
+              {menuItems}
+            </RowMenuPopover>
+          ),
           document.body,
         )}
     </div>

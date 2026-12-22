@@ -535,8 +535,52 @@ export const RowMenuItem = styled.button<{ $danger?: boolean }>`
   }
 
   @media (max-width: ${breakpoints.tablet}) {
-    min-height: 44px;
+    min-height: 48px;
   }
+`;
+
+export const RowSheetBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background-color: var(--overlay-backdrop);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+`;
+
+export const RowSheetPanel = styled.div`
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-3) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-strong);
+    margin: 0 auto var(--space-2);
+  }
+`;
+
+export const RowSheetHeader = styled.div`
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 export const TxMetaBadges = styled.div`

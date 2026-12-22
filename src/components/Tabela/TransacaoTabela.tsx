@@ -49,7 +49,7 @@ interface ColunaTabela {
 
 const TransacaoTabela = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { formatMoney } = usePrivacy();
+  const { formatMoney, hideValues } = usePrivacy();
   const [isFilterActive, setIsFilterActive] = useState(false);
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<Transacao | null>(null);
@@ -297,6 +297,10 @@ const TransacaoTabela = () => {
         <td
           className={`tabular-nums ${item.type == TransactionType.Despesa && item.nature !== 5 ? "despesa" : "receita"}`}
         >
+          {!hideValues &&
+            (item.type == TransactionType.Despesa && item.nature !== 5
+              ? "−"
+              : "+")}
           {formatMoney(item.valor)}
         </td>
         <td>
@@ -362,7 +366,7 @@ const TransacaoTabela = () => {
               <MobileTxDay className="tabular-nums">
                 <span>{grupo.label}</span>
                 <span>
-                  {grupo.saldo < 0 ? "−" : "+"}
+                  {!hideValues && (grupo.saldo < 0 ? "−" : "+")}
                   {formatMoney(Math.abs(grupo.saldo))}
                 </span>
               </MobileTxDay>
@@ -386,7 +390,7 @@ const TransacaoTabela = () => {
                   <span
                     className={`tx-value tabular-nums ${isIncomeItem(item) ? "receita" : "despesa"}`}
                   >
-                    {isIncomeItem(item) ? "+" : "−"}
+                    {!hideValues && (isIncomeItem(item) ? "+" : "−")}
                     {formatMoney(item.valor)}
                   </span>
                   <TransactionRowActions

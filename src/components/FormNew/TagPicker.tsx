@@ -94,6 +94,8 @@ const TagPicker = ({
             type="button"
             variant="secondary"
             padding="small"
+            aria-label="Adicionar nova tag"
+            title="Adicionar nova tag"
             onClick={handleQuickAdd}
           >
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />

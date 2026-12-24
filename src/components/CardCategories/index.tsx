@@ -7,6 +7,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { CardIconBadge, CardStyled } from "./styles";
 import { tiposCard } from "../../Utils";
+import {
+  TransactionNature,
+  TransactionStatus,
+  TransactionType,
+} from "../../Utils/Enums/Transacao";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { cardConfig } from "./CardConfig";
 import useTransactions from "../../Hooks/useTransactions";
@@ -45,8 +50,19 @@ const CardCategories = ({ type }: CardProps) => {
     let despesa = 0;
 
     for (const item of items) {
-      if (item.type === 0) receita += item.valor;
-      if (item.type === 1) despesa += item.valor;
+      if (item.status === TransactionStatus.Cancelled) continue;
+      if (
+        item.nature === TransactionNature.Transfer ||
+        item.nature === TransactionNature.InvoiceSettlement
+      ) {
+        continue;
+      }
+      if (item.nature === TransactionNature.Refund) {
+        despesa -= item.valor;
+        continue;
+      }
+      if (item.type === TransactionType.Renda) receita += item.valor;
+      if (item.type === TransactionType.Despesa) despesa += item.valor;
     }
 
     if (type === tiposCard.saldoAtual) return saldoTotal ?? 0;

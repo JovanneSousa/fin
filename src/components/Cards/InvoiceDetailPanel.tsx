@@ -26,10 +26,10 @@ import {
 } from "../../Store/reducers/transactions";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
-import { formatarDataISO } from "../../Utils/Datas";
+import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
-import InvoicePaymentsSection, { toUtcNoonIso } from "./InvoicePaymentsSection";
+import InvoicePaymentsSection from "./InvoicePaymentsSection";
 import * as C from "./styles";
 
 const invoiceStatusLabel = (status: number) => {

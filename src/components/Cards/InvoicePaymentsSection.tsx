@@ -9,7 +9,7 @@ import {
 } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
-import { formatarDataISO } from "../../Utils/Datas";
+import { toDateInputValue, toUtcNoonIso } from "../../Utils/Datas";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as C from "./styles";
 
@@ -19,12 +19,6 @@ export interface InvoicePaymentRecord {
   amount: number;
   paidAt: string;
 }
-
-export const toUtcNoonIso = (dateInput: string): string | undefined =>
-  dateInput ? `${dateInput}T12:00:00Z` : undefined;
-
-export const toDateInputValue = (iso?: string): string =>
-  iso ? iso.slice(0, 10) : formatarDataISO(new Date());
 
 interface InvoicePaymentsSectionProps {
   invoiceId: string;

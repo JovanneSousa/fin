@@ -26,8 +26,10 @@ import {
 } from "../../Store/reducers/transactions";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
+import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
+import InvoicePaymentsSection from "./InvoicePaymentsSection";
 import * as C from "./styles";
 
 const invoiceStatusLabel = (status: number) => {
@@ -68,6 +70,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   );
 
   const [payAmount, setPayAmount] = useState("");
+  const [payDate, setPayDate] = useState(() => formatarDataISO(new Date()));
   const [showRefundForm, setShowRefundForm] = useState(false);
   const [refundDesc, setRefundDesc] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
@@ -84,6 +87,16 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     Boolean(activeCard.currentInvoiceCompetence) &&
     (selectedInvoice?.competence ?? "") > (activeCard.currentInvoiceCompetence ?? "");
 
+  const refreshAfterPaymentChange = () => {
+    dispatch(fetchCards());
+    dispatch(fetchSaldoTotal());
+    dispatch(fetchBalanceSummary());
+    if (startDate && endDate) {
+      dispatch(fetchTransactionsPeriod({ startDate, endDate, silent: true }));
+    }
+    dispatch(fetchCardTimeline(activeCard.id));
+  };
+
   const handlePay = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedInvoice?.id) return;
@@ -91,17 +104,16 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     if (parsed <= 0) return;
 
     const result = await dispatch(
-      payInvoice({ invoiceId: selectedInvoice.id, amount: parsed }),
+      payInvoice({
+        invoiceId: selectedInvoice.id,
+        amount: parsed,
+        paymentDate: toUtcNoonIso(payDate),
+      }),
     );
     if (payInvoice.fulfilled.match(result)) {
       setPayAmount("");
-      dispatch(fetchCards());
-      dispatch(fetchSaldoTotal());
-      dispatch(fetchBalanceSummary());
-      if (startDate && endDate) {
-        dispatch(fetchTransactionsPeriod({ startDate, endDate, silent: true }));
-      }
-      dispatch(fetchCardTimeline(activeCard.id));
+      setPayDate(formatarDataISO(new Date()));
+      refreshAfterPaymentChange();
     }
   };
 
@@ -245,6 +257,19 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 />
               </Shared.FieldGroup>
 
+              <Shared.FieldGroup>
+                <Shared.FieldLabel htmlFor="invoice-pay-date">
+                  Data do pagamento
+                </Shared.FieldLabel>
+                <Shared.TextInput
+                  id="invoice-pay-date"
+                  type="date"
+                  value={payDate}
+                  onChange={(e) => setPayDate(e.target.value)}
+                  required
+                />
+              </Shared.FieldGroup>
+
               <Shared.PrimaryActionButton type="submit" disabled={actionLoading}>
                 <FontAwesomeIcon
                   icon={actionLoading ? faSpinner : faCheck}
@@ -280,6 +305,17 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 </Shared.SecondaryActionButton>
               )}
             </C.PayBar>
+          )}
+
+          {selectedInvoice.id && (
+            <InvoicePaymentsSection
+              key={selectedInvoice.id}
+              invoiceId={selectedInvoice.id}
+              remainingBalance={selectedInvoice.remainingBalance}
+              payments={selectedInvoice.payments}
+              actionLoading={actionLoading}
+              onPaymentChanged={refreshAfterPaymentChange}
+            />
           )}
 
           {showRefundForm && selectedInvoice.id && (

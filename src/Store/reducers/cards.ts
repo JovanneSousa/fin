@@ -214,13 +214,13 @@ export const fetchInvoiceByCompetence = createAsyncThunk<
 
 export const payInvoice = createAsyncThunk<
   InvoiceDetail,
-  { invoiceId: string; amount: number; walletId?: string },
+  { invoiceId: string; amount: number; walletId?: string; paymentDate?: string },
   { rejectValue: string }
->("cards/payInvoice", async ({ invoiceId, amount, walletId }, { rejectWithValue }) => {
+>("cards/payInvoice", async ({ invoiceId, amount, walletId, paymentDate }, { rejectWithValue }) => {
   try {
     const response = await api.post<{ success: boolean; data: InvoiceDetail }>(
       `api/invoices/${invoiceId}/pay`,
-      { amount, walletId },
+      { amount, walletId, paymentDate },
     );
     return response.data.data;
   } catch (error) {
@@ -228,6 +228,56 @@ export const payInvoice = createAsyncThunk<
       return rejectWithValue(error.response?.data?.errors?.[0] ?? "Erro ao pagar fatura");
     }
     return rejectWithValue("Erro ao pagar fatura");
+  }
+});
+
+export const updateInvoicePayment = createAsyncThunk<
+  InvoiceDetail,
+  {
+    invoiceId: string;
+    paymentId: string;
+    amount: number;
+    paymentDate?: string;
+    walletId?: string;
+  },
+  { rejectValue: string }
+>(
+  "cards/updateInvoicePayment",
+  async ({ invoiceId, paymentId, amount, paymentDate, walletId }, { rejectWithValue }) => {
+    try {
+      const response = await api.put<{ success: boolean; data: InvoiceDetail }>(
+        `api/invoices/${invoiceId}/payments/${paymentId}`,
+        { amount, paymentDate, walletId },
+      );
+      return response.data.data;
+    } catch (error) {
+      if (axios.isAxiosError<ErrorResponse>(error)) {
+        return rejectWithValue(
+          error.response?.data?.errors?.[0] ?? "Erro ao atualizar pagamento da fatura",
+        );
+      }
+      return rejectWithValue("Erro ao atualizar pagamento da fatura");
+    }
+  },
+);
+
+export const cancelInvoicePayment = createAsyncThunk<
+  InvoiceDetail,
+  { invoiceId: string; paymentId: string },
+  { rejectValue: string }
+>("cards/cancelInvoicePayment", async ({ invoiceId, paymentId }, { rejectWithValue }) => {
+  try {
+    const response = await api.delete<{ success: boolean; data: InvoiceDetail }>(
+      `api/invoices/${invoiceId}/payments/${paymentId}`,
+    );
+    return response.data.data;
+  } catch (error) {
+    if (axios.isAxiosError<ErrorResponse>(error)) {
+      return rejectWithValue(
+        error.response?.data?.errors?.[0] ?? "Erro ao cancelar pagamento da fatura",
+      );
+    }
+    return rejectWithValue("Erro ao cancelar pagamento da fatura");
   }
 });
 
@@ -382,6 +432,30 @@ const cardsSlice = createSlice({
       .addCase(payInvoice.rejected, (state, action) => {
         state.actionLoading = false;
         state.actionError = action.payload ?? "Erro ao pagar fatura";
+      })
+      .addCase(updateInvoicePayment.pending, (state) => {
+        state.actionLoading = true;
+        state.actionError = null;
+      })
+      .addCase(updateInvoicePayment.fulfilled, (state, action) => {
+        state.actionLoading = false;
+        state.selectedInvoice = action.payload;
+      })
+      .addCase(updateInvoicePayment.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.actionError = action.payload ?? "Erro ao atualizar pagamento da fatura";
+      })
+      .addCase(cancelInvoicePayment.pending, (state) => {
+        state.actionLoading = true;
+        state.actionError = null;
+      })
+      .addCase(cancelInvoicePayment.fulfilled, (state, action) => {
+        state.actionLoading = false;
+        state.selectedInvoice = action.payload;
+      })
+      .addCase(cancelInvoicePayment.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.actionError = action.payload ?? "Erro ao cancelar pagamento da fatura";
       })
       .addCase(carryOverInvoice.pending, (state) => {
         state.actionLoading = true;

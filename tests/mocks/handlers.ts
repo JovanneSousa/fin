@@ -522,8 +522,9 @@ export const handlers = [
   ),
 
   http.post(`${API_URL}/api/invoices/:id/pay`, async ({ params, request }) => {
-    const body = (await request.json()) as { amount: number };
+    const body = (await request.json()) as { amount: number; paymentDate?: string };
     const remaining = Math.max(0, 300 - body.amount);
+    const paidAt = body.paymentDate ?? "2026-12-17T12:00:00Z";
     return HttpResponse.json({
       success: true,
       data: {
@@ -541,8 +542,71 @@ export const handlers = [
         remainingBalance: remaining,
         byCategory: [],
         items: [],
-        payments: [],
+        payments: [
+          {
+            id: "pay-1",
+            walletId: "wallet-1",
+            amount: body.amount,
+            paidAt,
+          },
+        ],
       },
     });
   }),
+
+  http.put(`${API_URL}/api/invoices/:id/payments/:paymentId`, async ({ params, request }) => {
+    const body = (await request.json()) as { amount: number; paymentDate?: string };
+    const remaining = Math.max(0, 300 - body.amount);
+    const paidAt = body.paymentDate ?? "2026-12-18T12:00:00Z";
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        creditCardId: "card-1",
+        creditCardName: "Nubank",
+        competence: "2026-12",
+        closingDate: "2026-12-10T00:00:00Z",
+        dueDate: "2026-12-17T00:00:00Z",
+        status: remaining === 0 ? 2 : 3,
+        totalAmount: 300,
+        carriedOverAmount: 0,
+        netDueAmount: 300,
+        paidAmount: body.amount,
+        remainingBalance: remaining,
+        byCategory: [],
+        items: [],
+        payments: [
+          {
+            id: String(params.paymentId),
+            walletId: "wallet-1",
+            amount: body.amount,
+            paidAt,
+          },
+        ],
+      },
+    });
+  }),
+
+  http.delete(`${API_URL}/api/invoices/:id/payments/:paymentId`, ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        creditCardId: "card-1",
+        creditCardName: "Nubank",
+        competence: "2026-12",
+        closingDate: "2026-12-10T00:00:00Z",
+        dueDate: "2026-12-17T00:00:00Z",
+        status: 0,
+        totalAmount: 300,
+        carriedOverAmount: 0,
+        netDueAmount: 300,
+        paidAmount: 0,
+        remainingBalance: 300,
+        byCategory: [],
+        items: [],
+        payments: [],
+      },
+    }),
+  ),
 ];

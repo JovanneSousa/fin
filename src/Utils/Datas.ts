@@ -26,6 +26,12 @@ export const subtraiMeses = (data: Date, qtd: number): Date =>
 export const extrairDataISO = (dataMovimentacao: string): string =>
   dataMovimentacao.split("T")[0];
 
+export const toUtcNoonIso = (dateInput: string): string | undefined =>
+  dateInput ? `${dateInput}T12:00:00Z` : undefined;
+
+export const toDateInputValue = (iso?: string): string =>
+  iso ? extrairDataISO(iso) : obterDataHojeLocal();
+
 export const estaNoPeriodo = (
   dataMovimentacao: string,
   startDate: string | null,

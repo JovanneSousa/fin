@@ -32,11 +32,11 @@ Regras TypeScript estritas: `strict: true`, `noUnusedLocals: true`, `noUnusedPar
 ```text
 src/
 ├── App.tsx                       # ThemeProvider + PrivacyProvider + FormNewProvider + GlobalStyle + BrowserRouter
-├── routes/                       # PrivateRoute + rotas (/dashboard, /transacoes, /cartoes, /categorias, /relatorios, /auth/callback, /logout/callback)
-├── pages/                        # MainPage, TransacaoPage, CardsPage, CategoriaPage, ReportsPage, AuthPage, AuthCallbackPage, LogoutCallbackPage
+├── routes/                       # PrivateRoute + rotas (/dashboard, /transacoes, /carteiras, /cartoes, /categorias, /relatorios, /auth/callback, /logout/callback)
+├── pages/                        # MainPage, TransacaoPage, WalletsPage, CardsPage, CategoriaPage, ReportsPage, AuthPage, AuthCallbackPage, LogoutCallbackPage
 ├── Layouts/DefaultLayout/        # Shell autenticado: Sidebar, Header (Privacy + ThemeCustomizer), Outlet, Modal global e bootstrap
 ├── Store/
-│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, installments, recurrences, cards)
+│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, installments, recurrences, cards, wallets)
 │   └── reducers/                 # Slices + thunks de cada domínio
 ├── Services/                     # api.ts (Bearer OIDC), oidcClient.ts, authStorage.ts, authRefresh.ts
 ├── Hooks/                        # useAuth, useCategory, useTransactions, useTransactionTable, useExpenseSubmit, usePaginacao, useIsMobile
@@ -46,6 +46,7 @@ src/
 ├── components/
 │   ├── FormNew/                  # FormDespesa, FormReceita, EditTransaction, FormCategoria, EditCategory, PaymentMethodPicker
 │   ├── Cards/                    # CardFormPanel, CreditCardGrid, InvoiceDetailPanel, styles
+│   ├── Wallets/                  # WalletFormPanel, WalletTransferPanel, WalletAdjustPanel, WalletReservesSection, constants, styles
 │   ├── Tabela/                   # TransacaoTabela, CategoriaTabela, TransactionRowActions, RefundTransactionModal, TopoTabela, RodapeTabelas
 │   ├── Transacoes/               # RecurrencesTab, InstallmentsTab, Phase0Styles
 │   ├── ThemeCustomizer/          # Paletas de tema + modo claro/escuro

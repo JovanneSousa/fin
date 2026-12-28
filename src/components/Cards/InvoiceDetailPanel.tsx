@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
+  faChevronLeft,
+  faChevronRight,
   faForward,
   faRotateLeft,
   faSpinner,
@@ -26,12 +28,20 @@ import {
 } from "../../Store/reducers/transactions";
 import useWallets from "../../Hooks/useWallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
-import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
+import {
+  formatarDataISO,
+  formatCompetenceShort,
+  toUtcNoonIso,
+} from "../../Utils/Datas";
+import Modal from "../ModalContainer";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import InvoicePaymentsSection from "./InvoicePaymentsSection";
 import * as C from "./styles";
+
+const TIMELINE_WINDOW_SIZE = 4;
 
 const invoiceStatusLabel = (status: number) => {
   switch (status) {
@@ -55,6 +65,7 @@ interface InvoiceDetailPanelProps {
 const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const { formatMoney, hideValues } = usePrivacy();
+  const { showSuccess, showError } = useToast();
   const {
     selectedInvoice,
     invoiceLoading,
@@ -71,9 +82,11 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   );
   const { wallets, defaultWalletId, refreshWallets } = useWallets();
 
+  const [showPayModal, setShowPayModal] = useState(false);
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(() => formatarDataISO(new Date()));
   const [payWalletId, setPayWalletId] = useState("");
+  const [timelineOffset, setTimelineOffset] = useState<number | null>(null);
 
   const effectivePayWalletId =
     payWalletId || activeCard.defaultWalletId || defaultWalletId;
@@ -81,8 +94,41 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const [refundDesc, setRefundDesc] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [refundCategoryId, setRefundCategoryId] = useState("");
-  const [selectedAnticipateIds, setSelectedAnticipateIds] = useState<string[]>([]);
+  const [selectedAnticipateIds, setSelectedAnticipateIds] = useState<string[]>(
+    [],
+  );
   const [anticipateDiscount, setAnticipateDiscount] = useState("");
+
+  const { visibleTimeline, canPrev, canNext, effectiveOffset } = useMemo(() => {
+    if (timeline.length <= TIMELINE_WINDOW_SIZE) {
+      return {
+        visibleTimeline: timeline,
+        canPrev: false,
+        canNext: false,
+        effectiveOffset: 0,
+      };
+    }
+
+    const activeIdx = timeline.findIndex(
+      (t) => t.competence === selectedInvoice?.competence,
+    );
+    const maxOffset = timeline.length - TIMELINE_WINDOW_SIZE;
+    const defaultOffset = Math.min(
+      maxOffset,
+      Math.max(0, activeIdx >= 0 ? activeIdx - 1 : 0),
+    );
+    const offset = Math.min(
+      maxOffset,
+      Math.max(0, timelineOffset ?? defaultOffset),
+    );
+
+    return {
+      visibleTimeline: timeline.slice(offset, offset + TIMELINE_WINDOW_SIZE),
+      canPrev: offset > 0,
+      canNext: offset < maxOffset,
+      effectiveOffset: offset,
+    };
+  }, [timeline, selectedInvoice?.competence, timelineOffset]);
 
   const openCurrentInvoiceId = activeCard.currentInvoiceId ?? null;
   const isViewingFutureInvoice =
@@ -91,7 +137,8 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     selectedInvoice?.id !== openCurrentInvoiceId &&
     selectedInvoice?.status === 0 &&
     Boolean(activeCard.currentInvoiceCompetence) &&
-    (selectedInvoice?.competence ?? "") > (activeCard.currentInvoiceCompetence ?? "");
+    (selectedInvoice?.competence ?? "") >
+      (activeCard.currentInvoiceCompetence ?? "");
 
   const refreshAfterPaymentChange = () => {
     dispatch(fetchCards());
@@ -107,7 +154,8 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const handlePay = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedInvoice?.id) return;
-    const parsed = Number(payAmount.replace(",", ".")) || selectedInvoice.remainingBalance;
+    const parsed =
+      Number(payAmount.replace(",", ".")) || selectedInvoice.remainingBalance;
     if (parsed <= 0) return;
 
     const result = await dispatch(
@@ -121,7 +169,23 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     if (payInvoice.fulfilled.match(result)) {
       setPayAmount("");
       setPayDate(formatarDataISO(new Date()));
+      setShowPayModal(false);
+      showSuccess("Pagamento da fatura registrado com sucesso.");
       refreshAfterPaymentChange();
+    } else if (payInvoice.rejected.match(result)) {
+      showError(result.payload ?? "Erro ao registrar pagamento da fatura.");
+    }
+  };
+
+  const handleCarryOver = async () => {
+    if (!selectedInvoice?.id) return;
+    const res = await dispatch(carryOverInvoice(selectedInvoice.id));
+    if (carryOverInvoice.fulfilled.match(res)) {
+      showSuccess("Saldo remanescente transportado para a próxima fatura.");
+      dispatch(fetchCards());
+      dispatch(fetchCardTimeline(activeCard.id));
+    } else if (carryOverInvoice.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao transportar saldo da fatura.");
     }
   };
 
@@ -129,7 +193,8 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     e.preventDefault();
     if (!selectedInvoice?.id) return;
     const parsed = Number(refundAmount.replace(",", "."));
-    if (!refundDesc.trim() || !parsed || parsed <= 0 || !refundCategoryId) return;
+    if (!refundDesc.trim() || !parsed || parsed <= 0 || !refundCategoryId)
+      return;
 
     const res = await dispatch(
       applyInvoiceRefund({
@@ -143,8 +208,11 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       setRefundDesc("");
       setRefundAmount("");
       setShowRefundForm(false);
+      showSuccess("Estorno lançado na fatura.");
       dispatch(fetchCards());
       dispatch(fetchCardTimeline(activeCard.id));
+    } else if (applyInvoiceRefund.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao lançar estorno na fatura.");
     }
   };
 
@@ -167,8 +235,11 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     if (anticipateInvoiceInstallments.fulfilled.match(res)) {
       setSelectedAnticipateIds([]);
       setAnticipateDiscount("");
+      showSuccess("Parcelas antecipadas para a fatura atual.");
       dispatch(fetchCards());
       dispatch(fetchCardTimeline(activeCard.id));
+    } else if (anticipateInvoiceInstallments.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao antecipar parcelas.");
     }
   };
 
@@ -177,37 +248,67 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       <Shared.PanelHeader>
         <Shared.PanelTitle>
           Fatura — {activeCard.nickname || activeCard.name}{" "}
-          {selectedInvoice ? `(${selectedInvoice.competence})` : ""}
+          {selectedInvoice
+            ? `(${formatCompetenceShort(selectedInvoice.competence)})`
+            : ""}
         </Shared.PanelTitle>
         {selectedInvoice && (
-          <Shared.StatusBadge $variant={invoiceStatusLabel(selectedInvoice.status).variant}>
+          <Shared.StatusBadge
+            $variant={invoiceStatusLabel(selectedInvoice.status).variant}
+          >
             {invoiceStatusLabel(selectedInvoice.status).label}
           </Shared.StatusBadge>
         )}
       </Shared.PanelHeader>
 
       {timeline.length > 0 && (
-        <C.TimelineRow aria-label="Linha do tempo de faturas">
-          {timeline.map((item) => (
-            <C.TimelinePill
-              key={item.id}
+        <C.TimelineNav aria-label="Linha do tempo de faturas">
+          {timeline.length > TIMELINE_WINDOW_SIZE && (
+            <Shared.GhostIconButton
               type="button"
-              $active={selectedInvoice?.competence === item.competence}
-              aria-pressed={selectedInvoice?.competence === item.competence}
-              onClick={() =>
-                dispatch(
-                  fetchInvoiceByCompetence({
-                    cardId: activeCard.id,
-                    competence: item.competence,
-                  }),
-                )
-              }
+              aria-label="Competências anteriores"
+              disabled={!canPrev}
+              onClick={() => setTimelineOffset(Math.max(0, effectiveOffset - 1))}
             >
-              <C.MetricLabel>{item.competence}</C.MetricLabel>
-              <C.MetricValue>{formatMoney(item.remainingBalance)}</C.MetricValue>
-            </C.TimelinePill>
-          ))}
-        </C.TimelineRow>
+              <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+            </Shared.GhostIconButton>
+          )}
+          <div className="pills-track">
+            {visibleTimeline.map((item) => (
+              <C.TimelinePill
+                key={item.id}
+                type="button"
+                $active={selectedInvoice?.competence === item.competence}
+                aria-pressed={selectedInvoice?.competence === item.competence}
+                onClick={() =>
+                  dispatch(
+                    fetchInvoiceByCompetence({
+                      cardId: activeCard.id,
+                      competence: item.competence,
+                    }),
+                  )
+                }
+              >
+                <C.MetricLabel>
+                  {formatCompetenceShort(item.competence)}
+                </C.MetricLabel>
+                <C.MetricValue>
+                  {formatMoney(item.remainingBalance)}
+                </C.MetricValue>
+              </C.TimelinePill>
+            ))}
+          </div>
+          {timeline.length > TIMELINE_WINDOW_SIZE && (
+            <Shared.GhostIconButton
+              type="button"
+              aria-label="Próximas competências"
+              disabled={!canNext}
+              onClick={() => setTimelineOffset(effectiveOffset + 1)}
+            >
+              <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+            </Shared.GhostIconButton>
+          )}
+        </C.TimelineNav>
       )}
 
       {invoiceLoading ? (
@@ -220,7 +321,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
           <C.InvoiceSummaryGrid>
             <C.MetricBlock>
               <C.MetricLabel>Total da fatura</C.MetricLabel>
-              <C.MetricValue>{formatMoney(selectedInvoice.netDueAmount)}</C.MetricValue>
+              <C.MetricValue>
+                {formatMoney(selectedInvoice.netDueAmount)}
+              </C.MetricValue>
             </C.MetricBlock>
             <C.MetricBlock>
               <C.MetricLabel>Já pago</C.MetricLabel>
@@ -244,11 +347,57 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
           </C.InvoiceSummaryGrid>
 
           {(actionError || invoiceError) && (
-            <Shared.StateBox role="alert">{actionError || invoiceError}</Shared.StateBox>
+            <Shared.StateBox role="alert">
+              {actionError || invoiceError}
+            </Shared.StateBox>
           )}
 
           {selectedInvoice.id && selectedInvoice.remainingBalance > 0 && (
-            <C.PayBar onSubmit={handlePay}>
+            <C.InvoiceActionsBar>
+              <Shared.PrimaryActionButton
+                type="button"
+                disabled={actionLoading}
+                onClick={() => setShowPayModal(true)}
+              >
+                <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
+                Pagar fatura
+              </Shared.PrimaryActionButton>
+
+              {selectedInvoice.status === 3 && (
+                <Shared.SecondaryActionButton
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => void handleCarryOver()}
+                >
+                  <FontAwesomeIcon
+                    icon={actionLoading ? faSpinner : faForward}
+                    spin={actionLoading}
+                    aria-hidden="true"
+                  />
+                  Transportar saldo restante
+                </Shared.SecondaryActionButton>
+              )}
+
+              {selectedInvoice.status !== 2 && (
+                <Shared.SecondaryActionButton
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => setShowRefundForm((prev) => !prev)}
+                >
+                  <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
+                  Lançar estorno
+                </Shared.SecondaryActionButton>
+              )}
+            </C.InvoiceActionsBar>
+          )}
+
+          <Modal
+            isOpen={showPayModal}
+            onClose={() => !actionLoading && setShowPayModal(false)}
+            title={`Pagar fatura (${formatCompetenceShort(selectedInvoice.competence)})`}
+            maxWidth="460px"
+          >
+            <C.PayModalForm onSubmit={handlePay}>
               <Shared.FieldGroup>
                 <Shared.FieldLabel htmlFor="invoice-pay-amount">
                   Valor do pagamento (total ou parcial)
@@ -259,7 +408,11 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   step="0.01"
                   min="0.01"
                   max={selectedInvoice.remainingBalance}
-                  placeholder={hideValues ? "••••" : String(selectedInvoice.remainingBalance)}
+                  placeholder={
+                    hideValues
+                      ? "••••"
+                      : String(selectedInvoice.remainingBalance)
+                  }
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
                 />
@@ -297,42 +450,28 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 </Shared.FieldGroup>
               )}
 
-              <Shared.PrimaryActionButton type="submit" disabled={actionLoading}>
-                <FontAwesomeIcon
-                  icon={actionLoading ? faSpinner : faCheck}
-                  spin={actionLoading}
-                  aria-hidden="true"
-                />
-                Pagar fatura
-              </Shared.PrimaryActionButton>
-
-              {selectedInvoice.status === 3 && (
+              <div className="modal-actions">
                 <Shared.SecondaryActionButton
                   type="button"
                   disabled={actionLoading}
-                  onClick={async () => {
-                    await dispatch(carryOverInvoice(selectedInvoice.id));
-                    dispatch(fetchCards());
-                    dispatch(fetchCardTimeline(activeCard.id));
-                  }}
+                  onClick={() => setShowPayModal(false)}
                 >
-                  <FontAwesomeIcon icon={faForward} aria-hidden="true" />
-                  Transportar saldo restante
+                  Cancelar
                 </Shared.SecondaryActionButton>
-              )}
-
-              {selectedInvoice.status !== 2 && (
-                <Shared.SecondaryActionButton
-                  type="button"
+                <Shared.PrimaryActionButton
+                  type="submit"
                   disabled={actionLoading}
-                  onClick={() => setShowRefundForm((prev) => !prev)}
                 >
-                  <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
-                  Lançar estorno
-                </Shared.SecondaryActionButton>
-              )}
-            </C.PayBar>
-          )}
+                  <FontAwesomeIcon
+                    icon={actionLoading ? faSpinner : faCheck}
+                    spin={actionLoading}
+                    aria-hidden="true"
+                  />
+                  {actionLoading ? "Pagando..." : "Confirmar pagamento"}
+                </Shared.PrimaryActionButton>
+              </div>
+            </C.PayModalForm>
+          </Modal>
 
           {selectedInvoice.id && (
             <InvoicePaymentsSection
@@ -348,7 +487,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
           {showRefundForm && selectedInvoice.id && (
             <Shared.FormPanel onSubmit={handleInvoiceRefund}>
               <Shared.FormHeader>
-                <Shared.FormHeading>Estorno / Crédito na fatura</Shared.FormHeading>
+                <Shared.FormHeading>
+                  Estorno / Crédito na fatura
+                </Shared.FormHeading>
                 <Shared.GhostIconButton
                   type="button"
                   aria-label="Fechar estorno"
@@ -359,7 +500,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
               </Shared.FormHeader>
               <Shared.FormFieldsGrid>
                 <Shared.FieldGroup>
-                  <Shared.FieldLabel htmlFor="inv-refund-desc">Descrição</Shared.FieldLabel>
+                  <Shared.FieldLabel htmlFor="inv-refund-desc">
+                    Descrição
+                  </Shared.FieldLabel>
                   <Shared.TextInput
                     id="inv-refund-desc"
                     type="text"
@@ -370,7 +513,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   />
                 </Shared.FieldGroup>
                 <Shared.FieldGroup>
-                  <Shared.FieldLabel htmlFor="inv-refund-amount">Valor (R$)</Shared.FieldLabel>
+                  <Shared.FieldLabel htmlFor="inv-refund-amount">
+                    Valor (R$)
+                  </Shared.FieldLabel>
                   <Shared.TextInput
                     id="inv-refund-amount"
                     type="number"
@@ -382,7 +527,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   />
                 </Shared.FieldGroup>
                 <Shared.FieldGroup>
-                  <Shared.FieldLabel htmlFor="inv-refund-cat">Categoria</Shared.FieldLabel>
+                  <Shared.FieldLabel htmlFor="inv-refund-cat">
+                    Categoria
+                  </Shared.FieldLabel>
                   <Shared.SelectInput
                     id="inv-refund-cat"
                     value={refundCategoryId}
@@ -399,8 +546,18 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 </Shared.FieldGroup>
               </Shared.FormFieldsGrid>
               <Shared.FormFooter>
-                <Shared.PrimaryActionButton type="submit" disabled={actionLoading}>
-                  Confirmar estorno
+                <Shared.PrimaryActionButton
+                  type="submit"
+                  disabled={actionLoading}
+                >
+                  {actionLoading ? (
+                    <>
+                      <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
+                      Confirmando...
+                    </>
+                  ) : (
+                    "Confirmar estorno"
+                  )}
                 </Shared.PrimaryActionButton>
               </Shared.FormFooter>
             </Shared.FormPanel>
@@ -431,7 +588,11 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 type="submit"
                 disabled={actionLoading || selectedAnticipateIds.length === 0}
               >
-                <FontAwesomeIcon icon={faForward} aria-hidden="true" />
+                <FontAwesomeIcon
+                  icon={actionLoading ? faSpinner : faForward}
+                  spin={actionLoading}
+                  aria-hidden="true"
+                />
                 Antecipar ({selectedAnticipateIds.length}) para fatura atual
               </Shared.PrimaryActionButton>
             </C.PayBar>
@@ -468,7 +629,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                         <Shared.ItemTitle>{item.title}</Shared.ItemTitle>
                       </td>
                       <td>
-                        <Shared.ItemSub>{item.categoryName ?? "Sem categoria"}</Shared.ItemSub>
+                        <Shared.ItemSub>
+                          {item.categoryName ?? "Sem categoria"}
+                        </Shared.ItemSub>
                       </td>
                       <td>
                         <Shared.ItemSub>
@@ -478,7 +641,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                         </Shared.ItemSub>
                       </td>
                       <td className="col-right">
-                        <Shared.MoneyValue $tone={item.nature === 5 ? "income" : "expense"}>
+                        <Shared.MoneyValue
+                          $tone={item.nature === 5 ? "income" : "expense"}
+                        >
                           {formatMoney(item.amount)}
                         </Shared.MoneyValue>
                       </td>

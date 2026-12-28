@@ -22,6 +22,7 @@ import { configureAuthSessionCallbacks } from "../../src/Services/authRefresh";
 import { lightTheme } from "../../src/styles/theme";
 import FormNewProvider from "../../src/contexts/FormNew/FormNewProvider";
 import { PrivacyProvider } from "../../src/contexts/Privacy/PrivacyProvider";
+import { ToastProvider } from "../../src/contexts/Toast/ToastProvider";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -80,11 +81,13 @@ export const renderWithProviders = (
   const Wrapper = ({ children }: PropsWithChildren) => (
     <Provider store={store}>
       <ThemeProvider theme={lightTheme}>
-        <PrivacyProvider>
-          <FormNewProvider>
-            <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
-          </FormNewProvider>
-        </PrivacyProvider>
+        <ToastProvider>
+          <PrivacyProvider>
+            <FormNewProvider>
+              <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+            </FormNewProvider>
+          </PrivacyProvider>
+        </ToastProvider>
       </ThemeProvider>
     </Provider>
   );

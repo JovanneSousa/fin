@@ -19,6 +19,7 @@ import {
 import useReports from "../../Hooks/useReports";
 import useWallets from "../../Hooks/useWallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { formatCompetenceShort } from "../../Utils/Datas";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
@@ -119,13 +120,16 @@ const CashFlowForecastTab = () => {
             {forecast.hasNegativeBalanceRisk ? (
               <span>
                 Risco de saldo negativo projetado a partir de{" "}
-                <strong>{forecast.firstNegativeMonth}</strong> (menor saldo:{" "}
+                <strong>
+                  {formatCompetenceShort(forecast.firstNegativeMonth)}
+                </strong>{" "}
+                (menor saldo:{" "}
                 <strong>{formatMoney(forecast.lowestProjectedBalance)}</strong>).
               </span>
             ) : (
               <span>
-                Fluxo projetado saudável nos próximos {forecast.horizonMonths}{" "}
-                meses (menor saldo previsto:{" "}
+                Fluxo saudável nos próximos {forecast.horizonMonths} meses
+                (menor saldo:{" "}
                 <strong>{formatMoney(forecast.lowestProjectedBalance)}</strong>).
               </span>
             )}
@@ -133,16 +137,21 @@ const CashFlowForecastTab = () => {
 
           <R.ChartCard>
             <R.ChartHeader>
-              <h3>Entradas, saídas e saldo acumulado projetado</h3>
+              <h3>Fluxo acumulado projetado</h3>
             </R.ChartHeader>
             <R.ChartBox>
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={forecast.months}>
+                <ComposedChart
+                  data={forecast.months.map((m) => ({
+                    ...m,
+                    label: formatCompetenceShort(m.competence),
+                  }))}
+                >
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="var(--border-subtle)"
                   />
-                  <XAxis dataKey="competence" stroke="var(--text-secondary)" />
+                  <XAxis dataKey="label" stroke="var(--text-secondary)" />
                   <YAxis
                     stroke="var(--text-secondary)"
                     tickFormatter={(v) => (hideValues ? "•••" : `R$ ${v}`)}
@@ -198,7 +207,9 @@ const CashFlowForecastTab = () => {
                   {forecast.months.map((m) => (
                     <tr key={m.competence}>
                       <td>
-                        <Shared.ItemTitle>{m.competence}</Shared.ItemTitle>
+                        <Shared.ItemTitle>
+                          {formatCompetenceShort(m.competence)}
+                        </Shared.ItemTitle>
                       </td>
                       <td className="col-right">
                         <Shared.MoneyValue $tone="income">

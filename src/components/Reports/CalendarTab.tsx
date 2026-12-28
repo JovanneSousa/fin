@@ -28,6 +28,8 @@ const MONTH_NAMES = [
   "Dezembro",
 ];
 
+const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
 const eventTypeLabel = (type: string) => {
   if (type === "InvoiceDue") return "Vencimento de fatura";
   if (type === "ProjectedRecurrence") return "Recorrência prevista";
@@ -54,6 +56,7 @@ const CalendarTab = () => {
   };
 
   const daysInMonth = new Date(year, month, 0).getDate();
+  const firstWeekday = new Date(year, month - 1, 1).getDay();
   const dayMap = new Map(calendar?.days.map((d) => [d.day, d]) ?? []);
   const activeDayNumber =
     selectedDay ?? calendar?.days[0]?.day ?? null;
@@ -123,7 +126,16 @@ const CalendarTab = () => {
         )}
       </R.TopBar>
 
+      <R.CalendarWeekHeader aria-hidden="true">
+        {WEEKDAYS.map((wd) => (
+          <span key={wd}>{wd}</span>
+        ))}
+      </R.CalendarWeekHeader>
+
       <R.CalendarGrid aria-label="Grade mensal de vencimentos">
+        {Array.from({ length: firstWeekday }, (_, i) => (
+          <R.CalendarEmptySlot key={`empty-${i}`} aria-hidden="true" />
+        ))}
         {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((dayNum) => {
           const info = dayMap.get(dayNum);
           return (
@@ -132,22 +144,29 @@ const CalendarTab = () => {
               type="button"
               $selected={activeDayNumber === dayNum}
               $hasEvents={Boolean(info && info.events.length > 0)}
+              aria-label={`Dia ${dayNum}`}
               onClick={() => setSelectedDay(dayNum)}
             >
               <span className="day-num">{dayNum}</span>
               {info && (
-                <div className="day-totals">
-                  {info.totalInflows > 0 && (
-                    <span className="inflow">
-                      +{formatMoney(info.totalInflows)}
-                    </span>
-                  )}
-                  {info.totalOutflows > 0 && (
-                    <span className="outflow">
-                      -{formatMoney(info.totalOutflows)}
-                    </span>
-                  )}
-                </div>
+                <>
+                  <div className="day-totals">
+                    {info.totalInflows > 0 && (
+                      <span className="inflow">
+                        +{formatMoney(info.totalInflows)}
+                      </span>
+                    )}
+                    {info.totalOutflows > 0 && (
+                      <span className="outflow">
+                        -{formatMoney(info.totalOutflows)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="day-dots" aria-hidden="true">
+                    {info.totalInflows > 0 && <span className="dot inflow" />}
+                    {info.totalOutflows > 0 && <span className="dot outflow" />}
+                  </div>
+                </>
               )}
             </R.CalendarCell>
           );

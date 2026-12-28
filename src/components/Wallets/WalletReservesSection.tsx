@@ -4,6 +4,7 @@ import {
   faPiggyBank,
   faPen,
   faPlus,
+  faSpinner,
   faTrash,
   faArrowDown,
   faArrowUp,
@@ -182,7 +183,14 @@ const WalletReservesSection = ({
               Cancelar
             </Shared.SecondaryActionButton>
             <Shared.PrimaryActionButton type="submit" disabled={actionLoading}>
-              Criar caixinha
+              {actionLoading ? (
+                <>
+                  <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
+                  Criando...
+                </>
+              ) : (
+                "Criar caixinha"
+              )}
             </Shared.PrimaryActionButton>
           </Shared.FormFooter>
         </Shared.FormPanel>
@@ -335,7 +343,18 @@ const WalletReservesSection = ({
                           type="submit"
                           disabled={actionLoading}
                         >
-                          Salvar
+                          {actionLoading ? (
+                            <>
+                              <FontAwesomeIcon
+                                icon={faSpinner}
+                                spin
+                                aria-hidden="true"
+                              />
+                              Salvando...
+                            </>
+                          ) : (
+                            "Salvar"
+                          )}
                         </Shared.PrimaryActionButton>
                       </Shared.FormFooter>
                     </Shared.FormPanel>
@@ -359,6 +378,13 @@ const WalletReservesSection = ({
                         type="submit"
                         disabled={actionLoading}
                       >
+                        {actionLoading && (
+                          <FontAwesomeIcon
+                            icon={faSpinner}
+                            spin
+                            aria-hidden="true"
+                          />
+                        )}
                         {activeMovement.mode === "allocate"
                           ? "Confirmar"
                           : "Resgatar"}

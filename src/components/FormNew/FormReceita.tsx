@@ -13,6 +13,7 @@ import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
 import useWallets from "../../Hooks/useWallets";
+import { useToast } from "../../contexts/Toast/useToast";
 import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
 
 type ReceitaFormData = {
@@ -31,6 +32,7 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
   } = useTransactions();
 
   const { wallets, defaultWalletId, refreshWallets } = useWallets();
+  const { showSuccess } = useToast();
 
   const [isRecurringMode, setIsRecurringMode] = useState(false);
   const [status, setStatus] = useState<number>(1);
@@ -62,6 +64,7 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
     };
     criaTransacao(payload).then(() => {
       void refreshWallets();
+      showSuccess("Receita registrada com sucesso.");
       reset({ transactionDate: obterDataHojeLocal(), isRecurring: false });
       setIsRecurringMode(false);
       setValue("transactionDate", obterDataHojeLocal());

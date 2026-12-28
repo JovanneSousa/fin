@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import Rotas from "./routes";
 import FormNewProvider from "./contexts/FormNew/FormNewProvider";
 import { PrivacyProvider } from "./contexts/Privacy/PrivacyProvider";
+import { ToastProvider } from "./contexts/Toast/ToastProvider";
 import "react-loading-skeleton/dist/skeleton.css";
 import { ThemeProvider } from "styled-components";
 import { getStyledTheme } from "./styles/theme";
@@ -75,14 +76,16 @@ function App() {
 
   return (
     <ThemeProvider theme={getStyledTheme(dark, palette)}>
-      <PrivacyProvider>
-        <FormNewProvider>
-          <GlobalStyle />
-          <BrowserRouter>
-            <Rotas />
-          </BrowserRouter>
-        </FormNewProvider>
-      </PrivacyProvider>
+      <ToastProvider>
+        <PrivacyProvider>
+          <FormNewProvider>
+            <GlobalStyle />
+            <BrowserRouter>
+              <Rotas />
+            </BrowserRouter>
+          </FormNewProvider>
+        </PrivacyProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

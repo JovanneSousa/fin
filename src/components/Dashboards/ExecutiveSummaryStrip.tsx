@@ -7,6 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import useReports from "../../Hooks/useReports";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { formatCompetenceShort } from "../../Utils/Datas";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "../Reports/styles";
 
@@ -61,7 +62,7 @@ const ExecutiveSummaryStrip = () => {
         )}
         {forecast && (
           <div className="exec-item">
-            <span className="exec-label">Fluxo projetado (3m)</span>
+            <span className="exec-label">Fluxo (3m)</span>
             <span
               className={`exec-value ${forecast.hasNegativeBalanceRisk ? "risk" : "ok"}`}
             >
@@ -71,7 +72,7 @@ const ExecutiveSummaryStrip = () => {
                     icon={faTriangleExclamation}
                     aria-hidden="true"
                   />{" "}
-                  Risco em {forecast.firstNegativeMonth}
+                  Risco em {formatCompetenceShort(forecast.firstNegativeMonth)}
                 </>
               ) : (
                 "Saudável"

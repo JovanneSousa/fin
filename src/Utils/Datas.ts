@@ -56,3 +56,29 @@ export const formataDataExtenso = (dataPuro: Date | string): string => {
   const dia = data.getDate();
   return `${dia} de ${mes}`;
 };
+
+const SHORT_MONTHS = [
+  "jan",
+  "fev",
+  "mar",
+  "abr",
+  "mai",
+  "jun",
+  "jul",
+  "ago",
+  "set",
+  "out",
+  "nov",
+  "dez",
+];
+
+/** Converte "2026-01" em "jan-26" para exibição amigável em gráficos, tabelas e pills. */
+export const formatCompetenceShort = (competence?: string | null): string => {
+  if (!competence) return "";
+  const match = /^(\d{4})-(\d{2})$/.exec(competence.trim());
+  if (!match) return competence;
+  const yearShort = match[1].slice(2);
+  const monthIdx = Number(match[2]) - 1;
+  if (monthIdx < 0 || monthIdx > 11) return competence;
+  return `${SHORT_MONTHS[monthIdx]}-${yearShort}`;
+};

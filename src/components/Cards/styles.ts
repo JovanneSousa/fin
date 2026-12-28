@@ -1,11 +1,116 @@
 import styled from "styled-components";
+import { fadeSlideUp } from "../../styles/animations";
 
 export const CardsContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   width: 100%;
   min-width: 0;
+  animation: ${fadeSlideUp} 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+export const CardSelectorBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+`;
+
+export const CardSelectorPill = styled.button<{ $active: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid
+    ${({ $active }) =>
+      $active ? "var(--brand-primary)" : "var(--border-subtle)"};
+  background: ${({ $active }) =>
+    $active ? "var(--brand-soft)" : "var(--bg-surface)"};
+  color: ${({ $active }) =>
+    $active ? "var(--text-primary)" : "var(--text-secondary)"};
+  font-size: var(--fs-sm);
+  font-weight: ${({ $active }) => ($active ? 700 : 500)};
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--brand-primary);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .pill-meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+export const TimelineNav = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+
+  .pills-track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: var(--space-2);
+    flex: 1;
+    min-width: 0;
+  }
+
+  @media (max-width: 768px) {
+    padding: var(--space-3) var(--space-4);
+
+    .pills-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+`;
+
+export const InvoiceActionsBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+
+  @media (max-width: 768px) {
+    padding: var(--space-3) var(--space-4);
+  }
+`;
+
+export const PayModalForm = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
 `;
 
 export const TopBar = styled.div`

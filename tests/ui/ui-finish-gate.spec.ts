@@ -348,7 +348,7 @@ test.describe("UI Finish Gate — Camada 1 Determinística (FinControl)", () => 
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
       await expect(page.getByText("Saldo Atual")).toBeVisible();
-      await expect(page.getByText("Visão Geral")).toBeVisible();
+      await expect(page.getByText("Gastos por categoria")).toBeVisible();
       await disableAnimations(page);
       await page.evaluate(() => document.fonts.ready);
       allAxeBlocking.push(

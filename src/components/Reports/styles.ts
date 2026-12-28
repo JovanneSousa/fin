@@ -3,6 +3,8 @@ import { fadeSlideUp } from "../../styles/animations";
 
 export const ReportsContainer = styled.section`
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -62,6 +64,11 @@ export const KpiGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: var(--space-3);
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
 `;
 
 export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral" }>`
@@ -73,6 +80,7 @@ export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral"
   flex-direction: column;
   gap: var(--space-1);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 
   .kpi-label {
     font-size: var(--fs-xs);
@@ -97,6 +105,14 @@ export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral"
   .kpi-sub {
     font-size: var(--fs-xs);
     color: var(--text-secondary);
+  }
+
+  @media (max-width: 768px) {
+    padding: var(--space-3);
+
+    .kpi-value {
+      font-size: var(--fs-lg);
+    }
   }
 `;
 
@@ -135,6 +151,152 @@ export const ControlsRow = styled.div`
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-3);
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+
+    > * {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    select,
+    button {
+      width: 100%;
+    }
+  }
+`;
+
+export const CalendarNavRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  strong {
+    min-width: 150px;
+    text-align: center;
+    font-size: var(--fs-md);
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+`;
+
+export const CalendarBadgesRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+`;
+
+export const ResponsiveTableWrapper = styled.div`
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+export const ReportMobileList = styled.ul`
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    display: flex;
+  }
+`;
+
+export const ReportMobileRow = styled.li`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .row-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .row-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .row-title {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-sub {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+export const ReportMobileMetaGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+
+    span {
+      color: var(--text-muted);
+    }
+
+    strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+  }
 `;
 
 export const AlertBanner = styled.div<{ $variant?: "danger" | "ok" }>`

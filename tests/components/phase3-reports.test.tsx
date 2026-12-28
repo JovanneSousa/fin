@@ -31,13 +31,13 @@ describe("Fase 3 — Patrimônio Líquido, Fluxo Projetado, Saúde/DRE e Calend�
     );
     expect(await screen.findByText("Taxa de poupança")).toBeInTheDocument();
     expect(screen.getByText("DRE Pessoal por categoria")).toBeInTheDocument();
-    expect(screen.getByText("Moradia")).toBeInTheDocument();
+    expect(screen.getAllByText("Moradia").length).toBeGreaterThan(0);
 
     // Aba 4: Calendário Financeiro
     await user.click(screen.getByRole("tab", { name: /Calendário/i }));
     expect(
-      await screen.findByText("Fatura Nubank (2026-12)"),
-    ).toBeInTheDocument();
+      (await screen.findAllByText("Fatura Nubank (2026-12)")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("exibe faixa executiva no Dashboard com alerta de fluxo e navega para /relatorios", async () => {

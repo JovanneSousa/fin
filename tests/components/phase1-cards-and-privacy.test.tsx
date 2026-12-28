@@ -17,7 +17,9 @@ describe("Fase 1 — Cartões de Crédito, Faturas, Assinaturas e Modo Privacida
 
     expect(await screen.findByText("Nubank")).toBeInTheDocument();
     expect(screen.getByText(/Melhor dia: 11/i)).toBeInTheDocument();
-    expect(await screen.findByText("Monitor 4K (1/3)")).toBeInTheDocument();
+    expect(
+      (await screen.findAllByText("Monitor 4K (1/3)")).length,
+    ).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: /Pagar fatura/i }));
     await user.click(
@@ -60,7 +62,9 @@ describe("Fase 1 — Cartões de Crédito, Faturas, Assinaturas e Modo Privacida
     const user = userEvent.setup();
     renderWithProviders(<CardsPage />);
 
-    expect(await screen.findByText("Monitor 4K (1/3)")).toBeInTheDocument();
+    expect(
+      (await screen.findAllByText("Monitor 4K (1/3)")).length,
+    ).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: /Pagar fatura/i }));
 

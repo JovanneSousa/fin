@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -24,6 +24,7 @@ import {
   fetchSaldoTotal,
   fetchTransactionsPeriod,
 } from "../../Store/reducers/transactions";
+import { fetchWallets } from "../../Store/reducers/wallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
 import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
@@ -68,9 +69,22 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const { startDate, endDate } = useSelector(
     (state: RootReducer) => state.transactions.periodoSelecionado,
   );
+  const { items: wallets, status: walletsStatus } = useSelector(
+    (state: RootReducer) => state.wallets,
+  );
 
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(() => formatarDataISO(new Date()));
+  const [payWalletId, setPayWalletId] = useState("");
+
+  useEffect(() => {
+    if (walletsStatus === "idle") {
+      void dispatch(fetchWallets());
+    }
+  }, [dispatch, walletsStatus]);
+
+  const effectivePayWalletId =
+    payWalletId || activeCard.defaultWalletId || wallets[0]?.id || "";
   const [showRefundForm, setShowRefundForm] = useState(false);
   const [refundDesc, setRefundDesc] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
@@ -89,6 +103,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
 
   const refreshAfterPaymentChange = () => {
     dispatch(fetchCards());
+    dispatch(fetchWallets());
     dispatch(fetchSaldoTotal());
     dispatch(fetchBalanceSummary());
     if (startDate && endDate) {
@@ -107,6 +122,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       payInvoice({
         invoiceId: selectedInvoice.id,
         amount: parsed,
+        walletId: effectivePayWalletId || undefined,
         paymentDate: toUtcNoonIso(payDate),
       }),
     );
@@ -269,6 +285,25 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   required
                 />
               </Shared.FieldGroup>
+
+              {wallets.length > 0 && (
+                <Shared.FieldGroup>
+                  <Shared.FieldLabel htmlFor="invoice-pay-wallet">
+                    Carteira
+                  </Shared.FieldLabel>
+                  <Shared.SelectInput
+                    id="invoice-pay-wallet"
+                    value={effectivePayWalletId}
+                    onChange={(e) => setPayWalletId(e.target.value)}
+                  >
+                    {wallets.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.nickname || w.name}
+                      </option>
+                    ))}
+                  </Shared.SelectInput>
+                </Shared.FieldGroup>
+              )}
 
               <Shared.PrimaryActionButton type="submit" disabled={actionLoading}>
                 <FontAwesomeIcon

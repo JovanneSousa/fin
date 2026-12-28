@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Button from "../Button";
 import ButtonPill from "../ButtonPill";
 import useTransactions, { type Filters } from "../../Hooks/useTransactions";
 import { FilterContainer } from "./styles";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Category } from "../../Store/reducers/categories";
+import { fetchWallets } from "../../Store/reducers/wallets";
+import type { AppDispatch, RootReducer } from "../../Store";
 
 interface FilterSectionProps {
   onClose: () => void;
@@ -44,6 +47,20 @@ const FilterSection = ({
   const [statusFilter, setStatusFilter] = useState<"all" | "settled" | "pending">(
     () => activeFilters.status ?? "all",
   );
+  const [walletFilter, setWalletFilter] = useState<string>(
+    () => activeFilters.walletId ?? "",
+  );
+
+  const dispatch = useDispatch<AppDispatch>();
+  const { items: wallets, status: walletsStatus } = useSelector(
+    (state: RootReducer) => state.wallets,
+  );
+
+  useEffect(() => {
+    if (walletsStatus === "idle") {
+      void dispatch(fetchWallets());
+    }
+  }, [dispatch, walletsStatus]);
 
   const {
     itemsPeriodo: { todosItemsPeriodo: items },
@@ -168,6 +185,26 @@ const FilterSection = ({
         </div>
       </div>
 
+      {wallets.length > 1 && (
+        <div className="filter-group">
+          <p className="filter-label">Carteira</p>
+          <div className="filtros">
+            {wallets.map((w) => (
+              <ButtonPill
+                key={w.id}
+                aria-pressed={walletFilter === w.id}
+                className={walletFilter === w.id ? "is-active" : ""}
+                onClick={() =>
+                  setWalletFilter(walletFilter === w.id ? "" : w.id)
+                }
+              >
+                {w.nickname || w.name}
+              </ButtonPill>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="buttons-container">
         <Button
           padding="small"
@@ -178,6 +215,7 @@ const FilterSection = ({
             setSelectedCategories([]);
             setIsRecurring(false);
             setStatusFilter("all");
+            setWalletFilter("");
           }}
         >
           Limpar
@@ -191,6 +229,7 @@ const FilterSection = ({
               categories: selectedCategories,
               recurring: isRecurring,
               status: statusFilter,
+              walletId: walletFilter || undefined,
             });
             onClose();
           }}

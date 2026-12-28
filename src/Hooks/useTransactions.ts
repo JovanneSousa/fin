@@ -26,6 +26,7 @@ export interface Filters {
   categories: string[];
   recurring: boolean;
   status?: "all" | "settled" | "pending";
+  walletId?: string;
 }
 
 export type TiposColuna = "data" | "descricao" | "categoria" | "valor";
@@ -199,6 +200,9 @@ const useTransactions = () => {
       list = list.filter((i) => i.status === 0);
     } else if (filtro.status === "settled") {
       list = list.filter((i) => i.status !== 0 && i.status !== 2);
+    }
+    if (filtro.walletId) {
+      list = list.filter((i) => i.walletId === filtro.walletId);
     }
 
     return list;

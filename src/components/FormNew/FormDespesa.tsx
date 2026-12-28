@@ -32,6 +32,7 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("wallet");
   const [selectedCardId, setSelectedCardId] = useState("");
+  const [selectedWalletId, setSelectedWalletId] = useState("");
   const [expenseMode, setExpenseMode] = useState<ExpenseMode>("single");
   const [status, setStatus] = useState<number>(1);
   const [frequency, setFrequency] = useState<RecurrenceFrequency>(2);
@@ -77,6 +78,7 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
       data,
       paymentMethod,
       selectedCardId,
+      selectedWalletId,
       expenseMode,
       status,
       frequency,
@@ -92,11 +94,13 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
         size={size}
         paymentMethod={paymentMethod}
         selectedCardId={selectedCardId}
+        selectedWalletId={selectedWalletId}
         onMethodChange={(method) => {
           setPaymentMethod(method);
           clearError();
         }}
         onCardChange={setSelectedCardId}
+        onWalletChange={setSelectedWalletId}
       />
 
       <div className="input-wrapper has-icon">

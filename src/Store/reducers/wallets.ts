@@ -1,4 +1,10 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  isFulfilled,
+  isPending,
+  isRejected,
+} from "@reduxjs/toolkit";
 import axios from "axios";
 import api from "../../Services/api";
 import type { ErrorResponse } from "./categories";
@@ -323,6 +329,20 @@ const upsertWallet = (items: WalletItem[], updated: WalletItem) => {
   }
 };
 
+const mutationThunks = [
+  createWallet,
+  updateWallet,
+  setDefaultWallet,
+  archiveWallet,
+  transferBetweenWallets,
+  adjustWalletBalance,
+  createWalletReserve,
+  updateWalletReserve,
+  allocateReserve,
+  redeemReserve,
+  deleteWalletReserve,
+] as const;
+
 const walletsSlice = createSlice({
   name: "wallets",
   initialState,
@@ -346,140 +366,42 @@ const walletsSlice = createSlice({
         state.status = "failed";
         state.error = action.payload ?? "Erro ao carregar carteiras.";
       })
-      .addCase(createWallet.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
       .addCase(createWallet.fulfilled, (state, action) => {
-        state.actionLoading = false;
         upsertWallet(state.items, action.payload);
-      })
-      .addCase(createWallet.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao criar carteira.";
-      })
-      .addCase(updateWallet.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
       })
       .addCase(updateWallet.fulfilled, (state, action) => {
-        state.actionLoading = false;
         upsertWallet(state.items, action.payload);
       })
-      .addCase(updateWallet.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao atualizar carteira.";
-      })
-      .addCase(setDefaultWallet.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
       .addCase(setDefaultWallet.fulfilled, (state, action) => {
-        state.actionLoading = false;
         state.items = state.items.map((w) =>
           w.id === action.payload.id
             ? action.payload
             : { ...w, isDefault: false },
         );
       })
-      .addCase(setDefaultWallet.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError =
-          action.payload ?? "Erro ao definir carteira padrão.";
-      })
-      .addCase(archiveWallet.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
       .addCase(archiveWallet.fulfilled, (state, action) => {
-        state.actionLoading = false;
         state.items = state.items.filter((w) => w.id !== action.payload);
       })
-      .addCase(archiveWallet.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao arquivar carteira.";
-      })
-      .addCase(transferBetweenWallets.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
       .addCase(transferBetweenWallets.fulfilled, (state, action) => {
-        state.actionLoading = false;
         upsertWallet(state.items, action.payload.sourceWallet);
         upsertWallet(state.items, action.payload.destinationWallet);
       })
-      .addCase(transferBetweenWallets.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro na transferência.";
-      })
-      .addCase(adjustWalletBalance.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
       .addCase(adjustWalletBalance.fulfilled, (state, action) => {
-        state.actionLoading = false;
         upsertWallet(state.items, action.payload);
       })
-      .addCase(adjustWalletBalance.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao conciliar saldo.";
-      })
-      .addCase(createWalletReserve.pending, (state) => {
+      .addCase(logout, () => initialState)
+      .addMatcher(isPending(...mutationThunks), (state) => {
         state.actionLoading = true;
         state.actionError = null;
       })
-      .addCase(createWalletReserve.fulfilled, (state) => {
+      .addMatcher(isFulfilled(...mutationThunks), (state) => {
         state.actionLoading = false;
       })
-      .addCase(createWalletReserve.rejected, (state, action) => {
+      .addMatcher(isRejected(...mutationThunks), (state, action) => {
         state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao criar caixinha.";
-      })
-      .addCase(updateWalletReserve.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
-      .addCase(updateWalletReserve.fulfilled, (state) => {
-        state.actionLoading = false;
-      })
-      .addCase(updateWalletReserve.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao atualizar caixinha.";
-      })
-      .addCase(allocateReserve.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
-      .addCase(allocateReserve.fulfilled, (state) => {
-        state.actionLoading = false;
-      })
-      .addCase(allocateReserve.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao alocar na caixinha.";
-      })
-      .addCase(redeemReserve.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
-      .addCase(redeemReserve.fulfilled, (state) => {
-        state.actionLoading = false;
-      })
-      .addCase(redeemReserve.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao resgatar da caixinha.";
-      })
-      .addCase(deleteWalletReserve.pending, (state) => {
-        state.actionLoading = true;
-        state.actionError = null;
-      })
-      .addCase(deleteWalletReserve.fulfilled, (state) => {
-        state.actionLoading = false;
-      })
-      .addCase(deleteWalletReserve.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.actionError = action.payload ?? "Erro ao excluir caixinha.";
-      })
-      .addCase(logout, () => initialState);
+        state.actionError =
+          action.payload ?? "Erro ao processar operação na carteira.";
+      });
   },
 });
 

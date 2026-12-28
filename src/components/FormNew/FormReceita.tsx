@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
 import Button from "../Button";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -13,8 +12,7 @@ import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
-import { fetchWallets } from "../../Store/reducers/wallets";
-import type { AppDispatch, RootReducer } from "../../Store";
+import useWallets from "../../Hooks/useWallets";
 import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
 
 type ReceitaFormData = {
@@ -32,23 +30,12 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
     transacaoCreate: { criaTransacao },
   } = useTransactions();
 
-  const dispatch = useDispatch<AppDispatch>();
-  const { items: wallets, status: walletsStatus } = useSelector(
-    (state: RootReducer) => state.wallets,
-  );
+  const { wallets, defaultWalletId, refreshWallets } = useWallets();
 
   const [isRecurringMode, setIsRecurringMode] = useState(false);
   const [status, setStatus] = useState<number>(1);
   const [selectedWalletId, setSelectedWalletId] = useState<string>("");
 
-  useEffect(() => {
-    if (walletsStatus === "idle") {
-      void dispatch(fetchWallets());
-    }
-  }, [dispatch, walletsStatus]);
-
-  const defaultWalletId =
-    wallets.find((w) => w.isDefault)?.id ?? wallets[0]?.id ?? "";
   const effectiveWalletId = selectedWalletId || defaultWalletId;
 
   const {
@@ -74,7 +61,7 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       status,
     };
     criaTransacao(payload).then(() => {
-      void dispatch(fetchWallets());
+      void refreshWallets();
       reset({ transactionDate: obterDataHojeLocal(), isRecurring: false });
       setIsRecurringMode(false);
       setValue("transactionDate", obterDataHojeLocal());

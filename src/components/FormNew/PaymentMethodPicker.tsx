@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCreditCard, faWallet } from "@fortawesome/free-solid-svg-icons";
 import { StyledIconForm } from "../Formulario/styles";
 import { fetchCards } from "../../Store/reducers/cards";
-import { fetchWallets } from "../../Store/reducers/wallets";
+import useWallets from "../../Hooks/useWallets";
 import type { AppDispatch, RootReducer } from "../../Store";
 import { MetaInfoBanner, SegmentedGroup, SegmentedOption } from "./styles";
 
@@ -33,21 +33,13 @@ const PaymentMethodPicker = ({
   const { items: cards, status: cardsStatus } = useSelector(
     (state: RootReducer) => state.cards,
   );
-  const { items: wallets, status: walletsStatus } = useSelector(
-    (state: RootReducer) => state.wallets,
-  );
+  const { wallets, defaultWalletId } = useWallets();
 
   useEffect(() => {
     if (cardsStatus === "idle") {
       dispatch(fetchCards());
     }
   }, [dispatch, cardsStatus]);
-
-  useEffect(() => {
-    if (walletsStatus === "idle") {
-      dispatch(fetchWallets());
-    }
-  }, [dispatch, walletsStatus]);
 
   useEffect(() => {
     if (paymentMethod === "card" && !selectedCardId && cards.length > 0) {
@@ -59,13 +51,12 @@ const PaymentMethodPicker = ({
     if (
       paymentMethod === "wallet" &&
       !selectedWalletId &&
-      wallets.length > 0 &&
+      defaultWalletId &&
       onWalletChange
     ) {
-      const def = wallets.find((w) => w.isDefault) ?? wallets[0];
-      onWalletChange(def.id);
+      onWalletChange(defaultWalletId);
     }
-  }, [paymentMethod, selectedWalletId, wallets, onWalletChange]);
+  }, [paymentMethod, selectedWalletId, defaultWalletId, onWalletChange]);
 
   return (
     <>

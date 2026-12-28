@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -24,7 +24,7 @@ import {
   fetchSaldoTotal,
   fetchTransactionsPeriod,
 } from "../../Store/reducers/transactions";
-import { fetchWallets } from "../../Store/reducers/wallets";
+import useWallets from "../../Hooks/useWallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
 import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
@@ -69,22 +69,14 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const { startDate, endDate } = useSelector(
     (state: RootReducer) => state.transactions.periodoSelecionado,
   );
-  const { items: wallets, status: walletsStatus } = useSelector(
-    (state: RootReducer) => state.wallets,
-  );
+  const { wallets, defaultWalletId, refreshWallets } = useWallets();
 
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(() => formatarDataISO(new Date()));
   const [payWalletId, setPayWalletId] = useState("");
 
-  useEffect(() => {
-    if (walletsStatus === "idle") {
-      void dispatch(fetchWallets());
-    }
-  }, [dispatch, walletsStatus]);
-
   const effectivePayWalletId =
-    payWalletId || activeCard.defaultWalletId || wallets[0]?.id || "";
+    payWalletId || activeCard.defaultWalletId || defaultWalletId;
   const [showRefundForm, setShowRefundForm] = useState(false);
   const [refundDesc, setRefundDesc] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
@@ -103,7 +95,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
 
   const refreshAfterPaymentChange = () => {
     dispatch(fetchCards());
-    dispatch(fetchWallets());
+    void refreshWallets();
     dispatch(fetchSaldoTotal());
     dispatch(fetchBalanceSummary());
     if (startDate && endDate) {

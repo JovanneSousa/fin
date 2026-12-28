@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
 import Button from "../Button";
 import ButtonPill from "../ButtonPill";
 import useTransactions, { type Filters } from "../../Hooks/useTransactions";
 import { FilterContainer } from "./styles";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Category } from "../../Store/reducers/categories";
-import { fetchWallets } from "../../Store/reducers/wallets";
-import type { AppDispatch, RootReducer } from "../../Store";
+import useWallets from "../../Hooks/useWallets";
 
 interface FilterSectionProps {
   onClose: () => void;
@@ -51,16 +49,7 @@ const FilterSection = ({
     () => activeFilters.walletId ?? "",
   );
 
-  const dispatch = useDispatch<AppDispatch>();
-  const { items: wallets, status: walletsStatus } = useSelector(
-    (state: RootReducer) => state.wallets,
-  );
-
-  useEffect(() => {
-    if (walletsStatus === "idle") {
-      void dispatch(fetchWallets());
-    }
-  }, [dispatch, walletsStatus]);
+  const { wallets } = useWallets();
 
   const {
     itemsPeriodo: { todosItemsPeriodo: items },

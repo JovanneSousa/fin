@@ -19,7 +19,9 @@ interface HeaderProps {
 const texto: Record<Tabs, string> = {
   dashboard: "Dashboard",
   planejamento: "Planejamento",
+  carteiras: "Carteiras",
   cartoes: "Cartões",
+  dividas: "Dívidas",
   categorias: "Categorias",
   transacoes: "Transações",
   relatorios: "Relatórios",

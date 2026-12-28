@@ -1,15 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRightArrowLeft,
-  faBoxArchive,
   faCircleExclamation,
-  faPen,
   faPlus,
   faRotateRight,
-  faScaleBalanced,
-  faStar,
   faWallet,
 } from "@fortawesome/free-solid-svg-icons";
 import type { AppDispatch, RootReducer } from "../Store";
@@ -21,16 +17,17 @@ import {
   createWallet,
   createWalletReserve,
   deleteWalletReserve,
-  fetchWallets,
   redeemReserve,
   setDefaultWallet,
   transferBetweenWallets,
   updateWallet,
+  updateWalletReserve,
   type AdjustWalletBalancePayload,
   type CreateWalletPayload,
   type CreateWalletReservePayload,
   type TransferBetweenWalletsPayload,
   type UpdateWalletPayload,
+  type UpdateWalletReservePayload,
   type WalletItem,
 } from "../Store/reducers/wallets";
 import {
@@ -38,22 +35,28 @@ import {
   fetchSaldoTotal,
   fetchTransactionsPeriod,
 } from "../Store/reducers/transactions";
-import { usePrivacy } from "../contexts/Privacy/usePrivacy";
+import useWallets from "../Hooks/useWallets";
 import SkeletonCustom from "../components/SkeletonCustom";
 import WalletFormPanel from "../components/Wallets/WalletFormPanel";
-import { WALLET_TYPE_LABELS } from "../components/Wallets/constants";
 import WalletTransferPanel from "../components/Wallets/WalletTransferPanel";
 import WalletAdjustPanel from "../components/Wallets/WalletAdjustPanel";
+import WalletsSummaryBar from "../components/Wallets/WalletsSummaryBar";
+import WalletCardGrid from "../components/Wallets/WalletCardGrid";
 import WalletReservesSection from "../components/Wallets/WalletReservesSection";
 import * as Shared from "../components/Transacoes/Phase0Styles";
 import * as W from "../components/Wallets/styles";
 
 const WalletsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { formatMoney } = usePrivacy();
-  const { items, status, error, actionLoading, actionError } = useSelector(
-    (state: RootReducer) => state.wallets,
-  );
+  const {
+    wallets: items,
+    defaultWallet,
+    status,
+    error,
+    actionLoading,
+    actionError,
+    refreshWallets,
+  } = useWallets();
   const { startDate, endDate } = useSelector(
     (state: RootReducer) => state.transactions.periodoSelecionado,
   );
@@ -67,16 +70,8 @@ const WalletsPage = () => {
     null,
   );
 
-  useEffect(() => {
-    if (status === "idle") {
-      void dispatch(fetchWallets());
-    }
-  }, [dispatch, status]);
-
   const activeWallet =
-    items.find((w) => w.id === selectedWalletId) ??
-    items.find((w) => w.isDefault) ??
-    items[0];
+    items.find((w) => w.id === selectedWalletId) ?? defaultWallet ?? undefined;
 
   const syncGlobalCash = () => {
     void dispatch(fetchSaldoTotal());
@@ -133,50 +128,83 @@ const WalletsPage = () => {
     }
   };
 
-  const handleCreateReserve = async (payload: CreateWalletReservePayload) => {
-    if (!activeWallet) return;
+  const handleArchiveWallet = async (walletId: string) => {
+    const res = await dispatch(archiveWallet(walletId));
+    if (archiveWallet.fulfilled.match(res)) {
+      syncGlobalCash();
+    }
+  };
+
+  const handleCreateReserve = async (
+    payload: CreateWalletReservePayload,
+  ): Promise<boolean> => {
+    if (!activeWallet) return false;
     const res = await dispatch(
       createWalletReserve({ walletId: activeWallet.id, payload }),
     );
     if (createWalletReserve.fulfilled.match(res)) {
-      void dispatch(fetchWallets());
+      void refreshWallets();
+      return true;
     }
+    return false;
   };
 
-  const handleAllocateReserve = async (reserveId: string, amount: number) => {
-    if (!activeWallet) return;
+  const handleUpdateReserve = async (
+    reserveId: string,
+    payload: UpdateWalletReservePayload,
+  ): Promise<boolean> => {
+    if (!activeWallet) return false;
+    const res = await dispatch(
+      updateWalletReserve({ walletId: activeWallet.id, reserveId, payload }),
+    );
+    if (updateWalletReserve.fulfilled.match(res)) {
+      void refreshWallets();
+      return true;
+    }
+    return false;
+  };
+
+  const handleAllocateReserve = async (
+    reserveId: string,
+    amount: number,
+  ): Promise<boolean> => {
+    if (!activeWallet) return false;
     const res = await dispatch(
       allocateReserve({ walletId: activeWallet.id, reserveId, amount }),
     );
     if (allocateReserve.fulfilled.match(res)) {
-      void dispatch(fetchWallets());
+      void refreshWallets();
+      return true;
     }
+    return false;
   };
 
-  const handleRedeemReserve = async (reserveId: string, amount: number) => {
-    if (!activeWallet) return;
+  const handleRedeemReserve = async (
+    reserveId: string,
+    amount: number,
+  ): Promise<boolean> => {
+    if (!activeWallet) return false;
     const res = await dispatch(
       redeemReserve({ walletId: activeWallet.id, reserveId, amount }),
     );
     if (redeemReserve.fulfilled.match(res)) {
-      void dispatch(fetchWallets());
+      void refreshWallets();
+      return true;
     }
+    return false;
   };
 
-  const handleDeleteReserve = async (reserveId: string) => {
-    if (!activeWallet) return;
+  const handleDeleteReserve = async (reserveId: string): Promise<boolean> => {
+    if (!activeWallet) return false;
     const res = await dispatch(
       deleteWalletReserve({ walletId: activeWallet.id, reserveId }),
     );
     if (deleteWalletReserve.fulfilled.match(res)) {
-      void dispatch(fetchWallets());
+      void refreshWallets();
+      return true;
     }
+    return false;
   };
-
-  const totalReal = items.reduce((acc, w) => acc + w.realBalance, 0);
-  const totalReserved = items.reduce((acc, w) => acc + w.reservedBalance, 0);
-  const totalAvailable = items.reduce((acc, w) => acc + w.availableBalance, 0);
-  const totalProjected = items.reduce((acc, w) => acc + w.projectedBalance, 0);
 
   const isFailed = status === "failed" || Boolean(error);
 
@@ -216,26 +244,7 @@ const WalletsPage = () => {
         )}
       </W.TopBar>
 
-      {!isFailed && items.length > 0 && (
-        <W.SummaryGrid>
-          <W.SummaryCard>
-            <span className="label">Saldo real total</span>
-            <span className="value">{formatMoney(totalReal)}</span>
-          </W.SummaryCard>
-          <W.SummaryCard>
-            <span className="label">Saldo livre</span>
-            <span className="value">{formatMoney(totalAvailable)}</span>
-          </W.SummaryCard>
-          <W.SummaryCard>
-            <span className="label">Reservado em caixinhas</span>
-            <span className="value">{formatMoney(totalReserved)}</span>
-          </W.SummaryCard>
-          <W.SummaryCard>
-            <span className="label">Saldo previsto</span>
-            <span className="value">{formatMoney(totalProjected)}</span>
-          </W.SummaryCard>
-        </W.SummaryGrid>
-      )}
+      {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
 
       {activePanel === "form" && (
         <WalletFormPanel
@@ -284,7 +293,7 @@ const WalletsPage = () => {
             <span>{error ?? "Não foi possível carregar as carteiras."}</span>
             <Shared.SecondaryActionButton
               type="button"
-              onClick={() => void dispatch(fetchWallets())}
+              onClick={() => void refreshWallets()}
             >
               <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
               Tentar novamente
@@ -306,99 +315,24 @@ const WalletsPage = () => {
             </Shared.FormErrorBanner>
           )}
 
-          <W.WalletsGrid>
-            {items.map((wallet) => (
-              <W.WalletCard
-                key={wallet.id}
-                $selected={activeWallet?.id === wallet.id}
-                onClick={() => setSelectedWalletId(wallet.id)}
-              >
-                <W.WalletCardHeader>
-                  <div className="title-block">
-                    <h3>
-                      {wallet.nickname || wallet.name}
-                      {wallet.isDefault && (
-                        <W.DefaultBadge>Padrão</W.DefaultBadge>
-                      )}
-                    </h3>
-                    <span>{WALLET_TYPE_LABELS[wallet.type]}</span>
-                  </div>
-                </W.WalletCardHeader>
-
-                <W.BalanceBreakdown>
-                  <div className="metric">
-                    <small>Saldo real</small>
-                    <strong>{formatMoney(wallet.realBalance)}</strong>
-                  </div>
-                  <div className="metric">
-                    <small>Livre</small>
-                    <strong>{formatMoney(wallet.availableBalance)}</strong>
-                  </div>
-                  <div className="metric">
-                    <small>Caixinhas</small>
-                    <strong>{formatMoney(wallet.reservedBalance)}</strong>
-                  </div>
-                  <div className="metric">
-                    <small>Previsto</small>
-                    <strong>{formatMoney(wallet.projectedBalance)}</strong>
-                  </div>
-                </W.BalanceBreakdown>
-
-                <W.CardActionsRow onClick={(e) => e.stopPropagation()}>
-                  {!wallet.isDefault && (
-                    <Shared.SecondaryActionButton
-                      type="button"
-                      disabled={actionLoading}
-                      onClick={() => void dispatch(setDefaultWallet(wallet.id))}
-                    >
-                      <FontAwesomeIcon icon={faStar} aria-hidden="true" />
-                      Padrão
-                    </Shared.SecondaryActionButton>
-                  )}
-                  <Shared.SecondaryActionButton
-                    type="button"
-                    onClick={() => {
-                      dispatch(clearWalletActionError());
-                      setAdjustingWallet(wallet);
-                      setActivePanel("adjust");
-                    }}
-                  >
-                    <FontAwesomeIcon
-                      icon={faScaleBalanced}
-                      aria-hidden="true"
-                    />
-                    Conciliar
-                  </Shared.SecondaryActionButton>
-                  <Shared.SecondaryActionButton
-                    type="button"
-                    aria-label={`Editar carteira ${wallet.name}`}
-                    onClick={() => {
-                      dispatch(clearWalletActionError());
-                      setEditingWallet(wallet);
-                      setActivePanel("form");
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faPen} aria-hidden="true" />
-                  </Shared.SecondaryActionButton>
-                  {!wallet.isDefault && (
-                    <Shared.SecondaryActionButton
-                      type="button"
-                      aria-label={`Arquivar carteira ${wallet.name}`}
-                      disabled={actionLoading}
-                      onClick={async () => {
-                        const res = await dispatch(archiveWallet(wallet.id));
-                        if (archiveWallet.fulfilled.match(res)) {
-                          syncGlobalCash();
-                        }
-                      }}
-                    >
-                      <FontAwesomeIcon icon={faBoxArchive} aria-hidden="true" />
-                    </Shared.SecondaryActionButton>
-                  )}
-                </W.CardActionsRow>
-              </W.WalletCard>
-            ))}
-          </W.WalletsGrid>
+          <WalletCardGrid
+            wallets={items}
+            selectedWalletId={activeWallet?.id}
+            actionLoading={actionLoading}
+            onSelect={setSelectedWalletId}
+            onSetDefault={(id) => void dispatch(setDefaultWallet(id))}
+            onAdjust={(wallet) => {
+              dispatch(clearWalletActionError());
+              setAdjustingWallet(wallet);
+              setActivePanel("adjust");
+            }}
+            onEdit={(wallet) => {
+              dispatch(clearWalletActionError());
+              setEditingWallet(wallet);
+              setActivePanel("form");
+            }}
+            onArchive={(id) => void handleArchiveWallet(id)}
+          />
 
           {activeWallet && (
             <WalletReservesSection
@@ -406,6 +340,7 @@ const WalletsPage = () => {
               actionLoading={actionLoading}
               actionError={activePanel === "none" ? actionError : null}
               onCreateReserve={handleCreateReserve}
+              onUpdateReserve={handleUpdateReserve}
               onAllocate={handleAllocateReserve}
               onRedeem={handleRedeemReserve}
               onDeleteReserve={handleDeleteReserve}

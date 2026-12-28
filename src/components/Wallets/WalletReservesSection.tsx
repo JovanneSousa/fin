@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPiggyBank,
+  faPen,
   faPlus,
   faTrash,
   faArrowDown,
@@ -9,6 +10,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import type {
   CreateWalletReservePayload,
+  UpdateWalletReservePayload,
   WalletItem,
 } from "../../Store/reducers/wallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
@@ -19,10 +21,14 @@ interface WalletReservesSectionProps {
   wallet: WalletItem;
   actionLoading: boolean;
   actionError: string | null;
-  onCreateReserve: (payload: CreateWalletReservePayload) => Promise<void>;
-  onAllocate: (reserveId: string, amount: number) => Promise<void>;
-  onRedeem: (reserveId: string, amount: number) => Promise<void>;
-  onDeleteReserve: (reserveId: string) => Promise<void>;
+  onCreateReserve: (payload: CreateWalletReservePayload) => Promise<boolean>;
+  onUpdateReserve: (
+    reserveId: string,
+    payload: UpdateWalletReservePayload,
+  ) => Promise<boolean>;
+  onAllocate: (reserveId: string, amount: number) => Promise<boolean>;
+  onRedeem: (reserveId: string, amount: number) => Promise<boolean>;
+  onDeleteReserve: (reserveId: string) => Promise<boolean>;
 }
 
 const WalletReservesSection = ({
@@ -30,6 +36,7 @@ const WalletReservesSection = ({
   actionLoading,
   actionError,
   onCreateReserve,
+  onUpdateReserve,
   onAllocate,
   onRedeem,
   onDeleteReserve,
@@ -39,6 +46,9 @@ const WalletReservesSection = ({
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [initialAmount, setInitialAmount] = useState("");
+  const [editingReserveId, setEditingReserveId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editTargetAmount, setEditTargetAmount] = useState("");
   const [activeMovement, setActiveMovement] = useState<{
     reserveId: string;
     mode: "allocate" | "redeem";
@@ -55,15 +65,35 @@ const WalletReservesSection = ({
       ? Number(initialAmount.replace(",", "."))
       : 0;
 
-    await onCreateReserve({
+    const ok = await onCreateReserve({
       name: name.trim(),
       targetAmount: target && target > 0 ? target : undefined,
       initialAmount: initial > 0 ? initial : 0,
     });
-    setName("");
-    setTargetAmount("");
-    setInitialAmount("");
-    setShowCreate(false);
+    if (ok) {
+      setName("");
+      setTargetAmount("");
+      setInitialAmount("");
+      setShowCreate(false);
+    }
+  };
+
+  const handleEditSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingReserveId || !editName.trim()) return;
+    const target = editTargetAmount.trim()
+      ? Number(editTargetAmount.replace(",", "."))
+      : null;
+
+    const ok = await onUpdateReserve(editingReserveId, {
+      name: editName.trim(),
+      targetAmount: target && target > 0 ? target : null,
+    });
+    if (ok) {
+      setEditingReserveId(null);
+      setEditName("");
+      setEditTargetAmount("");
+    }
   };
 
   const handleMovementSubmit = async (e: FormEvent) => {
@@ -72,13 +102,14 @@ const WalletReservesSection = ({
     const parsed = Number(movementAmount.replace(",", "."));
     if (!parsed || parsed <= 0) return;
 
-    if (activeMovement.mode === "allocate") {
-      await onAllocate(activeMovement.reserveId, parsed);
-    } else {
-      await onRedeem(activeMovement.reserveId, parsed);
+    const ok =
+      activeMovement.mode === "allocate"
+        ? await onAllocate(activeMovement.reserveId, parsed)
+        : await onRedeem(activeMovement.reserveId, parsed);
+    if (ok) {
+      setMovementAmount("");
+      setActiveMovement(null);
     }
-    setMovementAmount("");
-    setActiveMovement(null);
   };
 
   return (
@@ -176,6 +207,7 @@ const WalletReservesSection = ({
           <W.ReservesGrid>
             {wallet.reserves.map((reserve) => {
               const isMoving = activeMovement?.reserveId === reserve.id;
+              const isEditing = editingReserveId === reserve.id;
               return (
                 <W.ReserveCard key={reserve.id}>
                   <div className="reserve-head">
@@ -203,6 +235,7 @@ const WalletReservesSection = ({
                     <Shared.SecondaryActionButton
                       type="button"
                       onClick={() => {
+                        setEditingReserveId(null);
                         setActiveMovement({
                           reserveId: reserve.id,
                           mode: "allocate",
@@ -217,6 +250,7 @@ const WalletReservesSection = ({
                       type="button"
                       disabled={reserve.currentAmount <= 0}
                       onClick={() => {
+                        setEditingReserveId(null);
                         setActiveMovement({
                           reserveId: reserve.id,
                           mode: "redeem",
@@ -227,6 +261,26 @@ const WalletReservesSection = ({
                       <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
                       Resgatar
                     </Shared.SecondaryActionButton>
+                    <Shared.GhostIconButton
+                      type="button"
+                      aria-label={`Editar caixinha ${reserve.name}`}
+                      onClick={() => {
+                        setActiveMovement(null);
+                        if (isEditing) {
+                          setEditingReserveId(null);
+                        } else {
+                          setEditingReserveId(reserve.id);
+                          setEditName(reserve.name);
+                          setEditTargetAmount(
+                            reserve.targetAmount
+                              ? String(reserve.targetAmount)
+                              : "",
+                          );
+                        }
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faPen} aria-hidden="true" />
+                    </Shared.GhostIconButton>
                     {reserve.currentAmount === 0 && (
                       <Shared.GhostIconButton
                         type="button"
@@ -238,6 +292,54 @@ const WalletReservesSection = ({
                       </Shared.GhostIconButton>
                     )}
                   </W.CardActionsRow>
+
+                  {isEditing && (
+                    <Shared.FormPanel onSubmit={handleEditSubmit}>
+                      <Shared.FormFieldsGrid>
+                        <Shared.FieldGroup>
+                          <Shared.FieldLabel htmlFor={`edit-reserve-name-${reserve.id}`}>
+                            Nome da caixinha
+                          </Shared.FieldLabel>
+                          <Shared.TextInput
+                            id={`edit-reserve-name-${reserve.id}`}
+                            type="text"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            required
+                          />
+                        </Shared.FieldGroup>
+                        <Shared.FieldGroup>
+                          <Shared.FieldLabel htmlFor={`edit-reserve-target-${reserve.id}`}>
+                            Meta opcional (R$)
+                          </Shared.FieldLabel>
+                          <Shared.TextInput
+                            id={`edit-reserve-target-${reserve.id}`}
+                            type="text"
+                            className="tabular-nums"
+                            value={editTargetAmount}
+                            onChange={(e) =>
+                              setEditTargetAmount(e.target.value)
+                            }
+                            placeholder="Sem meta"
+                          />
+                        </Shared.FieldGroup>
+                      </Shared.FormFieldsGrid>
+                      <Shared.FormFooter>
+                        <Shared.SecondaryActionButton
+                          type="button"
+                          onClick={() => setEditingReserveId(null)}
+                        >
+                          Cancelar
+                        </Shared.SecondaryActionButton>
+                        <Shared.PrimaryActionButton
+                          type="submit"
+                          disabled={actionLoading}
+                        >
+                          Salvar
+                        </Shared.PrimaryActionButton>
+                      </Shared.FormFooter>
+                    </Shared.FormPanel>
+                  )}
 
                   {isMoving && (
                     <W.InlineMovementForm onSubmit={handleMovementSubmit}>

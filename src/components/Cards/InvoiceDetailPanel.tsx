@@ -255,9 +255,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                     }
                   >
                     <span>{formatCompetenceShort(item.competence)}</span>
-                    <span className="tab-amount">
-                      {formatMoney(item.remainingBalance)}
-                    </span>
                   </C.InvoiceMonthTab>
                 );
               })}

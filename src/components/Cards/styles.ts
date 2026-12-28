@@ -60,42 +60,174 @@ export const CardSelectorPill = styled.button<{ $active: boolean }>`
   }
 `;
 
-export const TimelineNav = styled.div`
+export const CardModalForm = styled.form`
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
   background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
-
-  .pills-track {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-    gap: var(--space-2);
-    flex: 1;
-    min-width: 0;
-  }
 
   @media (max-width: 768px) {
-    padding: var(--space-3) var(--space-4);
-
-    .pills-track {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    padding: var(--space-4);
   }
 `;
 
-export const InvoiceActionsBar = styled.div`
+export const InvoiceTabsNav = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+
+  @media (max-width: 768px) {
+    padding: 0 var(--space-3);
+  }
+`;
+
+export const InvoiceTabsViewport = styled.div<{
+  $canScrollLeft: boolean;
+  $canScrollRight: boolean;
+}>`
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity var(--transition-fast);
+  }
+
+  &::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg-surface) 20%, transparent 100%);
+    opacity: ${({ $canScrollLeft }) => ($canScrollLeft ? 1 : 0)};
+  }
+
+  &::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--bg-surface) 20%, transparent 100%);
+    opacity: ${({ $canScrollRight }) => ($canScrollRight ? 1 : 0)};
+  }
+`;
+
+export const InvoiceTabsTrack = styled.div`
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+export const InvoiceMonthTab = styled.button<{ $active: boolean }>`
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  min-height: 46px;
+  border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: ${({ $active }) =>
+    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
+  font-size: var(--fs-sm);
+  font-weight: ${({ $active }) => ($active ? 700 : 500)};
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: 0;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "transparent"};
+    transition: background-color var(--transition-fast);
+  }
+
+  .tab-amount {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: ${({ $active }) =>
+      $active ? "var(--text-primary)" : "var(--text-muted)"};
+  }
+
+  &:hover {
+    background: var(--bg-elevated);
+    color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "var(--text-primary)"};
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: -2px;
+  }
+`;
+
+export const InvoiceSummaryBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+
+  @media (max-width: 768px) {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+`;
+
+export const InvoiceMetricsRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  flex: 1 1 auto;
+  min-width: 0;
+
+  @media (max-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    width: 100%;
+  }
+`;
+
+export const InvoiceInlineActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  flex-shrink: 0;
 
   @media (max-width: 768px) {
-    padding: var(--space-3) var(--space-4);
+    width: 100%;
   }
 `;
 

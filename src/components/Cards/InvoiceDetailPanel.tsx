@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -40,8 +40,6 @@ import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import InvoicePaymentsSection from "./InvoicePaymentsSection";
 import * as C from "./styles";
-
-const TIMELINE_WINDOW_SIZE = 4;
 
 const invoiceStatusLabel = (status: number) => {
   switch (status) {
@@ -86,7 +84,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(() => formatarDataISO(new Date()));
   const [payWalletId, setPayWalletId] = useState("");
-  const [timelineOffset, setTimelineOffset] = useState<number | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
   const effectivePayWalletId =
     payWalletId || activeCard.defaultWalletId || defaultWalletId;
@@ -99,36 +99,31 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   );
   const [anticipateDiscount, setAnticipateDiscount] = useState("");
 
-  const { visibleTimeline, canPrev, canNext, effectiveOffset } = useMemo(() => {
-    if (timeline.length <= TIMELINE_WINDOW_SIZE) {
-      return {
-        visibleTimeline: timeline,
-        canPrev: false,
-        canNext: false,
-        effectiveOffset: 0,
-      };
+  const syncScrollIndicators = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    syncScrollIndicators();
+    const el = trackRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncScrollIndicators);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [timeline, syncScrollIndicators]);
+
+  const scrollTimeline = (delta: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    if (typeof el.scrollBy === "function") {
+      el.scrollBy({ left: delta, behavior: "smooth" });
+    } else {
+      el.scrollLeft += delta;
     }
-
-    const activeIdx = timeline.findIndex(
-      (t) => t.competence === selectedInvoice?.competence,
-    );
-    const maxOffset = timeline.length - TIMELINE_WINDOW_SIZE;
-    const defaultOffset = Math.min(
-      maxOffset,
-      Math.max(0, activeIdx >= 0 ? activeIdx - 1 : 0),
-    );
-    const offset = Math.min(
-      maxOffset,
-      Math.max(0, timelineOffset ?? defaultOffset),
-    );
-
-    return {
-      visibleTimeline: timeline.slice(offset, offset + TIMELINE_WINDOW_SIZE),
-      canPrev: offset > 0,
-      canNext: offset < maxOffset,
-      effectiveOffset: offset,
-    };
-  }, [timeline, selectedInvoice?.competence, timelineOffset]);
+  };
 
   const openCurrentInvoiceId = activeCard.currentInvoiceId ?? null;
   const isViewingFutureInvoice =
@@ -262,53 +257,65 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       </Shared.PanelHeader>
 
       {timeline.length > 0 && (
-        <C.TimelineNav aria-label="Linha do tempo de faturas">
-          {timeline.length > TIMELINE_WINDOW_SIZE && (
+        <C.InvoiceTabsNav aria-label="Linha do tempo de faturas">
+          {(canScrollLeft || canScrollRight) && (
             <Shared.GhostIconButton
               type="button"
               aria-label="Competências anteriores"
-              disabled={!canPrev}
-              onClick={() => setTimelineOffset(Math.max(0, effectiveOffset - 1))}
+              disabled={!canScrollLeft}
+              onClick={() => scrollTimeline(-240)}
             >
               <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
             </Shared.GhostIconButton>
           )}
-          <div className="pills-track">
-            {visibleTimeline.map((item) => (
-              <C.TimelinePill
-                key={item.id}
-                type="button"
-                $active={selectedInvoice?.competence === item.competence}
-                aria-pressed={selectedInvoice?.competence === item.competence}
-                onClick={() =>
-                  dispatch(
-                    fetchInvoiceByCompetence({
-                      cardId: activeCard.id,
-                      competence: item.competence,
-                    }),
-                  )
-                }
-              >
-                <C.MetricLabel>
-                  {formatCompetenceShort(item.competence)}
-                </C.MetricLabel>
-                <C.MetricValue>
-                  {formatMoney(item.remainingBalance)}
-                </C.MetricValue>
-              </C.TimelinePill>
-            ))}
-          </div>
-          {timeline.length > TIMELINE_WINDOW_SIZE && (
+          <C.InvoiceTabsViewport
+            $canScrollLeft={canScrollLeft}
+            $canScrollRight={canScrollRight}
+          >
+            <C.InvoiceTabsTrack
+              ref={trackRef}
+              role="tablist"
+              aria-label="Meses da fatura"
+              onScroll={syncScrollIndicators}
+            >
+              {timeline.map((item) => {
+                const isActive = selectedInvoice?.competence === item.competence;
+                return (
+                  <C.InvoiceMonthTab
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    $active={isActive}
+                    onClick={() =>
+                      dispatch(
+                        fetchInvoiceByCompetence({
+                          cardId: activeCard.id,
+                          competence: item.competence,
+                        }),
+                      )
+                    }
+                  >
+                    <span>{formatCompetenceShort(item.competence)}</span>
+                    <span className="tab-amount">
+                      {formatMoney(item.remainingBalance)}
+                    </span>
+                  </C.InvoiceMonthTab>
+                );
+              })}
+            </C.InvoiceTabsTrack>
+          </C.InvoiceTabsViewport>
+          {(canScrollLeft || canScrollRight) && (
             <Shared.GhostIconButton
               type="button"
               aria-label="Próximas competências"
-              disabled={!canNext}
-              onClick={() => setTimelineOffset(effectiveOffset + 1)}
+              disabled={!canScrollRight}
+              onClick={() => scrollTimeline(240)}
             >
               <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
             </Shared.GhostIconButton>
           )}
-        </C.TimelineNav>
+        </C.InvoiceTabsNav>
       )}
 
       {invoiceLoading ? (
@@ -318,77 +325,79 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
         </Shared.StateBox>
       ) : selectedInvoice ? (
         <>
-          <C.InvoiceSummaryGrid>
-            <C.MetricBlock>
-              <C.MetricLabel>Total da fatura</C.MetricLabel>
-              <C.MetricValue>
-                {formatMoney(selectedInvoice.netDueAmount)}
-              </C.MetricValue>
-            </C.MetricBlock>
-            <C.MetricBlock>
-              <C.MetricLabel>Já pago</C.MetricLabel>
-              <C.MetricValue $tone="income">
-                {formatMoney(selectedInvoice.paidAmount)}
-              </C.MetricValue>
-            </C.MetricBlock>
-            <C.MetricBlock>
-              <C.MetricLabel>Saldo restante</C.MetricLabel>
-              <C.MetricValue $tone="expense">
-                {formatMoney(selectedInvoice.remainingBalance)}
-              </C.MetricValue>
-            </C.MetricBlock>
-            <C.MetricBlock>
-              <C.MetricLabel>Fechamento / Vencimento</C.MetricLabel>
-              <C.MetricValue>
-                {toLocalDateIgnoreTimezone(selectedInvoice.closingDate)} •{" "}
-                {toLocalDateIgnoreTimezone(selectedInvoice.dueDate)}
-              </C.MetricValue>
-            </C.MetricBlock>
-          </C.InvoiceSummaryGrid>
+          <C.InvoiceSummaryBar>
+            <C.InvoiceMetricsRow>
+              <C.MetricBlock>
+                <C.MetricLabel>Total da fatura</C.MetricLabel>
+                <C.MetricValue>
+                  {formatMoney(selectedInvoice.netDueAmount)}
+                </C.MetricValue>
+              </C.MetricBlock>
+              <C.MetricBlock>
+                <C.MetricLabel>Já pago</C.MetricLabel>
+                <C.MetricValue $tone="income">
+                  {formatMoney(selectedInvoice.paidAmount)}
+                </C.MetricValue>
+              </C.MetricBlock>
+              <C.MetricBlock>
+                <C.MetricLabel>Saldo restante</C.MetricLabel>
+                <C.MetricValue $tone="expense">
+                  {formatMoney(selectedInvoice.remainingBalance)}
+                </C.MetricValue>
+              </C.MetricBlock>
+              <C.MetricBlock>
+                <C.MetricLabel>Fechamento / Vencimento</C.MetricLabel>
+                <C.MetricValue>
+                  {toLocalDateIgnoreTimezone(selectedInvoice.closingDate)} •{" "}
+                  {toLocalDateIgnoreTimezone(selectedInvoice.dueDate)}
+                </C.MetricValue>
+              </C.MetricBlock>
+            </C.InvoiceMetricsRow>
+
+            {selectedInvoice.id && selectedInvoice.remainingBalance > 0 && (
+              <C.InvoiceInlineActions>
+                <Shared.PrimaryActionButton
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => setShowPayModal(true)}
+                >
+                  <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
+                  Pagar fatura
+                </Shared.PrimaryActionButton>
+
+                {selectedInvoice.status === 3 && (
+                  <Shared.SecondaryActionButton
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => void handleCarryOver()}
+                  >
+                    <FontAwesomeIcon
+                      icon={actionLoading ? faSpinner : faForward}
+                      spin={actionLoading}
+                      aria-hidden="true"
+                    />
+                    Transportar saldo
+                  </Shared.SecondaryActionButton>
+                )}
+
+                {selectedInvoice.status !== 2 && (
+                  <Shared.SecondaryActionButton
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => setShowRefundForm((prev) => !prev)}
+                  >
+                    <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
+                    Lançar estorno
+                  </Shared.SecondaryActionButton>
+                )}
+              </C.InvoiceInlineActions>
+            )}
+          </C.InvoiceSummaryBar>
 
           {(actionError || invoiceError) && (
             <Shared.StateBox role="alert">
               {actionError || invoiceError}
             </Shared.StateBox>
-          )}
-
-          {selectedInvoice.id && selectedInvoice.remainingBalance > 0 && (
-            <C.InvoiceActionsBar>
-              <Shared.PrimaryActionButton
-                type="button"
-                disabled={actionLoading}
-                onClick={() => setShowPayModal(true)}
-              >
-                <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
-                Pagar fatura
-              </Shared.PrimaryActionButton>
-
-              {selectedInvoice.status === 3 && (
-                <Shared.SecondaryActionButton
-                  type="button"
-                  disabled={actionLoading}
-                  onClick={() => void handleCarryOver()}
-                >
-                  <FontAwesomeIcon
-                    icon={actionLoading ? faSpinner : faForward}
-                    spin={actionLoading}
-                    aria-hidden="true"
-                  />
-                  Transportar saldo restante
-                </Shared.SecondaryActionButton>
-              )}
-
-              {selectedInvoice.status !== 2 && (
-                <Shared.SecondaryActionButton
-                  type="button"
-                  disabled={actionLoading}
-                  onClick={() => setShowRefundForm((prev) => !prev)}
-                >
-                  <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
-                  Lançar estorno
-                </Shared.SecondaryActionButton>
-              )}
-            </C.InvoiceActionsBar>
           )}
 
           <Modal

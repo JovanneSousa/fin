@@ -774,6 +774,27 @@ export const handlers = [
     });
   }),
 
+  http.put(`${API_URL}/api/wallets/:id/reserves/:reserveId`, async ({ params, request }) => {
+    const body = (await request.json()) as {
+      name: string;
+      targetAmount?: number | null;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.reserveId),
+        walletId: String(params.id),
+        name: body.name,
+        currentAmount: 300,
+        targetAmount: body.targetAmount ?? null,
+        progressPercentage: body.targetAmount
+          ? Math.min(100, (300 / body.targetAmount) * 100)
+          : null,
+        isActive: true,
+      },
+    });
+  }),
+
   http.post(`${API_URL}/api/wallets/:id/reserves/:reserveId/allocate`, async ({ params, request }) => {
     const body = (await request.json()) as { amount: number };
     return HttpResponse.json({

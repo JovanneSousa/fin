@@ -19,6 +19,8 @@ import {
   type CreateCreditCardPayload,
   type CreditCardItem,
 } from "../Store/reducers/cards";
+import { useToast } from "../contexts/Toast/useToast";
+import Modal from "../components/ModalContainer";
 import SkeletonCustom from "../components/SkeletonCustom";
 import CardFormPanel from "../components/Cards/CardFormPanel";
 import CreditCardGrid from "../components/Cards/CreditCardGrid";
@@ -28,6 +30,7 @@ import * as C from "../components/Cards/styles";
 
 const CardsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const { showSuccess, showError } = useToast();
   const { items, status, error, creating, createError } = useSelector(
     (state: RootReducer) => state.cards,
   );
@@ -72,23 +75,38 @@ const CardsPage = () => {
     if (editingCard) {
       const res = await dispatch(updateCard({ id: editingCard.id, payload }));
       if (updateCard.fulfilled.match(res)) {
+        showSuccess("Cartão atualizado com sucesso.");
         closeForm();
+      } else if (updateCard.rejected.match(res)) {
+        showError(res.payload ?? "Erro ao atualizar cartão.");
       }
       return;
     }
 
     const res = await dispatch(createCard(payload));
     if (createCard.fulfilled.match(res)) {
+      showSuccess("Cartão criado com sucesso.");
       closeForm();
       setSelectedCardId(res.payload.id);
+    } else if (createCard.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao criar cartão.");
+    }
+  };
+
+  const handleArchiveCard = async (cardId: string) => {
+    const res = await dispatch(archiveCard(cardId));
+    if (archiveCard.fulfilled.match(res)) {
+      showSuccess("Cartão arquivado com sucesso.");
+    } else if (archiveCard.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao arquivar cartão.");
     }
   };
 
   return (
     <C.CardsContainer>
       <C.TopBar>
-        <C.SectionTitle>Meus Cartões de Crédito</C.SectionTitle>
-        {!showForm && !isFailed && (
+        <C.SectionTitle>Cartões de Crédito</C.SectionTitle>
+        {!isFailed && (
           <Shared.PrimaryActionButton
             type="button"
             onClick={() => {
@@ -102,7 +120,12 @@ const CardsPage = () => {
         )}
       </C.TopBar>
 
-      {showForm && !isFailed && (
+      <Modal
+        isOpen={showForm && !isFailed}
+        onClose={() => !creating && closeForm()}
+        title={editingCard ? "Editar cartão" : "Novo cartão"}
+        maxWidth="640px"
+      >
         <CardFormPanel
           key={editingCard?.id ?? "new"}
           editingCard={editingCard}
@@ -111,7 +134,7 @@ const CardsPage = () => {
           onSubmit={handleSubmitCard}
           onClose={closeForm}
         />
-      )}
+      </Modal>
 
       {status === "loading" ? (
         <Shared.PanelSurface>
@@ -135,21 +158,15 @@ const CardsPage = () => {
           </Shared.StateBox>
         </Shared.PanelSurface>
       ) : items.length === 0 ? (
-        !showForm && (
-          <Shared.PanelSurface>
-            <Shared.StateBox>
-              <FontAwesomeIcon icon={faCreditCard} aria-hidden="true" />
-              <span>Nenhum cartão de crédito cadastrado.</span>
-              <Shared.PrimaryActionButton
-                type="button"
-                onClick={() => setShowForm(true)}
-              >
-                <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-                Novo cartão
-              </Shared.PrimaryActionButton>
-            </Shared.StateBox>
-          </Shared.PanelSurface>
-        )
+        <Shared.PanelSurface>
+          <Shared.StateBox>
+            <FontAwesomeIcon icon={faCreditCard} aria-hidden="true" />
+            <span>
+              Nenhum cartão cadastrado. Adicione seu primeiro cartão para
+              controlar limite e faturas.
+            </span>
+          </Shared.StateBox>
+        </Shared.PanelSurface>
       ) : (
         <>
           <CreditCardGrid
@@ -157,13 +174,10 @@ const CardsPage = () => {
             activeCardId={activeCard?.id}
             onSelect={setSelectedCardId}
             onEdit={(card) => {
-              dispatch(clearCardCreateError());
               setEditingCard(card);
               setShowForm(true);
             }}
-            onArchive={async (id) => {
-              await dispatch(archiveCard(id));
-            }}
+            onArchive={handleArchiveCard}
           />
 
           {activeCard && <InvoiceDetailPanel activeCard={activeCard} />}

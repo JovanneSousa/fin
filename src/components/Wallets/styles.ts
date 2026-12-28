@@ -2,6 +2,8 @@ import styled from "styled-components";
 import { fadeSlideUp } from "../../styles/animations";
 
 export const WalletsContainer = styled.section`
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);

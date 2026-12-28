@@ -173,7 +173,7 @@ const NetWorthTab = () => {
           <Shared.PanelHeader>
             <Shared.PanelTitle>Distribuição por carteira</Shared.PanelTitle>
           </Shared.PanelHeader>
-          <Shared.DesktopTableWrapper>
+          <R.ResponsiveTableWrapper>
             <Shared.DataTable>
               <thead>
                 <tr>
@@ -204,7 +204,7 @@ const NetWorthTab = () => {
                 ))}
               </tbody>
             </Shared.DataTable>
-          </Shared.DesktopTableWrapper>
+          </R.ResponsiveTableWrapper>
         </Shared.PanelSurface>
       )}
     </>

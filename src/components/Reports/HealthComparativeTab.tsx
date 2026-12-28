@@ -253,7 +253,7 @@ const HealthComparativeTab = () => {
                 Nenhuma movimentação encontrada para os filtros selecionados.
               </Shared.StateBox>
             ) : (
-              <Shared.DesktopTableWrapper>
+              <R.ResponsiveTableWrapper>
                 <Shared.DataTable>
                   <thead>
                     <tr>
@@ -294,7 +294,7 @@ const HealthComparativeTab = () => {
                     ))}
                   </tbody>
                 </Shared.DataTable>
-              </Shared.DesktopTableWrapper>
+              </R.ResponsiveTableWrapper>
             )}
           </Shared.PanelSurface>
         </>

@@ -3,6 +3,8 @@ import { fadeSlideUp } from "../../styles/animations";
 
 export const ReportsContainer = styled.section`
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -62,6 +64,11 @@ export const KpiGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: var(--space-3);
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
 `;
 
 export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral" }>`
@@ -73,6 +80,7 @@ export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral"
   flex-direction: column;
   gap: var(--space-1);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 
   .kpi-label {
     font-size: var(--fs-xs);
@@ -97,6 +105,14 @@ export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral"
   .kpi-sub {
     font-size: var(--fs-xs);
     color: var(--text-secondary);
+  }
+
+  @media (max-width: 768px) {
+    padding: var(--space-3);
+
+    .kpi-value {
+      font-size: var(--fs-lg);
+    }
   }
 `;
 
@@ -135,6 +151,63 @@ export const ControlsRow = styled.div`
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-3);
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+
+    > * {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    select,
+    button {
+      width: 100%;
+    }
+  }
+`;
+
+export const CalendarNavRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  strong {
+    min-width: 150px;
+    text-align: center;
+    font-size: var(--fs-md);
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+`;
+
+export const CalendarBadgesRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+`;
+
+export const ResponsiveTableWrapper = styled.div`
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  table {
+    min-width: 480px;
+  }
 `;
 
 export const AlertBanner = styled.div<{ $variant?: "danger" | "ok" }>`

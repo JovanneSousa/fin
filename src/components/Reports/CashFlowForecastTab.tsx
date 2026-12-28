@@ -191,7 +191,7 @@ const CashFlowForecastTab = () => {
             <Shared.PanelHeader>
               <Shared.PanelTitle>Detalhamento mensal do fluxo</Shared.PanelTitle>
             </Shared.PanelHeader>
-            <Shared.DesktopTableWrapper>
+            <R.ResponsiveTableWrapper>
               <Shared.DataTable>
                 <thead>
                   <tr>
@@ -242,7 +242,7 @@ const CashFlowForecastTab = () => {
                   ))}
                 </tbody>
               </Shared.DataTable>
-            </Shared.DesktopTableWrapper>
+            </R.ResponsiveTableWrapper>
           </Shared.PanelSurface>
         </>
       )}

@@ -94,7 +94,7 @@ const CalendarTab = () => {
   return (
     <>
       <R.TopBar>
-        <R.ControlsRow>
+        <R.CalendarNavRow>
           <Shared.SecondaryActionButton
             type="button"
             aria-label="Mês anterior"
@@ -112,17 +112,17 @@ const CalendarTab = () => {
           >
             <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
           </Shared.SecondaryActionButton>
-        </R.ControlsRow>
+        </R.CalendarNavRow>
 
         {calendar && (
-          <R.ControlsRow>
+          <R.CalendarBadgesRow>
             <Shared.StatusBadge $variant="active">
               Entradas: {formatMoney(calendar.totalInflows)}
             </Shared.StatusBadge>
             <Shared.StatusBadge $variant="cancelled">
               Saídas: {formatMoney(calendar.totalOutflows)}
             </Shared.StatusBadge>
-          </R.ControlsRow>
+          </R.CalendarBadgesRow>
         )}
       </R.TopBar>
 
@@ -188,7 +188,7 @@ const CalendarTab = () => {
             Nenhum vencimento ou lançamento previsto para esta data.
           </Shared.StateBox>
         ) : (
-          <Shared.DesktopTableWrapper>
+          <R.ResponsiveTableWrapper>
             <Shared.DataTable>
               <thead>
                 <tr>
@@ -222,7 +222,7 @@ const CalendarTab = () => {
                 ))}
               </tbody>
             </Shared.DataTable>
-          </Shared.DesktopTableWrapper>
+          </R.ResponsiveTableWrapper>
         )}
       </Shared.PanelSurface>
     </>

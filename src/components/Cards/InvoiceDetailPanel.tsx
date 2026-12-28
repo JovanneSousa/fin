@@ -12,7 +12,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import type { AppDispatch, RootReducer } from "../../Store";
 import {
-  anticipateInvoiceInstallments,
   applyInvoiceRefund,
   carryOverInvoice,
   fetchCards,
@@ -94,10 +93,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const [refundDesc, setRefundDesc] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [refundCategoryId, setRefundCategoryId] = useState("");
-  const [selectedAnticipateIds, setSelectedAnticipateIds] = useState<string[]>(
-    [],
-  );
-  const [anticipateDiscount, setAnticipateDiscount] = useState("");
 
   const syncScrollIndicators = useCallback(() => {
     const el = trackRef.current;
@@ -124,16 +119,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       el.scrollLeft += delta;
     }
   };
-
-  const openCurrentInvoiceId = activeCard.currentInvoiceId ?? null;
-  const isViewingFutureInvoice =
-    Boolean(selectedInvoice?.id) &&
-    Boolean(openCurrentInvoiceId) &&
-    selectedInvoice?.id !== openCurrentInvoiceId &&
-    selectedInvoice?.status === 0 &&
-    Boolean(activeCard.currentInvoiceCompetence) &&
-    (selectedInvoice?.competence ?? "") >
-      (activeCard.currentInvoiceCompetence ?? "");
 
   const refreshAfterPaymentChange = () => {
     dispatch(fetchCards());
@@ -208,33 +193,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       dispatch(fetchCardTimeline(activeCard.id));
     } else if (applyInvoiceRefund.rejected.match(res)) {
       showError(res.payload ?? "Erro ao lançar estorno na fatura.");
-    }
-  };
-
-  const toggleAnticipateItem = (txId: string) => {
-    setSelectedAnticipateIds((prev) =>
-      prev.includes(txId) ? prev.filter((id) => id !== txId) : [...prev, txId],
-    );
-  };
-
-  const handleAnticipate = async () => {
-    if (!openCurrentInvoiceId || selectedAnticipateIds.length === 0) return;
-    const discount = Number(anticipateDiscount.replace(",", ".")) || 0;
-    const res = await dispatch(
-      anticipateInvoiceInstallments({
-        invoiceId: openCurrentInvoiceId,
-        transactionIds: selectedAnticipateIds,
-        discountAmount: discount > 0 ? discount : 0,
-      }),
-    );
-    if (anticipateInvoiceInstallments.fulfilled.match(res)) {
-      setSelectedAnticipateIds([]);
-      setAnticipateDiscount("");
-      showSuccess("Parcelas antecipadas para a fatura atual.");
-      dispatch(fetchCards());
-      dispatch(fetchCardTimeline(activeCard.id));
-    } else if (anticipateInvoiceInstallments.rejected.match(res)) {
-      showError(res.payload ?? "Erro ao antecipar parcelas.");
     }
   };
 
@@ -572,41 +530,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
             </Shared.FormPanel>
           )}
 
-          {isViewingFutureInvoice && selectedInvoice.items.length > 0 && (
-            <C.PayBar
-              onSubmit={(e) => {
-                e.preventDefault();
-                void handleAnticipate();
-              }}
-            >
-              <Shared.FieldGroup>
-                <Shared.FieldLabel htmlFor="anticipate-discount">
-                  Desconto opcional na antecipação (R$)
-                </Shared.FieldLabel>
-                <Shared.TextInput
-                  id="anticipate-discount"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0,00"
-                  value={anticipateDiscount}
-                  onChange={(e) => setAnticipateDiscount(e.target.value)}
-                />
-              </Shared.FieldGroup>
-              <Shared.PrimaryActionButton
-                type="submit"
-                disabled={actionLoading || selectedAnticipateIds.length === 0}
-              >
-                <FontAwesomeIcon
-                  icon={actionLoading ? faSpinner : faForward}
-                  spin={actionLoading}
-                  aria-hidden="true"
-                />
-                Antecipar ({selectedAnticipateIds.length}) para fatura atual
-              </Shared.PrimaryActionButton>
-            </C.PayBar>
-          )}
-
           {selectedInvoice.items.length === 0 ? (
             <Shared.StateBox>Nenhum lançamento nesta fatura.</Shared.StateBox>
           ) : (
@@ -614,7 +537,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
               <Shared.DataTable>
                 <thead>
                   <tr>
-                    {isViewingFutureInvoice && <th>Antecipar</th>}
                     <th>Descrição</th>
                     <th>Categoria</th>
                     <th>Parcela</th>
@@ -624,16 +546,6 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 <tbody>
                   {selectedInvoice.items.map((item) => (
                     <tr key={item.id}>
-                      {isViewingFutureInvoice && (
-                        <td>
-                          <input
-                            type="checkbox"
-                            aria-label={`Selecionar ${item.title} para antecipação`}
-                            checked={selectedAnticipateIds.includes(item.id)}
-                            onChange={() => toggleAnticipateItem(item.id)}
-                          />
-                        </td>
-                      )}
                       <td>
                         <Shared.ItemTitle>{item.title}</Shared.ItemTitle>
                       </td>

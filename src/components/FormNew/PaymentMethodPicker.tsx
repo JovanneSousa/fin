@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCreditCard, faWallet } from "@fortawesome/free-solid-svg-icons";
 import { StyledIconForm } from "../Formulario/styles";
 import { fetchCards } from "../../Store/reducers/cards";
+import useWallets from "../../Hooks/useWallets";
 import type { AppDispatch, RootReducer } from "../../Store";
 import { MetaInfoBanner, SegmentedGroup, SegmentedOption } from "./styles";
 
@@ -13,21 +14,26 @@ interface PaymentMethodPickerProps {
   size: "small" | "default";
   paymentMethod: PaymentMethod;
   selectedCardId: string;
+  selectedWalletId?: string;
   onMethodChange: (method: PaymentMethod) => void;
   onCardChange: (cardId: string) => void;
+  onWalletChange?: (walletId: string) => void;
 }
 
 const PaymentMethodPicker = ({
   size,
   paymentMethod,
   selectedCardId,
+  selectedWalletId = "",
   onMethodChange,
   onCardChange,
+  onWalletChange,
 }: PaymentMethodPickerProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const { items: cards, status: cardsStatus } = useSelector(
     (state: RootReducer) => state.cards,
   );
+  const { wallets, defaultWalletId } = useWallets();
 
   useEffect(() => {
     if (cardsStatus === "idle") {
@@ -40,6 +46,17 @@ const PaymentMethodPicker = ({
       onCardChange(cards[0].id);
     }
   }, [paymentMethod, selectedCardId, cards, onCardChange]);
+
+  useEffect(() => {
+    if (
+      paymentMethod === "wallet" &&
+      !selectedWalletId &&
+      defaultWalletId &&
+      onWalletChange
+    ) {
+      onWalletChange(defaultWalletId);
+    }
+  }, [paymentMethod, selectedWalletId, defaultWalletId, onWalletChange]);
 
   return (
     <>
@@ -68,6 +85,25 @@ const PaymentMethodPicker = ({
           </SegmentedOption>
         </SegmentedGroup>
       </div>
+
+      {paymentMethod === "wallet" && wallets.length > 0 && onWalletChange && (
+        <div className="input-wrapper has-icon">
+          <label htmlFor="expense-wallet">Carteira</label>
+          <select
+            id="expense-wallet"
+            value={selectedWalletId}
+            onChange={(e) => onWalletChange(e.target.value)}
+          >
+            {wallets.map((wallet) => (
+              <option key={wallet.id} value={wallet.id}>
+                {wallet.nickname || wallet.name}
+                {wallet.isDefault ? " (Padrão)" : ""}
+              </option>
+            ))}
+          </select>
+          <StyledIconForm size={size} icon={faWallet} />
+        </div>
+      )}
 
       {paymentMethod === "card" && (
         <div className={`input-wrapper ${cards.length > 0 ? "has-icon" : ""}`}>

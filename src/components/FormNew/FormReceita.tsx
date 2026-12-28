@@ -7,11 +7,12 @@ import { obterDataHojeLocal } from "../../Utils/Datas";
 import Formulario from "../Formulario";
 import type { ChildrenFormProps } from ".";
 import { StyledIconForm } from "../Formulario/styles";
-import { faCalculator, faTags } from "@fortawesome/free-solid-svg-icons";
+import { faCalculator, faTags, faWallet } from "@fortawesome/free-solid-svg-icons";
 import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
+import useWallets from "../../Hooks/useWallets";
 import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
 
 type ReceitaFormData = {
@@ -29,8 +30,13 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
     transacaoCreate: { criaTransacao },
   } = useTransactions();
 
+  const { wallets, defaultWalletId, refreshWallets } = useWallets();
+
   const [isRecurringMode, setIsRecurringMode] = useState(false);
   const [status, setStatus] = useState<number>(1);
+  const [selectedWalletId, setSelectedWalletId] = useState<string>("");
+
+  const effectiveWalletId = selectedWalletId || defaultWalletId;
 
   const {
     register,
@@ -51,9 +57,11 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       ...data,
       isRecurring: isRecurringMode,
       type: TransactionType.Renda,
+      walletId: effectiveWalletId || undefined,
       status,
     };
     criaTransacao(payload).then(() => {
+      void refreshWallets();
       reset({ transactionDate: obterDataHojeLocal(), isRecurring: false });
       setIsRecurringMode(false);
       setValue("transactionDate", obterDataHojeLocal());
@@ -62,6 +70,24 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
 
   return (
     <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
+      {wallets.length > 0 && (
+        <div className="input-wrapper has-icon">
+          <label htmlFor="receita-wallet">Carteira</label>
+          <select
+            id="receita-wallet"
+            value={effectiveWalletId}
+            onChange={(e) => setSelectedWalletId(e.target.value)}
+          >
+            {wallets.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.nickname || w.name}
+                {w.isDefault ? " (Padrão)" : ""}
+              </option>
+            ))}
+          </select>
+          <StyledIconForm size={size} icon={faWallet} />
+        </div>
+      )}
       <div className="input-wrapper has-icon">
         <label htmlFor="descript">Descrição</label>
         <input id="descript" type="text" {...register("description")} />

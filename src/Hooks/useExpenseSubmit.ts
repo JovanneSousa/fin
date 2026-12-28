@@ -15,6 +15,7 @@ import {
   type RecurrenceFrequency,
 } from "../Store/reducers/recurrences";
 import { fetchCards } from "../Store/reducers/cards";
+import { fetchWallets } from "../Store/reducers/wallets";
 import type { AppDispatch } from "../Store";
 import type { PaymentMethod } from "../components/FormNew/PaymentMethodPicker";
 
@@ -45,6 +46,7 @@ export const useExpenseSubmit = ({
     }
     void dispatch(fetchSaldoTotal());
     void dispatch(fetchBalanceSummary());
+    void dispatch(fetchWallets());
     if (creditCardId) {
       void dispatch(fetchCards());
     }
@@ -54,6 +56,7 @@ export const useExpenseSubmit = ({
     data: DespesaFormData;
     paymentMethod: PaymentMethod;
     selectedCardId: string;
+    selectedWalletId?: string;
     expenseMode: ExpenseMode;
     status: number;
     frequency: RecurrenceFrequency;
@@ -63,6 +66,7 @@ export const useExpenseSubmit = ({
       data,
       paymentMethod,
       selectedCardId,
+      selectedWalletId,
       expenseMode,
       status,
       frequency,
@@ -77,6 +81,10 @@ export const useExpenseSubmit = ({
     }
 
     const creditCardId = paymentMethod === "card" ? selectedCardId : undefined;
+    const walletId =
+      paymentMethod === "wallet" && selectedWalletId
+        ? selectedWalletId
+        : undefined;
 
     if (expenseMode === "installment") {
       const totalInstallments = Number(data.parcelas);
@@ -94,6 +102,7 @@ export const useExpenseSubmit = ({
             totalInstallments,
             categoryId: data.categoryId,
             startDate: data.transactionDate,
+            walletId: walletId ?? null,
             creditCardId: creditCardId ?? null,
             firstInstallmentStatus: creditCardId ? 1 : status,
           }),
@@ -124,6 +133,7 @@ export const useExpenseSubmit = ({
             billingDay: Number(billingDay) || 10,
             autoSettle: Boolean(creditCardId) || status === 1,
             categoryId: data.categoryId,
+            walletId: walletId ?? null,
             creditCardId: creditCardId ?? null,
             startDate: data.transactionDate,
           }),
@@ -147,11 +157,13 @@ export const useExpenseSubmit = ({
       type: TransactionType.Despesa,
       isRecurring: false,
       parcelas: undefined,
+      walletId,
       creditCardId,
       status: creditCardId ? 1 : status,
     };
 
     await criaTransacao(payload);
+    void dispatch(fetchWallets());
     if (creditCardId) {
       void dispatch(fetchCards());
     }

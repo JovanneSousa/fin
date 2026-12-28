@@ -5,6 +5,7 @@ import {
   faAngleLeft,
   faChartPie,
   faCreditCard,
+  faWallet,
   faEllipsis,
   faEye,
   faEyeSlash,
@@ -29,7 +30,10 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLLIElement | null>(null);
   const moreActive =
-    activeTab === Tabs.CATEGORIAS || activeTab === Tabs.RELATORIOS;
+    activeTab === Tabs.CARTEIRAS ||
+    activeTab === Tabs.DIVIDAS ||
+    activeTab === Tabs.CATEGORIAS ||
+    activeTab === Tabs.RELATORIOS;
 
   useEffect(() => {
     // Tablet (769-1024px): recolhe a sidebar para preservar a area util das tabelas
@@ -124,6 +128,26 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
             </li>
           )}
 
+          {!isMobile && (
+            <li className={activeTab === Tabs.CARTEIRAS ? "is-active" : ""}>
+              <S.StyledLink
+                isOpen={isOpen}
+                to="/carteiras"
+                aria-current={
+                  activeTab === Tabs.CARTEIRAS ? "page" : undefined
+                }
+              >
+                <S.StyledIcon
+                  padding="default"
+                  size="lg"
+                  icon={faWallet}
+                  aria-hidden="true"
+                />
+                {isOpen && <span className="nav-label">Carteiras</span>}
+              </S.StyledLink>
+            </li>
+          )}
+
           <li className={activeTab === Tabs.CARTOES ? "is-active" : ""}>
             <S.StyledLink
               isOpen={isOpen}
@@ -168,6 +192,14 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
                 aria-label="Mais opções"
                 className={`mais-menu ${moreOpen ? "open" : ""}`}
               >
+                <NavLink
+                  role="menuitem"
+                  to="/carteiras"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <FontAwesomeIcon icon={faWallet} aria-hidden="true" />
+                  Carteiras
+                </NavLink>
                 <NavLink
                   role="menuitem"
                   to="/categorias"

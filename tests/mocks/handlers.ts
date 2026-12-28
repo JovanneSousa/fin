@@ -609,4 +609,229 @@ export const handlers = [
       },
     }),
   ),
+
+  // Phase 2A — Wallets & Reserves endpoints
+  http.get(`${API_URL}/api/wallets`, () =>
+    HttpResponse.json({
+      success: true,
+      data: [
+        {
+          id: "wallet-1",
+          name: "Carteira Principal",
+          nickname: "Principal",
+          type: 0,
+          initialBalance: 1000,
+          realBalance: 1500,
+          reservedBalance: 300,
+          availableBalance: 1200,
+          projectedBalance: 1500,
+          isDefault: true,
+          isActive: true,
+          reserves: [
+            {
+              id: "res-1",
+              walletId: "wallet-1",
+              name: "Reserva de Emergência",
+              currentAmount: 300,
+              targetAmount: 1000,
+              progressPercentage: 30,
+              isActive: true,
+            },
+          ],
+        },
+        {
+          id: "wallet-2",
+          name: "Conta Nubank",
+          nickname: "Nubank",
+          type: 3,
+          initialBalance: 200,
+          realBalance: 450,
+          reservedBalance: 0,
+          availableBalance: 450,
+          projectedBalance: 450,
+          isDefault: false,
+          isActive: true,
+          reserves: [],
+        },
+      ],
+    }),
+  ),
+
+  http.post(`${API_URL}/api/wallets`, async ({ request }) => {
+    const body = (await request.json()) as {
+      name: string;
+      nickname?: string;
+      type: number;
+      initialBalance: number;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "wallet-new",
+        name: body.name,
+        nickname: body.nickname ?? null,
+        type: body.type,
+        initialBalance: body.initialBalance,
+        realBalance: body.initialBalance,
+        reservedBalance: 0,
+        availableBalance: body.initialBalance,
+        projectedBalance: body.initialBalance,
+        isDefault: false,
+        isActive: true,
+        reserves: [],
+      },
+    });
+  }),
+
+  http.post(`${API_URL}/api/wallets/transfer`, async ({ request }) => {
+    const body = (await request.json()) as {
+      sourceWalletId: string;
+      destinationWalletId: string;
+      amount: number;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        debitTransactionId: "tx-tr-out",
+        creditTransactionId: "tx-tr-in",
+        sourceWallet: {
+          id: body.sourceWalletId,
+          name: "Carteira Principal",
+          nickname: "Principal",
+          type: 0,
+          initialBalance: 1000,
+          realBalance: 1500 - body.amount,
+          reservedBalance: 300,
+          availableBalance: 1200 - body.amount,
+          projectedBalance: 1500 - body.amount,
+          isDefault: true,
+          isActive: true,
+          reserves: [],
+        },
+        destinationWallet: {
+          id: body.destinationWalletId,
+          name: "Conta Nubank",
+          nickname: "Nubank",
+          type: 3,
+          initialBalance: 200,
+          realBalance: 450 + body.amount,
+          reservedBalance: 0,
+          availableBalance: 450 + body.amount,
+          projectedBalance: 450 + body.amount,
+          isDefault: false,
+          isActive: true,
+          reserves: [],
+        },
+      },
+    });
+  }),
+
+  http.post(`${API_URL}/api/wallets/:id/adjust-balance`, async ({ params, request }) => {
+    const body = (await request.json()) as { targetRealBalance: number };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        adjustmentTransactionId: "tx-adj-1",
+        delta: body.targetRealBalance - 1500,
+        wallet: {
+          id: String(params.id),
+          name: "Carteira Principal",
+          nickname: "Principal",
+          type: 0,
+          initialBalance: 1000,
+          realBalance: body.targetRealBalance,
+          reservedBalance: 300,
+          availableBalance: body.targetRealBalance - 300,
+          projectedBalance: body.targetRealBalance,
+          isDefault: true,
+          isActive: true,
+          reserves: [],
+        },
+      },
+    });
+  }),
+
+  http.post(`${API_URL}/api/wallets/:id/reserves`, async ({ params, request }) => {
+    const body = (await request.json()) as {
+      name: string;
+      targetAmount?: number;
+      initialAmount?: number;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "res-new",
+        walletId: String(params.id),
+        name: body.name,
+        currentAmount: body.initialAmount ?? 0,
+        targetAmount: body.targetAmount ?? null,
+        progressPercentage:
+          body.targetAmount && body.initialAmount
+            ? Math.min(100, (body.initialAmount / body.targetAmount) * 100)
+            : null,
+        isActive: true,
+      },
+    });
+  }),
+
+  http.put(`${API_URL}/api/wallets/:id/reserves/:reserveId`, async ({ params, request }) => {
+    const body = (await request.json()) as {
+      name: string;
+      targetAmount?: number | null;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.reserveId),
+        walletId: String(params.id),
+        name: body.name,
+        currentAmount: 300,
+        targetAmount: body.targetAmount ?? null,
+        progressPercentage: body.targetAmount
+          ? Math.min(100, (300 / body.targetAmount) * 100)
+          : null,
+        isActive: true,
+      },
+    });
+  }),
+
+  http.post(`${API_URL}/api/wallets/:id/reserves/:reserveId/allocate`, async ({ params, request }) => {
+    const body = (await request.json()) as { amount: number };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.reserveId),
+        walletId: String(params.id),
+        name: "Reserva de Emergência",
+        currentAmount: 300 + body.amount,
+        targetAmount: 1000,
+        progressPercentage: ((300 + body.amount) / 1000) * 100,
+        isActive: true,
+      },
+    });
+  }),
+
+  http.post(`${API_URL}/api/wallets/:id/reserves/:reserveId/redeem`, async ({ params, request }) => {
+    const body = (await request.json()) as { amount: number };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.reserveId),
+        walletId: String(params.id),
+        name: "Reserva de Emergência",
+        currentAmount: Math.max(0, 300 - body.amount),
+        targetAmount: 1000,
+        progressPercentage: (Math.max(0, 300 - body.amount) / 1000) * 100,
+        isActive: true,
+      },
+    });
+  }),
+
+  http.delete(`${API_URL}/api/wallets/:id/reserves/:reserveId`, () =>
+    HttpResponse.json({ success: true, data: true }),
+  ),
+
+  http.delete(`${API_URL}/api/wallets/:id`, () =>
+    HttpResponse.json({ success: true, data: true }),
+  ),
 ];

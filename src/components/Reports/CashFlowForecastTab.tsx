@@ -243,6 +243,43 @@ const CashFlowForecastTab = () => {
                 </tbody>
               </Shared.DataTable>
             </R.ResponsiveTableWrapper>
+
+            <R.ReportMobileList aria-label="Detalhamento mensal do fluxo">
+              {forecast.months.map((m) => (
+                <R.ReportMobileRow key={m.competence}>
+                  <div className="row-main">
+                    <span className="row-title">
+                      {formatCompetenceShort(m.competence)}
+                    </span>
+                    <Shared.MoneyValue
+                      $tone={m.isNegativeRisk ? "expense" : "income"}
+                    >
+                      {formatMoney(m.closingBalance)}
+                    </Shared.MoneyValue>
+                  </div>
+                  <R.ReportMobileMetaGrid>
+                    <div className="meta-item">
+                      <span>Entradas</span>
+                      <strong>{formatMoney(m.totalInflows)}</strong>
+                    </div>
+                    <div className="meta-item">
+                      <span>Contas</span>
+                      <strong>{formatMoney(m.scheduledExpense)}</strong>
+                    </div>
+                    <div className="meta-item">
+                      <span>Faturas</span>
+                      <strong>{formatMoney(m.invoicesDue)}</strong>
+                    </div>
+                    <div className="meta-item">
+                      <span>Recorrências</span>
+                      <strong>
+                        {formatMoney(m.projectedRecurringExpense)}
+                      </strong>
+                    </div>
+                  </R.ReportMobileMetaGrid>
+                </R.ReportMobileRow>
+              ))}
+            </R.ReportMobileList>
           </Shared.PanelSurface>
         </>
       )}

@@ -205,6 +205,28 @@ const NetWorthTab = () => {
               </tbody>
             </Shared.DataTable>
           </R.ResponsiveTableWrapper>
+
+          <R.ReportMobileList aria-label="Distribuição por carteira">
+            {netWorth.walletBreakdown.map((w) => (
+              <R.ReportMobileRow key={w.walletId}>
+                <div className="row-main">
+                  <div className="row-left">
+                    <span className="row-title">{w.name}</span>
+                    <span className="row-sub">
+                      Real: {formatMoney(w.realBalance)} · Caixinhas:{" "}
+                      {formatMoney(w.reservedBalance)}
+                    </span>
+                  </div>
+                  <div className="row-right">
+                    <Shared.MoneyValue $tone="income">
+                      {formatMoney(w.availableBalance)}
+                    </Shared.MoneyValue>
+                    <span className="row-sub">Livre</span>
+                  </div>
+                </div>
+              </R.ReportMobileRow>
+            ))}
+          </R.ReportMobileList>
         </Shared.PanelSurface>
       )}
     </>

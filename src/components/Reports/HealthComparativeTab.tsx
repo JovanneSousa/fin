@@ -90,73 +90,48 @@ const HealthComparativeTab = () => {
   return (
     <>
       {health && (
-        <>
-          <R.KpiGrid>
-            <R.KpiCard
-              $tone={health.savingsRate >= 0 ? "income" : "expense"}
-            >
-              <span className="kpi-label">Taxa de poupança</span>
-              <span className="kpi-value">
-                {hideValues ? "••%" : `${health.savingsRate.toFixed(1)}%`}
-              </span>
-              <span className="kpi-sub">
-                {formatMoney(health.savingsAmount)}
-              </span>
-            </R.KpiCard>
-            <R.KpiCard>
-              <span className="kpi-label">Despesas fixas</span>
-              <span className="kpi-value">
-                {formatMoney(health.fixedExpenses)}
-              </span>
-              <span className="kpi-sub">
-                {hideValues ? "••%" : `${health.fixedExpenseRatio.toFixed(1)}%`}
-              </span>
-            </R.KpiCard>
-            <R.KpiCard>
-              <span className="kpi-label">Despesas variáveis</span>
-              <span className="kpi-value">
-                {formatMoney(health.variableExpenses)}
-              </span>
-            </R.KpiCard>
-            <R.KpiCard
-              $tone={health.committedIncomeRatio > 60 ? "expense" : "neutral"}
-            >
-              <span className="kpi-label">Renda comprometida</span>
-              <span className="kpi-value">
-                {hideValues
-                  ? "••%"
-                  : `${health.committedIncomeRatio.toFixed(1)}%`}
-              </span>
-            </R.KpiCard>
-          </R.KpiGrid>
-
-          {health.insights.length > 0 && (
-            <Shared.PanelSurface>
-              <Shared.PanelHeader>
-                <Shared.PanelTitle>
-                  Diagnóstico ({formatCompetenceShort(health.competence)})
-                </Shared.PanelTitle>
-              </Shared.PanelHeader>
-              <R.InsightsList>
-                {health.insights.map((msg, idx) => (
-                  <li key={idx}>{msg}</li>
-                ))}
-              </R.InsightsList>
-            </Shared.PanelSurface>
-          )}
-        </>
+        <R.KpiGrid>
+          <R.KpiCard $tone={health.savingsRate >= 0 ? "income" : "expense"}>
+            <span className="kpi-label">Taxa de poupança</span>
+            <span className="kpi-value">
+              {hideValues ? "••%" : `${health.savingsRate.toFixed(1)}%`}
+            </span>
+          </R.KpiCard>
+          <R.KpiCard>
+            <span className="kpi-label">Despesas fixas</span>
+            <span className="kpi-value">
+              {formatMoney(health.fixedExpenses)}
+            </span>
+          </R.KpiCard>
+          <R.KpiCard>
+            <span className="kpi-label">Despesas variáveis</span>
+            <span className="kpi-value">
+              {formatMoney(health.variableExpenses)}
+            </span>
+          </R.KpiCard>
+          <R.KpiCard
+            $tone={health.committedIncomeRatio > 60 ? "expense" : "neutral"}
+          >
+            <span className="kpi-label">Renda comprometida</span>
+            <span className="kpi-value">
+              {hideValues
+                ? "••%"
+                : `${health.committedIncomeRatio.toFixed(1)}%`}
+            </span>
+          </R.KpiCard>
+        </R.KpiGrid>
       )}
 
       <R.ControlsRow>
         <Shared.FieldGroup>
-          <Shared.FieldLabel htmlFor="comp-regime">Regime contábil</Shared.FieldLabel>
+          <Shared.FieldLabel htmlFor="comp-regime">Regime</Shared.FieldLabel>
           <Shared.SelectInput
             id="comp-regime"
             value={regime}
             onChange={(e) => setRegime(Number(e.target.value) as AccountingRegime)}
           >
-            <option value={0}>Competência (compras no cartão)</option>
-            <option value={1}>Caixa (pagamentos efetivos)</option>
+            <option value={0}>Competência</option>
+            <option value={1}>Caixa</option>
           </Shared.SelectInput>
         </Shared.FieldGroup>
 
@@ -253,6 +228,7 @@ const HealthComparativeTab = () => {
                 Nenhuma movimentação encontrada para os filtros selecionados.
               </Shared.StateBox>
             ) : (
+              <>
               <R.ResponsiveTableWrapper>
                 <Shared.DataTable>
                   <thead>
@@ -295,6 +271,28 @@ const HealthComparativeTab = () => {
                   </tbody>
                 </Shared.DataTable>
               </R.ResponsiveTableWrapper>
+
+              <R.ReportMobileList aria-label="DRE Pessoal por categoria">
+                {comparative.categoryDre.map((row) => (
+                  <R.ReportMobileRow key={`${row.categoryId}-${row.type}`}>
+                    <div className="row-main">
+                      <div className="row-left">
+                        <span className="row-title">{row.categoryName}</span>
+                        <span className="row-sub">
+                          {row.type === 0 ? "Receita" : "Despesa"} ·{" "}
+                          {hideValues ? "••%" : `${row.sharePercent.toFixed(1)}%`}
+                        </span>
+                      </div>
+                      <Shared.MoneyValue
+                        $tone={row.type === 0 ? "income" : "expense"}
+                      >
+                        {formatMoney(row.amount)}
+                      </Shared.MoneyValue>
+                    </div>
+                  </R.ReportMobileRow>
+                ))}
+              </R.ReportMobileList>
+            </>
             )}
           </Shared.PanelSurface>
         </>

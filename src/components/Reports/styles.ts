@@ -205,8 +205,97 @@ export const ResponsiveTableWrapper = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 
-  table {
-    min-width: 480px;
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+export const ReportMobileList = styled.ul`
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    display: flex;
+  }
+`;
+
+export const ReportMobileRow = styled.li`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .row-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .row-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .row-title {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-sub {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+export const ReportMobileMetaGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+
+    span {
+      color: var(--text-muted);
+    }
+
+    strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
   }
 `;
 

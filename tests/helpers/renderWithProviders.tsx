@@ -13,6 +13,8 @@ import transactionsReducer from "../../src/Store/reducers/transactions";
 import recurrencesReducer from "../../src/Store/reducers/recurrences";
 import installmentsReducer from "../../src/Store/reducers/installments";
 import cardsReducer from "../../src/Store/reducers/cards";
+import walletsReducer from "../../src/Store/reducers/wallets";
+import reportsReducer from "../../src/Store/reducers/reports";
 import usuariosReducer from "../../src/Store/reducers/user";
 import themeReducer from "../../src/Store/reducers/theme";
 import { authMiddleware } from "../../src/Store/middleware/authMiddleware";
@@ -20,6 +22,7 @@ import { configureAuthSessionCallbacks } from "../../src/Services/authRefresh";
 import { lightTheme } from "../../src/styles/theme";
 import FormNewProvider from "../../src/contexts/FormNew/FormNewProvider";
 import { PrivacyProvider } from "../../src/contexts/Privacy/PrivacyProvider";
+import { ToastProvider } from "../../src/contexts/Toast/ToastProvider";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -28,6 +31,8 @@ const rootReducer = combineReducers({
   recurrences: recurrencesReducer,
   installments: installmentsReducer,
   cards: cardsReducer,
+  wallets: walletsReducer,
+  reports: reportsReducer,
   usuarios: usuariosReducer,
   theme: themeReducer,
 });
@@ -76,11 +81,13 @@ export const renderWithProviders = (
   const Wrapper = ({ children }: PropsWithChildren) => (
     <Provider store={store}>
       <ThemeProvider theme={lightTheme}>
-        <PrivacyProvider>
-          <FormNewProvider>
-            <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
-          </FormNewProvider>
-        </PrivacyProvider>
+        <ToastProvider>
+          <PrivacyProvider>
+            <FormNewProvider>
+              <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+            </FormNewProvider>
+          </PrivacyProvider>
+        </ToastProvider>
       </ThemeProvider>
     </Provider>
   );

@@ -153,6 +153,6 @@ describe("UI/UX Responsividade — Bottom nav, Bottom sheet e Cartões", () => {
 
     const progress = screen.getByRole("progressbar");
     expect(progress).toHaveAttribute("aria-valuenow", "75");
-    expect(screen.getByText("75% do limite usado")).toBeInTheDocument();
+    expect(screen.getByText("Comprometido (75%)")).toBeInTheDocument();
   });
 });

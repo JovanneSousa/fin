@@ -120,23 +120,26 @@ describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/rela
     ).toBeInTheDocument();
   });
 
-  it("ReportsPage: exibe Empty State estruturado e navega para /dashboard pelo CTA", async () => {
-    const user = userEvent.setup();
+  it("ReportsPage: renderiza central de relatórios com 4 abas estruturadas", async () => {
     renderWithProviders(
       <Routes>
         <Route path="/relatorios" element={<ReportsPage />} />
-        <Route path="/dashboard" element={<div>Página Dashboard</div>} />
       </Routes>,
       { route: "/relatorios" },
     );
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Relatórios em breve" }),
+      screen.getByRole("heading", { level: 2, name: "Relatórios e Patrimônio" }),
     ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("button", { name: /voltar ao dashboard/i }),
-    );
-    expect(screen.getByText("Página Dashboard")).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /Patrimônio & Evolução/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /Fluxo Projetado/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /Saúde & Comparativos/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Calendário/i })).toBeInTheDocument();
   });
 });

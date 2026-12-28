@@ -51,6 +51,7 @@ export type Transacao = {
   parcelaAtual?: number | undefined;
   status?: number;
   nature?: number;
+  walletId?: string | null;
   creditCardId?: string | null;
   creditCardName?: string | null;
   invoiceId?: string | null;

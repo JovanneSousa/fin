@@ -1,7 +1,7 @@
 import GraficoBarras from "../Graficos/GraficoBarras";
 import GraficoRosca from "../Graficos/GraficoRosca";
-import { DashboardsSection } from "./styles";
 import GraficoLinha from "../Graficos/GraficoLinha";
+import { DashboardsSection } from "./styles";
 
 const Dashboards = () => {
   return (

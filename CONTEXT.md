@@ -32,20 +32,22 @@ Regras TypeScript estritas: `strict: true`, `noUnusedLocals: true`, `noUnusedPar
 ```text
 src/
 ├── App.tsx                       # ThemeProvider + PrivacyProvider + FormNewProvider + GlobalStyle + BrowserRouter
-├── routes/                       # PrivateRoute + rotas (/dashboard, /transacoes, /cartoes, /categorias, /relatorios, /auth/callback, /logout/callback)
-├── pages/                        # MainPage, TransacaoPage, CardsPage, CategoriaPage, ReportsPage, AuthPage, AuthCallbackPage, LogoutCallbackPage
+├── routes/                       # PrivateRoute + rotas (/dashboard, /transacoes, /carteiras, /cartoes, /categorias, /relatorios, /auth/callback, /logout/callback)
+├── pages/                        # MainPage, TransacaoPage, WalletsPage, CardsPage, CategoriaPage, ReportsPage, AuthPage, AuthCallbackPage, LogoutCallbackPage
 ├── Layouts/DefaultLayout/        # Shell autenticado: Sidebar, Header (Privacy + ThemeCustomizer), Outlet, Modal global e bootstrap
 ├── Store/
-│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, installments, recurrences, cards)
+│   ├── index.ts                  # Store Redux (auth, categories, transactions, usuarios, theme, installments, recurrences, cards, wallets, reports)
 │   └── reducers/                 # Slices + thunks de cada domínio
 ├── Services/                     # api.ts (Bearer OIDC), oidcClient.ts, authStorage.ts, authRefresh.ts
-├── Hooks/                        # useAuth, useCategory, useTransactions, useTransactionTable, useExpenseSubmit, usePaginacao, useIsMobile
+├── Hooks/                        # useAuth, useCategory, useTransactions, useTransactionTable, useExpenseSubmit, useWallets, useReports, usePaginacao, useIsMobile
 ├── contexts/
 │   ├── FormNew/                  # Controle do modal global de criação/edição
 │   └── Privacy/                  # PrivacyProvider + usePrivacy (formatMoney, hideValues, togglePrivacy)
 ├── components/
 │   ├── FormNew/                  # FormDespesa, FormReceita, EditTransaction, FormCategoria, EditCategory, PaymentMethodPicker
 │   ├── Cards/                    # CardFormPanel, CreditCardGrid, InvoiceDetailPanel, styles
+│   ├── Wallets/                  # WalletFormPanel, WalletTransferPanel, WalletAdjustPanel, WalletReservesSection, WalletsSummaryBar, WalletCardGrid, constants, styles
+│   ├── Reports/                  # NetWorthTab, CashFlowForecastTab, HealthComparativeTab, CalendarTab, styles
 │   ├── Tabela/                   # TransacaoTabela, CategoriaTabela, TransactionRowActions, RefundTransactionModal, TopoTabela, RodapeTabelas
 │   ├── Transacoes/               # RecurrencesTab, InstallmentsTab, Phase0Styles
 │   ├── ThemeCustomizer/          # Paletas de tema + modo claro/escuro
@@ -75,5 +77,5 @@ src/
 ## 5. Pontos de Atenção
 
 - **Contratos híbridos:** `POST api/transacoes/novo` envia `CreateTransactionRequest` (inglês), enquanto `GET`/`PUT api/transacoes/*` retornam/recebem `TransacaoDTO` (português + campos aditivos da Fase 0/1). A unificação completa ocorrerá na Fase 5.
-- **Rotas em construção:** `/relatorios` (`ReportsPage`) ainda é placeholder (Fase 3) e `Tabs.PLANEJAMENTO` será ativado na Fase 4.
+- **Rotas em construção:** `Tabs.PLANEJAMENTO` será ativado na Fase 4 (`/relatorios` já ativo na Fase 3 com Patrimônio, Fluxo Projetado, Saúde/DRE e Calendário).
 - **Fluxo Git:** `branch -> PR -> preview -> PR -> main` ([`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)).

@@ -207,7 +207,7 @@ const CardCategories = ({ type }: CardProps) => {
                 aria-hidden="true"
               />
               {variacaoMensal.up ? "+" : "−"}
-              {variacaoMensal.pct}% vs mês ant.
+              {variacaoMensal.pct}%
             </span>
           )}
           {isSaldoCard &&

@@ -15,6 +15,8 @@ import {
   type RecurrenceFrequency,
 } from "../Store/reducers/recurrences";
 import { fetchCards } from "../Store/reducers/cards";
+import { fetchWallets } from "../Store/reducers/wallets";
+import { useToast } from "../contexts/Toast/useToast";
 import type { AppDispatch } from "../Store";
 import type { PaymentMethod } from "../components/FormNew/PaymentMethodPicker";
 
@@ -34,6 +36,7 @@ export const useExpenseSubmit = ({
   onSuccess,
 }: UseExpenseSubmitParams) => {
   const dispatch = useDispatch<AppDispatch>();
+  const { showSuccess, showError } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +48,7 @@ export const useExpenseSubmit = ({
     }
     void dispatch(fetchSaldoTotal());
     void dispatch(fetchBalanceSummary());
+    void dispatch(fetchWallets());
     if (creditCardId) {
       void dispatch(fetchCards());
     }
@@ -54,6 +58,7 @@ export const useExpenseSubmit = ({
     data: DespesaFormData;
     paymentMethod: PaymentMethod;
     selectedCardId: string;
+    selectedWalletId?: string;
     expenseMode: ExpenseMode;
     status: number;
     frequency: RecurrenceFrequency;
@@ -63,6 +68,7 @@ export const useExpenseSubmit = ({
       data,
       paymentMethod,
       selectedCardId,
+      selectedWalletId,
       expenseMode,
       status,
       frequency,
@@ -77,6 +83,10 @@ export const useExpenseSubmit = ({
     }
 
     const creditCardId = paymentMethod === "card" ? selectedCardId : undefined;
+    const walletId =
+      paymentMethod === "wallet" && selectedWalletId
+        ? selectedWalletId
+        : undefined;
 
     if (expenseMode === "installment") {
       const totalInstallments = Number(data.parcelas);
@@ -94,6 +104,7 @@ export const useExpenseSubmit = ({
             totalInstallments,
             categoryId: data.categoryId,
             startDate: data.transactionDate,
+            walletId: walletId ?? null,
             creditCardId: creditCardId ?? null,
             firstInstallmentStatus: creditCardId ? 1 : status,
           }),
@@ -101,9 +112,12 @@ export const useExpenseSubmit = ({
 
         if (createInstallmentPlan.fulfilled.match(res)) {
           refreshAfterMutation(creditCardId);
+          showSuccess("Parcelamento registrado com sucesso.");
           onSuccess();
         } else {
-          setError(res.payload ?? "Erro ao criar parcelamento.");
+          const msg = res.payload ?? "Erro ao criar parcelamento.";
+          setError(msg);
+          showError(msg);
         }
       } finally {
         setSubmitting(false);
@@ -124,6 +138,7 @@ export const useExpenseSubmit = ({
             billingDay: Number(billingDay) || 10,
             autoSettle: Boolean(creditCardId) || status === 1,
             categoryId: data.categoryId,
+            walletId: walletId ?? null,
             creditCardId: creditCardId ?? null,
             startDate: data.transactionDate,
           }),
@@ -132,9 +147,12 @@ export const useExpenseSubmit = ({
         if (createRecurrence.fulfilled.match(res)) {
           void dispatch(fetchSubscriptionsSummary());
           refreshAfterMutation(creditCardId);
+          showSuccess("Recorrência criada com sucesso.");
           onSuccess();
         } else {
-          setError(res.payload ?? "Erro ao criar recorrência.");
+          const msg = res.payload ?? "Erro ao criar recorrência.";
+          setError(msg);
+          showError(msg);
         }
       } finally {
         setSubmitting(false);
@@ -147,14 +165,17 @@ export const useExpenseSubmit = ({
       type: TransactionType.Despesa,
       isRecurring: false,
       parcelas: undefined,
+      walletId,
       creditCardId,
       status: creditCardId ? 1 : status,
     };
 
     await criaTransacao(payload);
+    void dispatch(fetchWallets());
     if (creditCardId) {
       void dispatch(fetchCards());
     }
+    showSuccess("Despesa registrada com sucesso.");
     onSuccess();
   };
 

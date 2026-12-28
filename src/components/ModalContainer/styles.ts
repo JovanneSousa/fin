@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { breakpoints } from "../../styles/utilStyles";
+import { fadeIn, modalScaleIn } from "../../styles/animations";
 
 interface OverlayProps {
   $maxWidth: string;
@@ -16,6 +17,7 @@ export const Overlay = styled.div<OverlayProps>`
   align-items: center;
   padding: var(--space-4);
   z-index: var(--z-modal);
+  animation: ${fadeIn} 150ms ease-out;
 
   .modal {
     background-color: var(--bg-surface);
@@ -30,6 +32,15 @@ export const Overlay = styled.div<OverlayProps>`
     flex-direction: column;
     overflow: hidden;
     outline: none;
+    animation: ${modalScaleIn} 180ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+
+    .modal {
+      animation: none;
+    }
   }
 
   .modal-header {

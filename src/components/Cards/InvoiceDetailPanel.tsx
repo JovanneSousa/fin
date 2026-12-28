@@ -200,17 +200,20 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     <Shared.PanelSurface aria-label="Detalhes da fatura">
       <Shared.PanelHeader>
         <Shared.PanelTitle>
-          Fatura — {activeCard.nickname || activeCard.name}{" "}
-          {selectedInvoice
-            ? `(${formatCompetenceShort(selectedInvoice.competence)})`
-            : ""}
+          Fatura — {activeCard.nickname || activeCard.name}
         </Shared.PanelTitle>
         {selectedInvoice && (
-          <Shared.StatusBadge
-            $variant={invoiceStatusLabel(selectedInvoice.status).variant}
-          >
-            {invoiceStatusLabel(selectedInvoice.status).label}
-          </Shared.StatusBadge>
+          <C.InvoiceHeaderMeta>
+            <span className="dates-meta">
+              Fecha {toLocalDateIgnoreTimezone(selectedInvoice.closingDate)} ·
+              Vence {toLocalDateIgnoreTimezone(selectedInvoice.dueDate)}
+            </span>
+            <Shared.StatusBadge
+              $variant={invoiceStatusLabel(selectedInvoice.status).variant}
+            >
+              {invoiceStatusLabel(selectedInvoice.status).label}
+            </Shared.StatusBadge>
+          </C.InvoiceHeaderMeta>
         )}
       </Shared.PanelHeader>
 
@@ -282,31 +285,42 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
         <>
           <C.InvoiceSummaryBar>
             <C.InvoiceMetricsRow>
-              <C.MetricBlock>
-                <C.MetricLabel>Total da fatura</C.MetricLabel>
-                <C.MetricValue>
-                  {formatMoney(selectedInvoice.netDueAmount)}
-                </C.MetricValue>
-              </C.MetricBlock>
-              <C.MetricBlock>
-                <C.MetricLabel>Já pago</C.MetricLabel>
-                <C.MetricValue $tone="income">
-                  {formatMoney(selectedInvoice.paidAmount)}
-                </C.MetricValue>
-              </C.MetricBlock>
-              <C.MetricBlock>
-                <C.MetricLabel>Saldo restante</C.MetricLabel>
-                <C.MetricValue $tone="expense">
-                  {formatMoney(selectedInvoice.remainingBalance)}
-                </C.MetricValue>
-              </C.MetricBlock>
-              <C.MetricBlock>
-                <C.MetricLabel>Fechamento / Vencimento</C.MetricLabel>
-                <C.MetricValue>
-                  {toLocalDateIgnoreTimezone(selectedInvoice.closingDate)} •{" "}
-                  {toLocalDateIgnoreTimezone(selectedInvoice.dueDate)}
-                </C.MetricValue>
-              </C.MetricBlock>
+              <C.InvoiceHeroMetric>
+                <span className="hero-label">
+                  {selectedInvoice.paidAmount > 0 &&
+                  selectedInvoice.remainingBalance > 0
+                    ? "Saldo restante"
+                    : "Total da fatura"}
+                </span>
+                <span
+                  className={`hero-value ${selectedInvoice.status === 2 ? "is-paid" : ""}`}
+                >
+                  {formatMoney(
+                    selectedInvoice.paidAmount > 0 &&
+                      selectedInvoice.remainingBalance > 0
+                      ? selectedInvoice.remainingBalance
+                      : selectedInvoice.netDueAmount,
+                  )}
+                </span>
+              </C.InvoiceHeroMetric>
+
+              {selectedInvoice.paidAmount > 0 && (
+                <>
+                  <C.InvoiceMetricDivider aria-hidden="true" />
+                  <C.MetricBlock>
+                    <C.MetricLabel>Total</C.MetricLabel>
+                    <C.MetricValue>
+                      {formatMoney(selectedInvoice.netDueAmount)}
+                    </C.MetricValue>
+                  </C.MetricBlock>
+                  <C.MetricBlock>
+                    <C.MetricLabel>Já pago</C.MetricLabel>
+                    <C.MetricValue $tone="income">
+                      {formatMoney(selectedInvoice.paidAmount)}
+                    </C.MetricValue>
+                  </C.MetricBlock>
+                </>
+              )}
             </C.InvoiceMetricsRow>
 
             {selectedInvoice.id && selectedInvoice.remainingBalance > 0 && (
@@ -342,7 +356,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                     onClick={() => setShowRefundForm((prev) => !prev)}
                   >
                     <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
-                    Lançar estorno
+                    Estorno
                   </Shared.SecondaryActionButton>
                 )}
               </C.InvoiceInlineActions>
@@ -530,46 +544,51 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
           {selectedInvoice.items.length === 0 ? (
             <Shared.StateBox>Nenhum lançamento nesta fatura.</Shared.StateBox>
           ) : (
-            <Shared.DesktopTableWrapper>
-              <Shared.DataTable>
-                <thead>
-                  <tr>
-                    <th>Descrição</th>
-                    <th>Categoria</th>
-                    <th>Parcela</th>
-                    <th className="col-right">Valor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedInvoice.items.map((item) => (
-                    <tr key={item.id}>
-                      <td>
-                        <Shared.ItemTitle>{item.title}</Shared.ItemTitle>
-                      </td>
-                      <td>
-                        <Shared.ItemSub>
-                          {item.categoryName ?? "Sem categoria"}
-                        </Shared.ItemSub>
-                      </td>
-                      <td>
-                        <Shared.ItemSub>
-                          {item.installmentCurrent && item.installmentsTotal
-                            ? `${item.installmentCurrent}/${item.installmentsTotal}`
-                            : "À vista"}
-                        </Shared.ItemSub>
-                      </td>
-                      <td className="col-right">
-                        <Shared.MoneyValue
-                          $tone={item.nature === 5 ? "income" : "expense"}
-                        >
-                          {formatMoney(item.amount)}
-                        </Shared.MoneyValue>
-                      </td>
+            <>
+              <C.InvoiceSectionLabel>
+                Lançamentos ({selectedInvoice.items.length})
+              </C.InvoiceSectionLabel>
+              <C.InvoiceTableWrapper>
+                <Shared.DataTable>
+                  <thead>
+                    <tr>
+                      <th>Descrição</th>
+                      <th>Categoria</th>
+                      <th>Parcela</th>
+                      <th className="col-right">Valor</th>
                     </tr>
-                  ))}
-                </tbody>
-              </Shared.DataTable>
-            </Shared.DesktopTableWrapper>
+                  </thead>
+                  <tbody>
+                    {selectedInvoice.items.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <Shared.ItemTitle>{item.title}</Shared.ItemTitle>
+                        </td>
+                        <td>
+                          <Shared.ItemSub>
+                            {item.categoryName ?? "Sem categoria"}
+                          </Shared.ItemSub>
+                        </td>
+                        <td>
+                          <Shared.ItemSub>
+                            {item.installmentCurrent && item.installmentsTotal
+                              ? `${item.installmentCurrent}/${item.installmentsTotal}`
+                              : "À vista"}
+                          </Shared.ItemSub>
+                        </td>
+                        <td className="col-right">
+                          <Shared.MoneyValue
+                            $tone={item.nature === 5 ? "income" : "expense"}
+                          >
+                            {formatMoney(item.amount)}
+                          </Shared.MoneyValue>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Shared.DataTable>
+              </C.InvoiceTableWrapper>
+            </>
           )}
         </>
       ) : null}

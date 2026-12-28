@@ -187,6 +187,84 @@ export const InvoiceMonthTab = styled.button<{ $active: boolean }>`
   }
 `;
 
+export const InvoiceHeaderMeta = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+
+  .dates-meta {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+export const InvoiceHeroMetric = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  .hero-label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .hero-value {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    line-height: var(--lh-tight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-primary);
+  }
+
+  .hero-value.is-paid {
+    color: var(--color-income);
+  }
+`;
+
+export const InvoiceMetricDivider = styled.div`
+  width: 1px;
+  height: 32px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+export const InvoiceTableWrapper = styled.div`
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  table {
+    min-width: 460px;
+  }
+`;
+
+export const InvoiceSectionLabel = styled.div`
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+
+  @media (max-width: 768px) {
+    padding: var(--space-3) var(--space-4) var(--space-2);
+  }
+`;
+
 export const InvoiceSummaryBar = styled.div`
   display: flex;
   flex-wrap: wrap;

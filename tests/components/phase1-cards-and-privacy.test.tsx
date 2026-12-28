@@ -20,6 +20,9 @@ describe("Fase 1 — Cartões de Crédito, Faturas, Assinaturas e Modo Privacida
     expect(await screen.findByText("Monitor 4K (1/3)")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Pagar fatura/i }));
+    await user.click(
+      screen.getByRole("button", { name: /Confirmar pagamento/i }),
+    );
     await waitFor(() => {
       expect(screen.getByText("Paga")).toBeInTheDocument();
     });
@@ -59,10 +62,14 @@ describe("Fase 1 — Cartões de Crédito, Faturas, Assinaturas e Modo Privacida
 
     expect(await screen.findByText("Monitor 4K (1/3)")).toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: /Pagar fatura/i }));
+
     const dateInput = screen.getByLabelText(/Data do pagamento/i);
     fireEvent.change(dateInput, { target: { value: "2026-12-15" } });
 
-    await user.click(screen.getByRole("button", { name: /Pagar fatura/i }));
+    await user.click(
+      screen.getByRole("button", { name: /Confirmar pagamento/i }),
+    );
 
     expect(await screen.findByText(/Pagamentos registrados/i)).toBeInTheDocument();
     expect(screen.getByText(/Pago em 15\/12\/2026/i)).toBeInTheDocument();

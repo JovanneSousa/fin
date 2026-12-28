@@ -51,7 +51,7 @@ describe("Fase 3 — Patrimônio Líquido, Fluxo Projetado, Saúde/DRE e Calend�
     );
 
     expect(await screen.findByText("Patrimônio líquido")).toBeInTheDocument();
-    expect(screen.getByText(/Risco em 2027-01/i)).toBeInTheDocument();
+    expect(screen.getByText(/Risco em jan-27/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Ver relatórios/i }));
     expect(screen.getByText("Central Relatórios")).toBeInTheDocument();

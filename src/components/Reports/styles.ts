@@ -1,10 +1,16 @@
 import styled from "styled-components";
+import { fadeSlideUp } from "../../styles/animations";
 
 export const ReportsContainer = styled.section`
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  animation: ${fadeSlideUp} 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 export const TopBar = styled.div`
@@ -159,9 +165,20 @@ export const InsightsList = styled.ul`
     font-size: var(--fs-sm);
     color: var(--text-secondary);
     padding: var(--space-2) var(--space-3);
-    background-color: var(--bg-surface-muted);
+    background-color: var(--bg-elevated);
     border-radius: var(--radius-md);
   }
+`;
+
+export const CalendarWeekHeader = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
 `;
 
 export const CalendarGrid = styled.div`
@@ -170,7 +187,15 @@ export const CalendarGrid = styled.div`
   gap: var(--space-2);
 
   @media (max-width: 768px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+`;
+
+export const CalendarEmptySlot = styled.div`
+  min-height: 78px;
+
+  @media (max-width: 768px) {
+    min-height: 44px;
   }
 `;
 
@@ -189,7 +214,7 @@ export const CalendarCell = styled.button<{
       ? "var(--brand-soft)"
       : $hasEvents
         ? "var(--bg-surface)"
-        : "var(--bg-surface-muted)"};
+        : "var(--bg-elevated)"};
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -197,11 +222,17 @@ export const CalendarCell = styled.button<{
   gap: var(--space-1);
   cursor: pointer;
   text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--brand-accent);
+  }
 
   .day-num {
     font-size: var(--fs-sm);
     font-weight: 700;
     color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
   }
 
   .day-totals {
@@ -213,12 +244,49 @@ export const CalendarCell = styled.button<{
     width: 100%;
   }
 
+  .day-dots {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 8px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .dot.inflow {
+    background-color: var(--color-income);
+  }
+
+  .dot.outflow {
+    background-color: var(--color-expense);
+  }
+
   .inflow {
     color: var(--color-income);
   }
 
   .outflow {
     color: var(--color-expense);
+  }
+
+  @media (max-width: 768px) {
+    min-height: 44px;
+    padding: var(--space-1);
+    align-items: center;
+    justify-content: center;
+
+    .day-totals {
+      display: none;
+    }
+
+    .day-dots {
+      display: inline-flex;
+    }
   }
 `;
 

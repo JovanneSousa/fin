@@ -19,6 +19,7 @@ import type { AccountingRegime } from "../../Store/reducers/reports";
 import useReports from "../../Hooks/useReports";
 import useWallets from "../../Hooks/useWallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { formatCompetenceShort } from "../../Utils/Datas";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
@@ -99,17 +100,16 @@ const HealthComparativeTab = () => {
                 {hideValues ? "••%" : `${health.savingsRate.toFixed(1)}%`}
               </span>
               <span className="kpi-sub">
-                Poupança: {formatMoney(health.savingsAmount)}
+                {formatMoney(health.savingsAmount)}
               </span>
             </R.KpiCard>
             <R.KpiCard>
-              <span className="kpi-label">Despesas fixas / comprometidas</span>
+              <span className="kpi-label">Despesas fixas</span>
               <span className="kpi-value">
                 {formatMoney(health.fixedExpenses)}
               </span>
               <span className="kpi-sub">
-                {hideValues ? "••%" : `${health.fixedExpenseRatio.toFixed(1)}%`}{" "}
-                das despesas
+                {hideValues ? "••%" : `${health.fixedExpenseRatio.toFixed(1)}%`}
               </span>
             </R.KpiCard>
             <R.KpiCard>
@@ -117,7 +117,6 @@ const HealthComparativeTab = () => {
               <span className="kpi-value">
                 {formatMoney(health.variableExpenses)}
               </span>
-              <span className="kpi-sub">Gastos avulsos no mês</span>
             </R.KpiCard>
             <R.KpiCard
               $tone={health.committedIncomeRatio > 60 ? "expense" : "neutral"}
@@ -128,7 +127,6 @@ const HealthComparativeTab = () => {
                   ? "••%"
                   : `${health.committedIncomeRatio.toFixed(1)}%`}
               </span>
-              <span className="kpi-sub">Recorrências e parcelas / renda</span>
             </R.KpiCard>
           </R.KpiGrid>
 
@@ -136,7 +134,7 @@ const HealthComparativeTab = () => {
             <Shared.PanelSurface>
               <Shared.PanelHeader>
                 <Shared.PanelTitle>
-                  Diagnóstico de saúde financeira ({health.competence})
+                  Diagnóstico ({formatCompetenceShort(health.competence)})
                 </Shared.PanelTitle>
               </Shared.PanelHeader>
               <R.InsightsList>
@@ -207,12 +205,17 @@ const HealthComparativeTab = () => {
             </R.ChartHeader>
             <R.ChartBox>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={comparative.monthlySeries}>
+                <BarChart
+                  data={comparative.monthlySeries.map((pt) => ({
+                    ...pt,
+                    label: formatCompetenceShort(pt.competence),
+                  }))}
+                >
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="var(--border-subtle)"
                   />
-                  <XAxis dataKey="competence" stroke="var(--text-secondary)" />
+                  <XAxis dataKey="label" stroke="var(--text-secondary)" />
                   <YAxis
                     stroke="var(--text-secondary)"
                     tickFormatter={(v) => (hideValues ? "•••" : `R$ ${v}`)}

@@ -13,7 +13,9 @@ describe("Fase 2A — Múltiplas Carteiras, Transferências, Conciliação e Cai
   it("renderiza carteiras, resumo Livre vs Reservado e caixinhas da carteira selecionada", async () => {
     renderWithProviders(<WalletsPage />);
 
-    expect(await screen.findByText("Principal")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /^Principal/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Nubank")).toBeInTheDocument();
     expect(screen.getByText("Reserva de Emergência")).toBeInTheDocument();
     expect(screen.getByText("Saldo livre")).toBeInTheDocument();
@@ -24,7 +26,9 @@ describe("Fase 2A — Múltiplas Carteiras, Transferências, Conciliação e Cai
     const user = userEvent.setup();
     renderWithProviders(<WalletsPage />);
 
-    expect(await screen.findByText("Principal")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /^Principal/i }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Nova carteira/i }));
 
     await user.type(screen.getByLabelText(/^Nome$/i), "Inter Invest");
@@ -34,7 +38,9 @@ describe("Fase 2A — Múltiplas Carteiras, Transferências, Conciliação e Cai
     await user.click(screen.getByRole("button", { name: /Criar carteira/i }));
 
     await waitFor(() => {
-      expect(screen.getByText("Inter")).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /^Inter/i }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -48,7 +54,9 @@ describe("Fase 2A — Múltiplas Carteiras, Transferências, Conciliação e Cai
       </>,
     );
 
-    expect(await screen.findByText("Principal")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /^Principal/i }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Ocultar valores/i }));
 
     expect(screen.getAllByText("R$ •••••").length).toBeGreaterThan(0);
@@ -68,7 +76,9 @@ describe("Fase 2A — Múltiplas Carteiras, Transferências, Conciliação e Cai
     const user = userEvent.setup();
     renderWithProviders(<WalletsPage />);
 
-    expect(await screen.findByText("Principal")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /^Principal/i }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Nova caixinha/i }));
 
     const nameInput = screen.getByLabelText(/Nome da caixinha/i);

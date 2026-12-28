@@ -15,12 +15,15 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import useReports from "../../Hooks/useReports";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
+import { formatCompetenceShort } from "../../Utils/Datas";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
 
 const NetWorthTab = () => {
   const { formatMoney, hideValues } = usePrivacy();
+  const { showSuccess } = useToast();
   const {
     netWorth,
     netWorthStatus,
@@ -34,6 +37,11 @@ const NetWorthTab = () => {
   useEffect(() => {
     void loadNetWorth(months);
   }, [loadNetWorth, months]);
+
+  const handleRecalculate = async () => {
+    await recalculateSnapshot(months);
+    showSuccess("Snapshot patrimonial atualizado.");
+  };
 
   if (netWorthStatus === "loading" && !netWorth) {
     return (
@@ -66,42 +74,41 @@ const NetWorthTab = () => {
 
   if (!netWorth) return null;
 
+  const chartData = netWorth.history.map((item) => ({
+    ...item,
+    label: formatCompetenceShort(item.competence),
+  }));
+
   return (
     <>
       <R.KpiGrid>
         <R.KpiCard $tone={netWorth.netWorth >= 0 ? "income" : "expense"}>
           <span className="kpi-label">Patrimônio líquido</span>
           <span className="kpi-value">{formatMoney(netWorth.netWorth)}</span>
-          <span className="kpi-sub">Caixa total menos passivos de cartão</span>
         </R.KpiCard>
         <R.KpiCard>
           <span className="kpi-label">Caixa livre</span>
           <span className="kpi-value">
             {formatMoney(netWorth.availableCash)}
           </span>
-          <span className="kpi-sub">
-            Total em carteiras: {formatMoney(netWorth.totalCash)}
-          </span>
         </R.KpiCard>
         <R.KpiCard>
-          <span className="kpi-label">Caixinhas (reservas)</span>
+          <span className="kpi-label">Caixinhas</span>
           <span className="kpi-value">
             {formatMoney(netWorth.reservedCash)}
           </span>
-          <span className="kpi-sub">Reservas virtuais ativas</span>
         </R.KpiCard>
         <R.KpiCard $tone={netWorth.creditCardPassives > 0 ? "expense" : "neutral"}>
           <span className="kpi-label">Passivos de cartão</span>
           <span className="kpi-value">
             {formatMoney(netWorth.creditCardPassives)}
           </span>
-          <span className="kpi-sub">Faturas em aberto e parcelas futuras</span>
         </R.KpiCard>
       </R.KpiGrid>
 
       <R.ChartCard>
         <R.ChartHeader>
-          <h3>Evolução patrimonial (Snapshots mensais)</h3>
+          <h3>Evolução patrimonial</h3>
           <R.ControlsRow>
             <Shared.SelectInput
               aria-label="Janela de meses da evolução patrimonial"
@@ -114,23 +121,23 @@ const NetWorthTab = () => {
             <Shared.SecondaryActionButton
               type="button"
               disabled={recalculating}
-              onClick={() => void recalculateSnapshot(months)}
+              onClick={() => void handleRecalculate()}
             >
               <FontAwesomeIcon
                 icon={faRotateRight}
                 spin={recalculating}
                 aria-hidden="true"
               />
-              Atualizar snapshot
+              {recalculating ? "Atualizando..." : "Atualizar snapshot"}
             </Shared.SecondaryActionButton>
           </R.ControlsRow>
         </R.ChartHeader>
 
         <R.ChartBox>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={netWorth.history}>
+            <AreaChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
-              <XAxis dataKey="competence" stroke="var(--text-secondary)" />
+              <XAxis dataKey="label" stroke="var(--text-secondary)" />
               <YAxis
                 stroke="var(--text-secondary)"
                 tickFormatter={(v) => (hideValues ? "•••" : `R$ ${v}`)}

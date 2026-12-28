@@ -19,9 +19,22 @@ export const CardSelectorBar = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+
+  @media (max-width: 768px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 2px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 `;
 
 export const CardSelectorPill = styled.button<{ $active: boolean }>`
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -222,6 +235,10 @@ export const InvoiceHeroMetric = styled.div`
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     color: var(--text-primary);
+
+    @media (max-width: 768px) {
+      font-size: var(--fs-lg);
+    }
   }
 
   .hero-value.is-paid {
@@ -247,8 +264,55 @@ export const InvoiceTableWrapper = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 
-  table {
-    min-width: 460px;
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+export const InvoiceMobileList = styled.ul`
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    display: flex;
+  }
+`;
+
+export const InvoiceMobileRow = styled.li`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .item-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .item-title {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .item-sub {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
   }
 `;
 
@@ -276,8 +340,9 @@ export const InvoiceSummaryBar = styled.div`
   background: var(--bg-elevated);
 
   @media (max-width: 768px) {
-    padding: var(--space-4);
-    gap: var(--space-3);
+    flex-wrap: nowrap;
+    padding: var(--space-3) var(--space-3);
+    gap: var(--space-2);
   }
 `;
 
@@ -290,10 +355,7 @@ export const InvoiceMetricsRow = styled.div`
   min-width: 0;
 
   @media (max-width: 768px) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-    width: 100%;
+    gap: var(--space-2);
   }
 `;
 
@@ -305,7 +367,16 @@ export const InvoiceInlineActions = styled.div`
   flex-shrink: 0;
 
   @media (max-width: 768px) {
-    width: 100%;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+
+    button {
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--fs-xs);
+      gap: var(--space-1);
+      min-height: 36px;
+      white-space: nowrap;
+    }
   }
 `;
 
@@ -385,10 +456,24 @@ export const CardBox = styled.article<{ $selected?: boolean }>`
 
 export const CardHeader = styled.div`
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
+
+  .card-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .card-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
 `;
 
 export const CardName = styled.h3`

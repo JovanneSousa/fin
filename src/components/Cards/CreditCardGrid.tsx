@@ -92,21 +92,21 @@ const CreditCardGrid = ({
 
       <C.CardBox $selected>
         <C.CardHeader>
-          <div>
+          <div className="card-title-group">
             <C.CardName>{selectedCard.nickname || selectedCard.name}</C.CardName>
-            <C.CardSubtitle>
-              {brandLabels[selectedCard.brand]}
-              {selectedCard.lastFourDigits
-                ? ` •••• ${selectedCard.lastFourDigits}`
-                : ""}{" "}
-              · Fecha dia {selectedCard.closingDay} · Vence dia{" "}
-              {selectedCard.dueDay}
-            </C.CardSubtitle>
+            <div className="card-meta-row">
+              <C.CardSubtitle>
+                {brandLabels[selectedCard.brand]}
+                {selectedCard.lastFourDigits
+                  ? ` •••• ${selectedCard.lastFourDigits}`
+                  : ""}
+              </C.CardSubtitle>
+              <C.BestDayBadge title="Melhor dia de compra">
+                Melhor dia: {selectedCard.bestPurchaseDay}
+              </C.BestDayBadge>
+            </div>
           </div>
           <Shared.ActionsGroup>
-            <C.BestDayBadge title="Melhor dia de compra">
-              Melhor dia: {selectedCard.bestPurchaseDay}
-            </C.BestDayBadge>
             <Shared.GhostIconButton
               type="button"
               aria-label={`Editar cartão ${selectedCard.name}`}

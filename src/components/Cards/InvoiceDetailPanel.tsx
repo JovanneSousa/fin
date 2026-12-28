@@ -588,6 +588,30 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   </tbody>
                 </Shared.DataTable>
               </C.InvoiceTableWrapper>
+
+              <C.InvoiceMobileList aria-label="Lançamentos da fatura">
+                {selectedInvoice.items.map((item) => {
+                  const parcela =
+                    item.installmentCurrent && item.installmentsTotal
+                      ? `${item.installmentCurrent}/${item.installmentsTotal}`
+                      : "À vista";
+                  return (
+                    <C.InvoiceMobileRow key={item.id}>
+                      <div className="item-left">
+                        <span className="item-title">{item.title}</span>
+                        <span className="item-sub">
+                          {item.categoryName ?? "Sem categoria"} · {parcela}
+                        </span>
+                      </div>
+                      <Shared.MoneyValue
+                        $tone={item.nature === 5 ? "income" : "expense"}
+                      >
+                        {formatMoney(item.amount)}
+                      </Shared.MoneyValue>
+                    </C.InvoiceMobileRow>
+                  );
+                })}
+              </C.InvoiceMobileList>
             </>
           )}
         </>

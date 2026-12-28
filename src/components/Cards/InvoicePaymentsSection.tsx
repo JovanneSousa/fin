@@ -8,6 +8,7 @@ import {
   updateInvoicePayment,
 } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
 import { toLocalDateIgnoreTimezone } from "../../Utils";
 import { toDateInputValue, toUtcNoonIso } from "../../Utils/Datas";
 import * as Shared from "../Transacoes/Phase0Styles";
@@ -37,6 +38,7 @@ const InvoicePaymentsSection = ({
 }: InvoicePaymentsSectionProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const { formatMoney } = usePrivacy();
+  const { showSuccess, showError } = useToast();
 
   const [editingPaymentId, setEditingPaymentId] = useState<string | null>(null);
   const [editPayAmount, setEditPayAmount] = useState("");
@@ -70,7 +72,10 @@ const InvoicePaymentsSection = ({
       setEditingPaymentId(null);
       setEditPayAmount("");
       setEditPayDate("");
+      showSuccess("Pagamento atualizado com sucesso.");
       onPaymentChanged();
+    } else if (updateInvoicePayment.rejected.match(result)) {
+      showError(result.payload ?? "Erro ao atualizar pagamento.");
     }
   };
 
@@ -87,7 +92,10 @@ const InvoicePaymentsSection = ({
       if (editingPaymentId === paymentId) {
         setEditingPaymentId(null);
       }
+      showSuccess("Pagamento cancelado com sucesso.");
       onPaymentChanged();
+    } else if (cancelInvoicePayment.rejected.match(result)) {
+      showError(result.payload ?? "Erro ao cancelar pagamento.");
     }
   };
 

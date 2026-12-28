@@ -834,4 +834,161 @@ export const handlers = [
   http.delete(`${API_URL}/api/wallets/:id`, () =>
     HttpResponse.json({ success: true, data: true }),
   ),
+
+  // Phase 3 — Reports & Monthly Snapshots
+  http.get(`${API_URL}/api/reports/net-worth`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        totalCash: 6000,
+        availableCash: 4500,
+        reservedCash: 1500,
+        investmentsTotal: 0,
+        creditCardPassives: 1000,
+        activeDebtsTotal: 0,
+        netWorth: 5000,
+        liquidityDistribution: [
+          { key: "available_cash", label: "Caixa livre", amount: 4500, percentage: 64.29, isLiability: false },
+          { key: "reserved_cash", label: "Caixinhas (reservas)", amount: 1500, percentage: 21.43, isLiability: false },
+          { key: "credit_card_passives", label: "Passivos de cartão", amount: 1000, percentage: 14.28, isLiability: true },
+        ],
+        walletBreakdown: [
+          { walletId: "wallet-1", name: "Principal", type: 0, realBalance: 6000, reservedBalance: 1500, availableBalance: 4500 },
+        ],
+        history: [
+          { competence: "2026-11", totalCash: 5200, availableCash: 3700, reservedCash: 1500, investmentsTotal: 0, creditCardPassives: 800, activeDebtsTotal: 0, netWorth: 4400, totalIncome: 5000, totalExpense: 3000, savingsAmount: 2000, savingsRate: 40, calculatedAt: "2026-11-30T23:59:59Z" },
+          { competence: "2026-12", totalCash: 6000, availableCash: 4500, reservedCash: 1500, investmentsTotal: 0, creditCardPassives: 1000, activeDebtsTotal: 0, netWorth: 5000, totalIncome: 5500, totalExpense: 3200, savingsAmount: 2300, savingsRate: 41.82, calculatedAt: "2026-12-28T12:00:00Z" },
+        ],
+      },
+    }),
+  ),
+
+  http.post(`${API_URL}/api/reports/snapshots/recalculate`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        competence: "2026-12",
+        totalCash: 6000,
+        availableCash: 4500,
+        reservedCash: 1500,
+        investmentsTotal: 0,
+        creditCardPassives: 1000,
+        activeDebtsTotal: 0,
+        netWorth: 5000,
+        totalIncome: 5500,
+        totalExpense: 3200,
+        savingsAmount: 2300,
+        savingsRate: 41.82,
+        calculatedAt: new Date().toISOString(),
+      },
+    }),
+  ),
+
+  http.get(`${API_URL}/api/reports/cash-flow-forecast`, ({ request }) => {
+    const url = new URL(request.url);
+    const months = Number(url.searchParams.get("months") ?? "6");
+    return HttpResponse.json({
+      success: true,
+      data: {
+        horizonMonths: months,
+        walletId: null,
+        openingBalance: 1000,
+        lowestProjectedBalance: -200,
+        hasNegativeBalanceRisk: true,
+        firstNegativeMonth: "2027-01",
+        months: [
+          { competence: "2026-12", openingBalance: 1000, scheduledIncome: 500, projectedRecurringIncome: 0, totalInflows: 500, scheduledExpense: 300, invoicesDue: 600, projectedRecurringExpense: 200, totalOutflows: 1100, netFlow: -600, closingBalance: 400, isNegativeRisk: false },
+          { competence: "2027-01", openingBalance: 400, scheduledIncome: 0, projectedRecurringIncome: 0, totalInflows: 0, scheduledExpense: 0, invoicesDue: 400, projectedRecurringExpense: 200, totalOutflows: 600, netFlow: -600, closingBalance: -200, isNegativeRisk: true },
+        ],
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/reports/financial-health`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        competence: "2026-12",
+        totalIncome: 5000,
+        totalExpense: 2500,
+        fixedExpenses: 1500,
+        variableExpenses: 1000,
+        fixedExpenseRatio: 60,
+        committedIncomeRatio: 30,
+        savingsAmount: 2500,
+        savingsRate: 50,
+        healthStatus: "Healthy",
+        insights: ["Excelente taxa de poupança (50,0%) na competência 2026-12."],
+      },
+    }),
+  ),
+
+  http.get(`${API_URL}/api/reports/calendar`, ({ request }) => {
+    const url = new URL(request.url);
+    const year = Number(url.searchParams.get("year") ?? "2026");
+    const month = Number(url.searchParams.get("month") ?? "12");
+    return HttpResponse.json({
+      success: true,
+      data: {
+        year,
+        month,
+        competence: `${year}-${String(month).padStart(2, "0")}`,
+        totalInflows: 5000,
+        totalOutflows: 1200,
+        days: [
+          {
+            date: `${year}-${String(month).padStart(2, "0")}-15`,
+            day: 15,
+            totalInflows: 0,
+            totalOutflows: 1200,
+            events: [
+              {
+                id: "ev-1",
+                eventType: "InvoiceDue",
+                title: "Fatura Nubank (2026-12)",
+                amount: 1200,
+                isInflow: false,
+                date: `${year}-${String(month).padStart(2, "0")}-15`,
+                status: "Open",
+                creditCardName: "Nubank",
+              },
+            ],
+          },
+        ],
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/reports/comparative`, ({ request }) => {
+    const url = new URL(request.url);
+    const regime = Number(url.searchParams.get("regime") ?? "0");
+    return HttpResponse.json({
+      success: true,
+      data: {
+        startDate: "2026-07-01T00:00:00Z",
+        endDate: "2026-12-31T00:00:00Z",
+        regime,
+        totalIncome: 5000,
+        totalExpense: 2500,
+        netResult: 2500,
+        previousPeriod: {
+          previousStartDate: "2026-01-01T00:00:00Z",
+          previousEndDate: "2026-06-30T00:00:00Z",
+          previousIncome: 4500,
+          previousExpense: 2200,
+          previousNetResult: 2300,
+          incomeChangePercent: 11.11,
+          expenseChangePercent: 13.64,
+        },
+        monthlySeries: [
+          { competence: "2026-11", income: 4800, expense: 2400, netResult: 2400, incomeVariationPercent: null, expenseVariationPercent: null },
+          { competence: "2026-12", income: 5000, expense: 2500, netResult: 2500, incomeVariationPercent: 4.17, expenseVariationPercent: 4.17 },
+        ],
+        categoryDre: [
+          { categoryId: "cat-1", categoryName: "Salário", type: 0, amount: 5000, sharePercent: 100 },
+          { categoryId: "cat-2", categoryName: "Moradia", type: 1, amount: 1500, sharePercent: 60 },
+        ],
+      },
+    });
+  }),
 ];

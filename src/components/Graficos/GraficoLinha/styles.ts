@@ -3,6 +3,8 @@ import { breakpoints } from "../../../styles/utilStyles";
 import { ChartCard } from "../styles";
 
 export const GraficoLinhaContainer = styled(ChartCard)`
+  grid-area: c;
+
   .line-header {
     align-items: center;
 

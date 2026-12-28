@@ -7,6 +7,8 @@ interface ContainerCorProps {
 }
 
 export const GraficoRoscaContainer = styled(ChartCard)`
+  grid-area: b;
+
   .segmented-toggle {
     display: flex;
     gap: var(--space-2);

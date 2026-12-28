@@ -3,9 +3,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRightArrowLeft,
+  faBoxArchive,
   faCircleExclamation,
+  faPenToSquare,
   faPlus,
   faRotateRight,
+  faScaleBalanced,
+  faSpinner,
+  faStar,
   faWallet,
 } from "@fortawesome/free-solid-svg-icons";
 import type { AppDispatch, RootReducer } from "../Store";
@@ -36,6 +41,10 @@ import {
   fetchTransactionsPeriod,
 } from "../Store/reducers/transactions";
 import useWallets from "../Hooks/useWallets";
+import { usePrivacy } from "../contexts/Privacy/usePrivacy";
+import { useToast } from "../contexts/Toast/useToast";
+import Modal from "../components/ModalContainer";
+import Button from "../components/Button";
 import SkeletonCustom from "../components/SkeletonCustom";
 import WalletFormPanel from "../components/Wallets/WalletFormPanel";
 import WalletTransferPanel from "../components/Wallets/WalletTransferPanel";
@@ -43,11 +52,14 @@ import WalletAdjustPanel from "../components/Wallets/WalletAdjustPanel";
 import WalletsSummaryBar from "../components/Wallets/WalletsSummaryBar";
 import WalletCardGrid from "../components/Wallets/WalletCardGrid";
 import WalletReservesSection from "../components/Wallets/WalletReservesSection";
+import { WALLET_TYPE_LABELS } from "../components/Wallets/constants";
 import * as Shared from "../components/Transacoes/Phase0Styles";
 import * as W from "../components/Wallets/styles";
 
 const WalletsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const { formatMoney } = usePrivacy();
+  const { showSuccess, showError } = useToast();
   const {
     wallets: items,
     defaultWallet,
@@ -67,6 +79,9 @@ const WalletsPage = () => {
   >("none");
   const [editingWallet, setEditingWallet] = useState<WalletItem | null>(null);
   const [adjustingWallet, setAdjustingWallet] = useState<WalletItem | null>(
+    null,
+  );
+  const [walletToArchive, setWalletToArchive] = useState<WalletItem | null>(
     null,
   );
 
@@ -95,7 +110,10 @@ const WalletsPage = () => {
     if (createWallet.fulfilled.match(res)) {
       setSelectedWalletId(res.payload.id);
       syncGlobalCash();
+      showSuccess("Carteira criada com sucesso.");
       closePanels();
+    } else if (createWallet.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao criar carteira.");
     }
   };
 
@@ -105,7 +123,19 @@ const WalletsPage = () => {
   ) => {
     const res = await dispatch(updateWallet({ id, payload }));
     if (updateWallet.fulfilled.match(res)) {
+      showSuccess("Carteira atualizada com sucesso.");
       closePanels();
+    } else if (updateWallet.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao atualizar carteira.");
+    }
+  };
+
+  const handleSetDefault = async (walletId: string) => {
+    const res = await dispatch(setDefaultWallet(walletId));
+    if (setDefaultWallet.fulfilled.match(res)) {
+      showSuccess("Carteira definida como padrão.");
+    } else if (setDefaultWallet.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao definir carteira padrão.");
     }
   };
 
@@ -113,7 +143,10 @@ const WalletsPage = () => {
     const res = await dispatch(transferBetweenWallets(payload));
     if (transferBetweenWallets.fulfilled.match(res)) {
       syncGlobalCash();
+      showSuccess("Transferência realizada com sucesso.");
       closePanels();
+    } else if (transferBetweenWallets.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao realizar transferência.");
     }
   };
 
@@ -124,14 +157,22 @@ const WalletsPage = () => {
     const res = await dispatch(adjustWalletBalance({ id: walletId, payload }));
     if (adjustWalletBalance.fulfilled.match(res)) {
       syncGlobalCash();
+      showSuccess("Saldo conciliado com sucesso.");
       closePanels();
+    } else if (adjustWalletBalance.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao conciliar saldo.");
     }
   };
 
-  const handleArchiveWallet = async (walletId: string) => {
-    const res = await dispatch(archiveWallet(walletId));
+  const handleConfirmArchive = async () => {
+    if (!walletToArchive) return;
+    const res = await dispatch(archiveWallet(walletToArchive.id));
     if (archiveWallet.fulfilled.match(res)) {
       syncGlobalCash();
+      showSuccess("Carteira arquivada com sucesso.");
+      setWalletToArchive(null);
+    } else if (archiveWallet.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao arquivar carteira.");
     }
   };
 
@@ -143,8 +184,12 @@ const WalletsPage = () => {
       createWalletReserve({ walletId: activeWallet.id, payload }),
     );
     if (createWalletReserve.fulfilled.match(res)) {
+      showSuccess("Caixinha criada com sucesso.");
       void refreshWallets();
       return true;
+    }
+    if (createWalletReserve.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao criar caixinha.");
     }
     return false;
   };
@@ -158,8 +203,12 @@ const WalletsPage = () => {
       updateWalletReserve({ walletId: activeWallet.id, reserveId, payload }),
     );
     if (updateWalletReserve.fulfilled.match(res)) {
+      showSuccess("Caixinha atualizada com sucesso.");
       void refreshWallets();
       return true;
+    }
+    if (updateWalletReserve.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao atualizar caixinha.");
     }
     return false;
   };
@@ -173,8 +222,12 @@ const WalletsPage = () => {
       allocateReserve({ walletId: activeWallet.id, reserveId, amount }),
     );
     if (allocateReserve.fulfilled.match(res)) {
+      showSuccess("Valor guardado na caixinha.");
       void refreshWallets();
       return true;
+    }
+    if (allocateReserve.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao guardar valor na caixinha.");
     }
     return false;
   };
@@ -188,8 +241,12 @@ const WalletsPage = () => {
       redeemReserve({ walletId: activeWallet.id, reserveId, amount }),
     );
     if (redeemReserve.fulfilled.match(res)) {
+      showSuccess("Valor resgatado da caixinha.");
       void refreshWallets();
       return true;
+    }
+    if (redeemReserve.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao resgatar valor da caixinha.");
     }
     return false;
   };
@@ -200,8 +257,12 @@ const WalletsPage = () => {
       deleteWalletReserve({ walletId: activeWallet.id, reserveId }),
     );
     if (deleteWalletReserve.fulfilled.match(res)) {
+      showSuccess("Caixinha excluída.");
       void refreshWallets();
       return true;
+    }
+    if (deleteWalletReserve.rejected.match(res)) {
+      showError(res.payload ?? "Erro ao excluir caixinha.");
     }
     return false;
   };
@@ -211,7 +272,7 @@ const WalletsPage = () => {
   return (
     <W.WalletsContainer>
       <W.TopBar>
-        <W.SectionTitle>Minhas Carteiras e Caixinhas</W.SectionTitle>
+        <W.SectionTitle>Carteiras e Caixinhas</W.SectionTitle>
         {!isFailed && (
           <W.TopActions>
             {items.length >= 2 && (
@@ -246,7 +307,12 @@ const WalletsPage = () => {
 
       {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
 
-      {activePanel === "form" && (
+      <Modal
+        isOpen={activePanel === "form"}
+        onClose={() => !actionLoading && closePanels()}
+        title={editingWallet ? "Editar carteira" : "Nova carteira"}
+        maxWidth="560px"
+      >
         <WalletFormPanel
           key={editingWallet?.id ?? "new-wallet"}
           editingWallet={editingWallet}
@@ -256,9 +322,14 @@ const WalletsPage = () => {
           onUpdate={handleUpdateWallet}
           onClose={closePanels}
         />
-      )}
+      </Modal>
 
-      {activePanel === "transfer" && items.length >= 2 && (
+      <Modal
+        isOpen={activePanel === "transfer" && items.length >= 2}
+        onClose={() => !actionLoading && closePanels()}
+        title="Transferir entre carteiras"
+        maxWidth="560px"
+      >
         <WalletTransferPanel
           wallets={items}
           submitting={actionLoading}
@@ -266,18 +337,70 @@ const WalletsPage = () => {
           onSubmit={handleTransfer}
           onClose={closePanels}
         />
-      )}
+      </Modal>
 
-      {activePanel === "adjust" && adjustingWallet && (
-        <WalletAdjustPanel
-          key={adjustingWallet.id}
-          wallet={adjustingWallet}
-          submitting={actionLoading}
-          error={actionError}
-          onSubmit={handleAdjust}
-          onClose={closePanels}
-        />
-      )}
+      <Modal
+        isOpen={activePanel === "adjust" && adjustingWallet !== null}
+        onClose={() => !actionLoading && closePanels()}
+        title="Conciliar saldo"
+        maxWidth="520px"
+      >
+        {adjustingWallet && (
+          <WalletAdjustPanel
+            key={adjustingWallet.id}
+            wallet={adjustingWallet}
+            submitting={actionLoading}
+            error={actionError}
+            onSubmit={handleAdjust}
+            onClose={closePanels}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={walletToArchive !== null}
+        onClose={() => !actionLoading && setWalletToArchive(null)}
+        title="Arquivar carteira"
+        maxWidth="440px"
+      >
+        <W.ArchiveModalBody>
+          <p>
+            Deseja arquivar a carteira{" "}
+            <strong>
+              {walletToArchive?.nickname || walletToArchive?.name}
+            </strong>
+            ? Ela precisa estar com saldo zerado, sem caixinhas com saldo e sem
+            cartões ativos vinculados.
+          </p>
+          <div className="modal-actions">
+            <Button
+              type="button"
+              variant="secondary"
+              padding="small"
+              disabled={actionLoading}
+              onClick={() => setWalletToArchive(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              padding="small"
+              disabled={actionLoading}
+              onClick={() => void handleConfirmArchive()}
+            >
+              {actionLoading ? (
+                <>
+                  <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />{" "}
+                  Arquivando...
+                </>
+              ) : (
+                "Arquivar"
+              )}
+            </Button>
+          </div>
+        </W.ArchiveModalBody>
+      </Modal>
 
       {status === "loading" ? (
         <Shared.PanelSurface>
@@ -308,45 +431,117 @@ const WalletsPage = () => {
           </Shared.StateBox>
         </Shared.PanelSurface>
       ) : (
-        <>
-          {actionError && activePanel === "none" && (
-            <Shared.FormErrorBanner role="alert">
-              {actionError}
-            </Shared.FormErrorBanner>
-          )}
-
+        <W.MasterDetailLayout>
           <WalletCardGrid
             wallets={items}
             selectedWalletId={activeWallet?.id}
-            actionLoading={actionLoading}
             onSelect={setSelectedWalletId}
-            onSetDefault={(id) => void dispatch(setDefaultWallet(id))}
-            onAdjust={(wallet) => {
-              dispatch(clearWalletActionError());
-              setAdjustingWallet(wallet);
-              setActivePanel("adjust");
-            }}
-            onEdit={(wallet) => {
-              dispatch(clearWalletActionError());
-              setEditingWallet(wallet);
-              setActivePanel("form");
-            }}
-            onArchive={(id) => void handleArchiveWallet(id)}
           />
 
           {activeWallet && (
-            <WalletReservesSection
-              wallet={activeWallet}
-              actionLoading={actionLoading}
-              actionError={activePanel === "none" ? actionError : null}
-              onCreateReserve={handleCreateReserve}
-              onUpdateReserve={handleUpdateReserve}
-              onAllocate={handleAllocateReserve}
-              onRedeem={handleRedeemReserve}
-              onDeleteReserve={handleDeleteReserve}
-            />
+            <W.WalletDetailColumn>
+              <W.WalletHeroCard>
+                <W.WalletCardHeader>
+                  <div className="title-block">
+                    <h3>
+                      {activeWallet.nickname || activeWallet.name}
+                      {activeWallet.isDefault && (
+                        <W.DefaultBadge>Padrão</W.DefaultBadge>
+                      )}
+                    </h3>
+                    <span>{WALLET_TYPE_LABELS[activeWallet.type]}</span>
+                  </div>
+
+                  <W.CardActionsRow>
+                    {!activeWallet.isDefault && (
+                      <Shared.SecondaryActionButton
+                        type="button"
+                        disabled={actionLoading}
+                        onClick={() => void handleSetDefault(activeWallet.id)}
+                      >
+                        <FontAwesomeIcon icon={faStar} aria-hidden="true" />
+                        Padrão
+                      </Shared.SecondaryActionButton>
+                    )}
+                    <Shared.SecondaryActionButton
+                      type="button"
+                      onClick={() => {
+                        dispatch(clearWalletActionError());
+                        setAdjustingWallet(activeWallet);
+                        setActivePanel("adjust");
+                      }}
+                    >
+                      <FontAwesomeIcon
+                        icon={faScaleBalanced}
+                        aria-hidden="true"
+                      />
+                      Conciliar
+                    </Shared.SecondaryActionButton>
+                    <Shared.GhostIconButton
+                      type="button"
+                      aria-label={`Editar carteira ${activeWallet.name}`}
+                      title="Editar carteira"
+                      onClick={() => {
+                        dispatch(clearWalletActionError());
+                        setEditingWallet(activeWallet);
+                        setActivePanel("form");
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
+                    </Shared.GhostIconButton>
+                    {!activeWallet.isDefault && (
+                      <Shared.GhostIconButton
+                        type="button"
+                        $danger
+                        aria-label={`Arquivar carteira ${activeWallet.name}`}
+                        title="Arquivar carteira"
+                        disabled={actionLoading}
+                        onClick={() => setWalletToArchive(activeWallet)}
+                      >
+                        <FontAwesomeIcon
+                          icon={faBoxArchive}
+                          aria-hidden="true"
+                        />
+                      </Shared.GhostIconButton>
+                    )}
+                  </W.CardActionsRow>
+                </W.WalletCardHeader>
+
+                <W.HeroMetricsGrid>
+                  <div className="metric">
+                    <small>Saldo real</small>
+                    <strong>{formatMoney(activeWallet.realBalance)}</strong>
+                  </div>
+                  <div className="metric">
+                    <small>Livre</small>
+                    <strong>{formatMoney(activeWallet.availableBalance)}</strong>
+                  </div>
+                  <div className="metric">
+                    <small>Caixinhas</small>
+                    <strong>{formatMoney(activeWallet.reservedBalance)}</strong>
+                  </div>
+                  <div className="metric">
+                    <small>Previsto</small>
+                    <strong>
+                      {formatMoney(activeWallet.projectedBalance)}
+                    </strong>
+                  </div>
+                </W.HeroMetricsGrid>
+              </W.WalletHeroCard>
+
+              <WalletReservesSection
+                wallet={activeWallet}
+                actionLoading={actionLoading}
+                actionError={activePanel === "none" ? actionError : null}
+                onCreateReserve={handleCreateReserve}
+                onUpdateReserve={handleUpdateReserve}
+                onAllocate={handleAllocateReserve}
+                onRedeem={handleRedeemReserve}
+                onDeleteReserve={handleDeleteReserve}
+              />
+            </W.WalletDetailColumn>
           )}
-        </>
+        </W.MasterDetailLayout>
       )}
     </W.WalletsContainer>
   );

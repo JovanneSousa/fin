@@ -1,87 +1,76 @@
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChartPie } from "@fortawesome/free-solid-svg-icons";
-import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
-import Button from "../components/Button";
+import {
+  faCalendarDays,
+  faChartLine,
+  faHeartPulse,
+  faLandmark,
+} from "@fortawesome/free-solid-svg-icons";
+import NetWorthTab from "../components/Reports/NetWorthTab";
+import CashFlowForecastTab from "../components/Reports/CashFlowForecastTab";
+import HealthComparativeTab from "../components/Reports/HealthComparativeTab";
+import CalendarTab from "../components/Reports/CalendarTab";
+import * as R from "../components/Reports/styles";
 
-const ReportsEmptySection = styled.section`
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: var(--space-6) 0;
-`;
-
-const ReportsEmptyCard = styled.div`
-  width: 100%;
-  max-width: 520px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-8) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-4);
-
-  .reports-icon-badge {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background-color: var(--brand-soft);
-    color: var(--color-income);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  h2 {
-    font-size: var(--fs-xl);
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1.3;
-  }
-
-  p {
-    font-size: var(--fs-md);
-    line-height: 1.5;
-    color: var(--text-secondary);
-    max-width: 400px;
-  }
-
-  .reports-cta {
-    width: auto;
-    min-width: 200px;
-    margin-top: var(--space-2);
-  }
-`;
+type ReportTabKey = "net-worth" | "forecast" | "health" | "calendar";
 
 const ReportsPage = () => {
-  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<ReportTabKey>("net-worth");
 
   return (
-    <ReportsEmptySection aria-labelledby="reports-empty-title">
-      <ReportsEmptyCard>
-        <div className="reports-icon-badge" aria-hidden="true">
-          <FontAwesomeIcon icon={faChartPie} size="lg" />
-        </div>
-        <h2 id="reports-empty-title">Relatórios em breve</h2>
-        <p>
-          Em breve você poderá acompanhar demonstrativos detalhados por
-          categoria e evolução patrimonial em um só lugar.
-        </p>
-        <Button
-          className="reports-cta"
-          variant="primary"
-          padding="small"
+    <R.ReportsContainer aria-label="Central de Relatórios Financeiros">
+      <R.TopBar>
+        <R.SectionTitle>Relatórios e Patrimônio</R.SectionTitle>
+      </R.TopBar>
+
+      <R.TabsBar role="tablist" aria-label="Abas de relatórios">
+        <R.TabButton
           type="button"
-          onClick={() => navigate("/dashboard")}
+          role="tab"
+          aria-selected={activeTab === "net-worth"}
+          $active={activeTab === "net-worth"}
+          onClick={() => setActiveTab("net-worth")}
         >
-          Voltar ao Dashboard
-        </Button>
-      </ReportsEmptyCard>
-    </ReportsEmptySection>
+          <FontAwesomeIcon icon={faLandmark} aria-hidden="true" />
+          Patrimônio & Evolução
+        </R.TabButton>
+        <R.TabButton
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "forecast"}
+          $active={activeTab === "forecast"}
+          onClick={() => setActiveTab("forecast")}
+        >
+          <FontAwesomeIcon icon={faChartLine} aria-hidden="true" />
+          Fluxo Projetado
+        </R.TabButton>
+        <R.TabButton
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "health"}
+          $active={activeTab === "health"}
+          onClick={() => setActiveTab("health")}
+        >
+          <FontAwesomeIcon icon={faHeartPulse} aria-hidden="true" />
+          Saúde & Comparativos
+        </R.TabButton>
+        <R.TabButton
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "calendar"}
+          $active={activeTab === "calendar"}
+          onClick={() => setActiveTab("calendar")}
+        >
+          <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+          Calendário
+        </R.TabButton>
+      </R.TabsBar>
+
+      {activeTab === "net-worth" && <NetWorthTab />}
+      {activeTab === "forecast" && <CashFlowForecastTab />}
+      {activeTab === "health" && <HealthComparativeTab />}
+      {activeTab === "calendar" && <CalendarTab />}
+    </R.ReportsContainer>
   );
 };
 

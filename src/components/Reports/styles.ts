@@ -1,0 +1,271 @@
+import styled from "styled-components";
+
+export const ReportsContainer = styled.section`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+`;
+
+export const TopBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+`;
+
+export const SectionTitle = styled.h2`
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+`;
+
+export const TabsBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-2);
+`;
+
+export const TabButton = styled.button<{ $active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid
+    ${({ $active }) => ($active ? "var(--brand-accent)" : "transparent")};
+  background-color: ${({ $active }) =>
+    $active ? "var(--brand-soft)" : "transparent"};
+  color: ${({ $active }) =>
+    $active ? "var(--text-primary)" : "var(--text-secondary)"};
+  font-size: var(--fs-sm);
+  font-weight: ${({ $active }) => ($active ? 700 : 500)};
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: var(--brand-soft);
+    color: var(--text-primary);
+  }
+`;
+
+export const KpiGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+`;
+
+export const KpiCard = styled.article<{ $tone?: "income" | "expense" | "neutral" }>`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-shadow: var(--shadow-sm);
+
+  .kpi-label {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+
+  .kpi-value {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: ${({ $tone }) =>
+      $tone === "income"
+        ? "var(--color-income)"
+        : $tone === "expense"
+          ? "var(--color-expense)"
+          : "var(--text-primary)"};
+  }
+
+  .kpi-sub {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+  }
+`;
+
+export const ChartCard = styled.div`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+`;
+
+export const ChartHeader = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  h3 {
+    font-size: var(--fs-md);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+`;
+
+export const ChartBox = styled.div`
+  width: 100%;
+  height: 280px;
+`;
+
+export const ControlsRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+`;
+
+export const AlertBanner = styled.div<{ $variant?: "danger" | "ok" }>`
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  border: 1px solid
+    ${({ $variant }) =>
+      $variant === "danger" ? "var(--color-expense)" : "var(--color-income)"};
+  background-color: var(--bg-surface);
+  color: ${({ $variant }) =>
+    $variant === "danger" ? "var(--color-expense)" : "var(--color-income)"};
+`;
+
+export const InsightsList = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  li {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--bg-surface-muted);
+    border-radius: var(--radius-md);
+  }
+`;
+
+export const CalendarGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+`;
+
+export const CalendarCell = styled.button<{
+  $selected?: boolean;
+  $hasEvents?: boolean;
+}>`
+  min-height: 78px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid
+    ${({ $selected }) =>
+      $selected ? "var(--brand-accent)" : "var(--border-subtle)"};
+  background-color: ${({ $selected, $hasEvents }) =>
+    $selected
+      ? "var(--brand-soft)"
+      : $hasEvents
+        ? "var(--bg-surface)"
+        : "var(--bg-surface-muted)"};
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1);
+  cursor: pointer;
+  text-align: left;
+
+  .day-num {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .day-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    width: 100%;
+  }
+
+  .inflow {
+    color: var(--color-income);
+  }
+
+  .outflow {
+    color: var(--color-expense);
+  }
+`;
+
+export const ExecutiveStrip = styled.section`
+  width: 100%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+`;
+
+export const ExecutiveMetrics = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+
+  .exec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .exec-label {
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .exec-value {
+    font-size: var(--fs-md);
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exec-value.risk {
+    color: var(--color-expense);
+  }
+
+  .exec-value.ok {
+    color: var(--color-income);
+  }
+`;

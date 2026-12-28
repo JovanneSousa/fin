@@ -14,6 +14,7 @@ import recurrencesReducer from "../../src/Store/reducers/recurrences";
 import installmentsReducer from "../../src/Store/reducers/installments";
 import cardsReducer from "../../src/Store/reducers/cards";
 import walletsReducer from "../../src/Store/reducers/wallets";
+import reportsReducer from "../../src/Store/reducers/reports";
 import usuariosReducer from "../../src/Store/reducers/user";
 import themeReducer from "../../src/Store/reducers/theme";
 import { authMiddleware } from "../../src/Store/middleware/authMiddleware";
@@ -30,6 +31,7 @@ const rootReducer = combineReducers({
   installments: installmentsReducer,
   cards: cardsReducer,
   wallets: walletsReducer,
+  reports: reportsReducer,
   usuarios: usuariosReducer,
   theme: themeReducer,
 });

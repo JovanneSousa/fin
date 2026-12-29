@@ -22,6 +22,12 @@ import TopoTabela from "./TopoTabela";
 import Modal from "../ModalContainer";
 import { DeleteSection } from "../Delete/styles";
 import Button from "../Button";
+import { Badge } from "../Planning/styles";
+import {
+  ALLOCATION_BUCKET_LABELS,
+  ALLOCATION_BUCKET_TONES,
+} from "../Planning/constants";
+import type { AllocationBucketValue } from "../../Store/reducers/planning";
 
 export const CategoriaTabela = () => {
   const {
@@ -142,9 +148,21 @@ export const CategoriaTabela = () => {
       );
     }
 
-    return listaAtiva.map((item) => (
+    return listaAtiva.map((item) => {
+      const bucket = item.allocationBucket as AllocationBucketValue | null | undefined;
+      return (
       <tr key={item.id}>
-        <td>{item.name}</td>
+        <td>
+          <span>{item.name}</span>
+          {bucket && ALLOCATION_BUCKET_LABELS[bucket] && (
+            <>
+              {" "}
+              <Badge $tone={ALLOCATION_BUCKET_TONES[bucket]}>
+                {ALLOCATION_BUCKET_LABELS[bucket]}
+              </Badge>
+            </>
+          )}
+        </td>
         <td className="col-icone">
           {item.icone && <Icone tipoIcone={item.icone.url} />}
         </td>
@@ -174,7 +192,8 @@ export const CategoriaTabela = () => {
           </div>
         </td>
       </tr>
-    ));
+      );
+    });
   };
 
   return (

@@ -7,6 +7,7 @@ import installmentsReducer from "./reducers/installments";
 import cardsReducer from "./reducers/cards";
 import walletsReducer from "./reducers/wallets";
 import reportsReducer from "./reducers/reports";
+import planningReducer from "./reducers/planning";
 import usuariosReducer from "./reducers/user";
 import themeReducer from "./reducers/theme";
 import { userManager } from "../Services/oidcClient";
@@ -21,6 +22,7 @@ export const store = configureStore({
     cards: cardsReducer,
     wallets: walletsReducer,
     reports: reportsReducer,
+    planning: planningReducer,
     usuarios: usuariosReducer,
     theme: themeReducer,
   },

@@ -36,6 +36,7 @@ export interface Category {
   icone: Icone;
   iconId: string;
   isDefault?: boolean;
+  allocationBucket?: number | null;
 }
 
 interface CategoriesState {

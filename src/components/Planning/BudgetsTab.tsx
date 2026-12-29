@@ -25,7 +25,7 @@ import {
   updateCategoryBudget,
   type CategoryBudgetItem,
 } from "../../Store/reducers/planning";
-import * as P from "./styles";
+import * as S from "./styles";
 
 const BudgetsTab = () => {
   const {
@@ -160,54 +160,54 @@ const BudgetsTab = () => {
 
   if (budgets.status === "loading" && !data) {
     return (
-      <P.KpiGrid>
+      <S.KpiGrid>
         <SkeletonCustom altura="96px" largura="100%" />
         <SkeletonCustom altura="96px" largura="100%" />
         <SkeletonCustom altura="96px" largura="100%" />
         <SkeletonCustom altura="96px" largura="100%" />
-      </P.KpiGrid>
+      </S.KpiGrid>
     );
   }
 
   if (budgets.status === "failed" && !data) {
     return (
-      <P.EmptyState>
+      <S.EmptyState>
         <p>{budgets.error ?? "Erro ao carregar orçamentos."}</p>
-        <P.SecondaryButton type="button" onClick={() => void loadBudgets(competence)}>
+        <S.SecondaryButton type="button" onClick={() => void loadBudgets(competence)}>
           <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
           Tentar novamente
-        </P.SecondaryButton>
-      </P.EmptyState>
+        </S.SecondaryButton>
+      </S.EmptyState>
     );
   }
 
   return (
     <>
-      <P.KpiGrid>
-        <P.KpiCard>
-          <P.KpiLabel>Total Planejado</P.KpiLabel>
-          <P.KpiValue>{formatMoney(data?.totalPlanned ?? 0)}</P.KpiValue>
-          <P.KpiMeta>{items.length} categoria(s) orçada(s)</P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Total Realizado</P.KpiLabel>
-          <P.KpiValue $tone={(data?.overallUsagePercent ?? 0) > 100 ? "expense" : "neutral"}>
+      <S.KpiGrid>
+        <S.KpiCard>
+          <S.KpiLabel>Total Planejado</S.KpiLabel>
+          <S.KpiValue>{formatMoney(data?.totalPlanned ?? 0)}</S.KpiValue>
+          <S.KpiMeta>{items.length} categoria(s) orçada(s)</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Total Realizado</S.KpiLabel>
+          <S.KpiValue $tone={(data?.overallUsagePercent ?? 0) > 100 ? "expense" : "neutral"}>
             {formatMoney(data?.totalSpent ?? 0)}
-          </P.KpiValue>
-          <P.KpiMeta>
+          </S.KpiValue>
+          <S.KpiMeta>
             {(data?.overallUsagePercent ?? 0).toFixed(1)}% do teto global
-          </P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Saldo Disponível</P.KpiLabel>
-          <P.KpiValue $tone={(data?.totalRemaining ?? 0) < 0 ? "expense" : "income"}>
+          </S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Saldo Disponível</S.KpiLabel>
+          <S.KpiValue $tone={(data?.totalRemaining ?? 0) < 0 ? "expense" : "income"}>
             {formatMoney(data?.totalRemaining ?? 0)}
-          </P.KpiValue>
-          <P.KpiMeta>Competência {competence}</P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Alertas no Mês</P.KpiLabel>
-          <P.KpiValue
+          </S.KpiValue>
+          <S.KpiMeta>Competência {competence}</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Alertas no Mês</S.KpiLabel>
+          <S.KpiValue
             $tone={
               (data?.exceededCount ?? 0) > 0
                 ? "expense"
@@ -217,17 +217,17 @@ const BudgetsTab = () => {
             }
           >
             {(data?.exceededCount ?? 0) + (data?.warningCount ?? 0)}
-          </P.KpiValue>
-          <P.KpiMeta>
+          </S.KpiValue>
+          <S.KpiMeta>
             {data?.warningCount ?? 0} atenção · {data?.exceededCount ?? 0} estourado(s)
-          </P.KpiMeta>
-        </P.KpiCard>
-      </P.KpiGrid>
+          </S.KpiMeta>
+        </S.KpiCard>
+      </S.KpiGrid>
 
-      <P.Toolbar>
-        <P.CardTitle>Orçamentos por Categoria</P.CardTitle>
-        <P.ActionsGroup>
-          <P.SecondaryButton
+      <S.Toolbar>
+        <S.CardTitle>Orçamentos por Categoria</S.CardTitle>
+        <S.ActionsGroup>
+          <S.SecondaryButton
             type="button"
             disabled={submitting}
             onClick={() => {
@@ -241,38 +241,38 @@ const BudgetsTab = () => {
           >
             <FontAwesomeIcon icon={faCopy} aria-hidden="true" />
             Copiar mês anterior
-          </P.SecondaryButton>
-          <P.PrimaryButton type="button" onClick={handleOpenNew}>
+          </S.SecondaryButton>
+          <S.PrimaryButton type="button" onClick={handleOpenNew}>
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             Novo Orçamento
-          </P.PrimaryButton>
-        </P.ActionsGroup>
-      </P.Toolbar>
+          </S.PrimaryButton>
+        </S.ActionsGroup>
+      </S.Toolbar>
 
       {confirmCopyOpen && (
-        <P.ConfirmBox role="region" aria-label="Confirmar cópia do mês anterior">
+        <S.ConfirmBox role="region" aria-label="Confirmar cópia do mês anterior">
           <p>
             Já existem <strong>{items.length}</strong> orçamento(s) em{" "}
             <strong>{competence}</strong>. Deseja copiar os orçamentos da
             competência anterior?
           </p>
-          <P.CheckboxLabel>
+          <S.CheckboxLabel>
             <input
               type="checkbox"
               checked={overwriteCopy}
               onChange={(e) => setOverwriteCopy(e.target.checked)}
             />
             Sobrescrever orçamentos já existentes neste mês
-          </P.CheckboxLabel>
-          <P.ActionsGroup>
-            <P.PrimaryButton
+          </S.CheckboxLabel>
+          <S.ActionsGroup>
+            <S.PrimaryButton
               type="button"
               disabled={submitting}
               onClick={() => void handleCopyPrevious(overwriteCopy)}
             >
               Confirmar cópia
-            </P.PrimaryButton>
-            <P.SecondaryButton
+            </S.PrimaryButton>
+            <S.SecondaryButton
               type="button"
               onClick={() => {
                 setConfirmCopyOpen(false);
@@ -280,9 +280,9 @@ const BudgetsTab = () => {
               }}
             >
               Cancelar
-            </P.SecondaryButton>
-          </P.ActionsGroup>
-        </P.ConfirmBox>
+            </S.SecondaryButton>
+          </S.ActionsGroup>
+        </S.ConfirmBox>
       )}
 
       {formOpen && (
@@ -301,28 +301,28 @@ const BudgetsTab = () => {
       )}
 
       {items.length === 0 ? (
-        <P.EmptyState>
+        <S.EmptyState>
           <p>
             Nenhum orçamento configurado para esta competência. Defina tetos por
             categoria ou copie o planejamento do mês anterior.
           </p>
-          <P.ActionsGroup>
-            <P.PrimaryButton type="button" onClick={handleOpenNew}>
+          <S.ActionsGroup>
+            <S.PrimaryButton type="button" onClick={handleOpenNew}>
               <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
               Criar primeiro orçamento
-            </P.PrimaryButton>
-            <P.SecondaryButton
+            </S.PrimaryButton>
+            <S.SecondaryButton
               type="button"
               disabled={submitting}
               onClick={() => void handleCopyPrevious(false)}
             >
               <FontAwesomeIcon icon={faCopy} aria-hidden="true" />
               Copiar mês anterior
-            </P.SecondaryButton>
-          </P.ActionsGroup>
-        </P.EmptyState>
+            </S.SecondaryButton>
+          </S.ActionsGroup>
+        </S.EmptyState>
       ) : (
-        <P.CardsGrid>
+        <S.CardsGrid>
           {items.map((item) => {
             const meta = BUDGET_STATUS_META[item.status] ?? {
               label: "Dentro do teto",
@@ -331,27 +331,27 @@ const BudgetsTab = () => {
             const isDeleting = confirmDeleteId === item.id;
 
             return (
-              <P.ItemCard key={item.id}>
-                <P.RowBetween>
+              <S.ItemCard key={item.id}>
+                <S.RowBetween>
                   <div>
-                    <P.CardTitle>{item.categoryName}</P.CardTitle>
+                    <S.CardTitle>{item.categoryName}</S.CardTitle>
                     {item.allocationBucket && (
-                      <P.Badge $tone={ALLOCATION_BUCKET_TONES[item.allocationBucket]}>
+                      <S.Badge $tone={ALLOCATION_BUCKET_TONES[item.allocationBucket]}>
                         {ALLOCATION_BUCKET_LABELS[item.allocationBucket]}
-                      </P.Badge>
+                      </S.Badge>
                     )}
                   </div>
-                  <P.ActionsGroup>
-                    <P.Badge $tone={meta.tone}>{meta.label}</P.Badge>
-                    <P.IconActionButton
+                  <S.ActionsGroup>
+                    <S.Badge $tone={meta.tone}>{meta.label}</S.Badge>
+                    <S.IconActionButton
                       type="button"
                       aria-label={`Editar orçamento de ${item.categoryName}`}
                       title="Editar orçamento"
                       onClick={() => handleOpenEdit(item)}
                     >
                       <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
-                    </P.IconActionButton>
-                    <P.IconActionButton
+                    </S.IconActionButton>
+                    <S.IconActionButton
                       type="button"
                       $danger
                       aria-label={`Excluir orçamento de ${item.categoryName}`}
@@ -359,77 +359,77 @@ const BudgetsTab = () => {
                       onClick={() => setConfirmDeleteId(item.id)}
                     >
                       <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                    </P.IconActionButton>
-                  </P.ActionsGroup>
-                </P.RowBetween>
+                    </S.IconActionButton>
+                  </S.ActionsGroup>
+                </S.RowBetween>
 
-                <P.ProgressTrack
+                <S.ProgressTrack
                   role="progressbar"
                   aria-valuenow={Math.min(100, Math.round(item.usagePercent))}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label={`Uso do orçamento de ${item.categoryName}`}
                 >
-                  <P.ProgressFill $percent={item.usagePercent} $tone={meta.tone} />
-                </P.ProgressTrack>
+                  <S.ProgressFill $percent={item.usagePercent} $tone={meta.tone} />
+                </S.ProgressTrack>
 
-                <P.RowBetween>
-                  <P.MutedText>
+                <S.RowBetween>
+                  <S.MutedText>
                     Realizado:{" "}
-                    <P.TabularValue $tone={meta.tone}>
+                    <S.TabularValue $tone={meta.tone}>
                       {formatMoney(item.spentAmount)}
-                    </P.TabularValue>
-                  </P.MutedText>
-                  <P.MutedText>
+                    </S.TabularValue>
+                  </S.MutedText>
+                  <S.MutedText>
                     Teto:{" "}
-                    <P.TabularValue>
+                    <S.TabularValue>
                       {formatMoney(item.plannedAmount)}
-                    </P.TabularValue>
-                  </P.MutedText>
-                </P.RowBetween>
+                    </S.TabularValue>
+                  </S.MutedText>
+                </S.RowBetween>
 
-                <P.RowBetween>
-                  <P.MutedText>
+                <S.RowBetween>
+                  <S.MutedText>
                     {item.remainingAmount >= 0 ? "Restante" : "Excedido"}:{" "}
-                    <P.TabularValue
+                    <S.TabularValue
                       $tone={item.remainingAmount < 0 ? "expense" : "income"}
                     >
                       {formatMoney(Math.abs(item.remainingAmount))}
-                    </P.TabularValue>
-                  </P.MutedText>
-                  <P.MutedText>
+                    </S.TabularValue>
+                  </S.MutedText>
+                  <S.MutedText>
                     {item.usagePercent.toFixed(1)}% (alerta em{" "}
                     {item.warningThresholdPercent}%)
-                  </P.MutedText>
-                </P.RowBetween>
+                  </S.MutedText>
+                </S.RowBetween>
 
                 {isDeleting && (
-                  <P.ConfirmBox>
+                  <S.ConfirmBox>
                     <p>
                       Confirmar exclusão do orçamento de{" "}
                       <strong>{item.categoryName}</strong>?
                     </p>
-                    <P.ActionsGroup>
-                      <P.DangerButton
+                    <S.ActionsGroup>
+                      <S.DangerButton
                         type="button"
                         disabled={submitting}
                         onClick={() => void handleDelete(item.id)}
                       >
                         Excluir
-                      </P.DangerButton>
-                      <P.SecondaryButton
+                      </S.DangerButton>
+                      <S.SecondaryButton
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
                       >
                         Cancelar
-                      </P.SecondaryButton>
-                    </P.ActionsGroup>
-                  </P.ConfirmBox>
+                      </S.SecondaryButton>
+                    </S.ActionsGroup>
+                  </S.ConfirmBox>
                 )}
-              </P.ItemCard>
+              </S.ItemCard>
             );
           })}
-        </P.CardsGrid>
+        </S.CardsGrid>
       )}
     </>
   );

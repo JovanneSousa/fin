@@ -12,7 +12,7 @@ import {
   type UpdateFinancialGoalPayload,
 } from "../../Store/reducers/planning";
 import { GOAL_LINK_LABELS, GOAL_STATUS_LABELS } from "./constants";
-import * as P from "./styles";
+import * as S from "./styles";
 
 interface GoalFormPanelProps {
   wallets: WalletItem[];
@@ -141,26 +141,26 @@ const GoalFormPanel = ({
   };
 
   return (
-    <P.FormPanel
+    <S.FormPanel
       onSubmit={handleSubmit}
       aria-label={editingGoal ? "Editar meta financeira" : "Nova meta financeira"}
     >
-      <P.CardHeader>
-        <P.CardTitle>
+      <S.CardHeader>
+        <S.CardTitle>
           {editingGoal ? `Editar meta — ${editingGoal.name}` : "Nova Meta Financeira"}
-        </P.CardTitle>
-        <P.IconActionButton
+        </S.CardTitle>
+        <S.IconActionButton
           type="button"
           aria-label="Fechar formulário de meta"
           title="Fechar"
           onClick={onCancel}
         >
           <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-        </P.IconActionButton>
-      </P.CardHeader>
+        </S.IconActionButton>
+      </S.CardHeader>
 
-      <P.FormGrid>
-        <P.Field>
+      <S.FormGrid>
+        <S.Field>
           <label htmlFor="goal-name">Nome da meta</label>
           <input
             id="goal-name"
@@ -171,9 +171,9 @@ const GoalFormPanel = ({
             onChange={(e) => setName(e.target.value)}
             required
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="goal-nickname">Apelido (opcional)</label>
           <input
             id="goal-nickname"
@@ -183,9 +183,9 @@ const GoalFormPanel = ({
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="goal-target">Valor alvo (R$)</label>
           <input
             id="goal-target"
@@ -197,9 +197,9 @@ const GoalFormPanel = ({
             onChange={(e) => setTargetAmount(e.target.value)}
             required
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="goal-target-date">Prazo alvo (opcional)</label>
           <input
             id="goal-target-date"
@@ -207,9 +207,9 @@ const GoalFormPanel = ({
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="goal-link-type">Acompanhamento de saldo</label>
           <select
             id="goal-link-type"
@@ -228,10 +228,10 @@ const GoalFormPanel = ({
               {GOAL_LINK_LABELS[GoalLinkType.WalletReserve]} (saldo da caixinha)
             </option>
           </select>
-        </P.Field>
+        </S.Field>
 
         {!editingGoal && linkType === GoalLinkType.Manual && (
-          <P.Field>
+          <S.Field>
             <label htmlFor="goal-initial">Saldo inicial (R$)</label>
             <input
               id="goal-initial"
@@ -241,11 +241,11 @@ const GoalFormPanel = ({
               value={initialAmount}
               onChange={(e) => setInitialAmount(e.target.value)}
             />
-          </P.Field>
+          </S.Field>
         )}
 
         {linkType === GoalLinkType.Wallet && (
-          <P.Field>
+          <S.Field>
             <label htmlFor="goal-wallet">Carteira vinculada</label>
             <select
               id="goal-wallet"
@@ -262,11 +262,11 @@ const GoalFormPanel = ({
                 ))
               )}
             </select>
-          </P.Field>
+          </S.Field>
         )}
 
         {linkType === GoalLinkType.WalletReserve && (
-          <P.Field>
+          <S.Field>
             <label htmlFor="goal-reserve">Caixinha vinculada</label>
             <select
               id="goal-reserve"
@@ -283,11 +283,11 @@ const GoalFormPanel = ({
                 ))
               )}
             </select>
-          </P.Field>
+          </S.Field>
         )}
 
         {editingGoal && (
-          <P.Field>
+          <S.Field>
             <label htmlFor="goal-status">Status da meta</label>
             <select
               id="goal-status"
@@ -302,11 +302,11 @@ const GoalFormPanel = ({
                 </option>
               ))}
             </select>
-          </P.Field>
+          </S.Field>
         )}
-      </P.FormGrid>
+      </S.FormGrid>
 
-      <P.Field>
+      <S.Field>
         <label htmlFor="goal-description">Descrição (opcional)</label>
         <input
           id="goal-description"
@@ -316,20 +316,20 @@ const GoalFormPanel = ({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </P.Field>
+      </S.Field>
 
-      {error && <P.FieldError role="alert">{error}</P.FieldError>}
+      {error && <S.FieldError role="alert">{error}</S.FieldError>}
 
-      <P.ActionsGroup>
-        <P.PrimaryButton type="submit" disabled={submitting}>
+      <S.ActionsGroup>
+        <S.PrimaryButton type="submit" disabled={submitting}>
           <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
           {editingGoal ? "Salvar alterações" : "Criar meta"}
-        </P.PrimaryButton>
-        <P.SecondaryButton type="button" onClick={onCancel}>
+        </S.PrimaryButton>
+        <S.SecondaryButton type="button" onClick={onCancel}>
           Cancelar
-        </P.SecondaryButton>
-      </P.ActionsGroup>
-    </P.FormPanel>
+        </S.SecondaryButton>
+      </S.ActionsGroup>
+    </S.FormPanel>
   );
 };
 

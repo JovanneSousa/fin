@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import type { AllocationRuleData } from "../../Store/reducers/planning";
-import * as P from "./styles";
+import * as S from "./styles";
 
 interface AllocationRuleFormPanelProps {
   rule: AllocationRuleData;
@@ -71,21 +71,21 @@ const AllocationRuleFormPanel = ({
   };
 
   return (
-    <P.FormPanel onSubmit={handleSubmit} aria-label="Configurar regra de alocação">
-      <P.CardHeader>
-        <P.CardTitle>Configurar Regra de Alocação (50/30/20 ou Livre)</P.CardTitle>
-        <P.IconActionButton
+    <S.FormPanel onSubmit={handleSubmit} aria-label="Configurar regra de alocação">
+      <S.CardHeader>
+        <S.CardTitle>Configurar Regra de Alocação (50/30/20 ou Livre)</S.CardTitle>
+        <S.IconActionButton
           type="button"
           aria-label="Fechar configuração da regra"
           title="Fechar"
           onClick={onCancel}
         >
           <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-        </P.IconActionButton>
-      </P.CardHeader>
+        </S.IconActionButton>
+      </S.CardHeader>
 
-      <P.FormGrid>
-        <P.Field>
+      <S.FormGrid>
+        <S.Field>
           <label htmlFor="rule-essential">Essenciais (%)</label>
           <input
             id="rule-essential"
@@ -97,9 +97,9 @@ const AllocationRuleFormPanel = ({
             onChange={(e) => setEssential(e.target.value)}
             required
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="rule-want">Desejos (%)</label>
           <input
             id="rule-want"
@@ -111,9 +111,9 @@ const AllocationRuleFormPanel = ({
             onChange={(e) => setWant(e.target.value)}
             required
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="rule-savings">Poupança e Investimentos (%)</label>
           <input
             id="rule-savings"
@@ -125,9 +125,9 @@ const AllocationRuleFormPanel = ({
             onChange={(e) => setSavings(e.target.value)}
             required
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="rule-income-target">
             Renda Mensal Estimada (opcional, R$)
           </label>
@@ -140,27 +140,27 @@ const AllocationRuleFormPanel = ({
             value={incomeTarget}
             onChange={(e) => setIncomeTarget(e.target.value)}
           />
-        </P.Field>
-      </P.FormGrid>
+        </S.Field>
+      </S.FormGrid>
 
-      <P.RowBetween>
-        <P.Badge $tone={sumValid ? "income" : "expense"}>
+      <S.RowBetween>
+        <S.Badge $tone={sumValid ? "income" : "expense"}>
           Soma atual: {sum.toFixed(1)}% {sumValid ? "(válida)" : "(precisa somar 100%)"}
-        </P.Badge>
-      </P.RowBetween>
+        </S.Badge>
+      </S.RowBetween>
 
-      {error && <P.FieldError role="alert">{error}</P.FieldError>}
+      {error && <S.FieldError role="alert">{error}</S.FieldError>}
 
-      <P.ActionsGroup>
-        <P.PrimaryButton type="submit" disabled={submitting || !sumValid}>
+      <S.ActionsGroup>
+        <S.PrimaryButton type="submit" disabled={submitting || !sumValid}>
           <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
           Salvar regra
-        </P.PrimaryButton>
-        <P.SecondaryButton type="button" onClick={onCancel}>
+        </S.PrimaryButton>
+        <S.SecondaryButton type="button" onClick={onCancel}>
           Cancelar
-        </P.SecondaryButton>
-      </P.ActionsGroup>
-    </P.FormPanel>
+        </S.SecondaryButton>
+      </S.ActionsGroup>
+    </S.FormPanel>
   );
 };
 

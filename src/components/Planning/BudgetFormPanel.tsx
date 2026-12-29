@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import type { Category } from "../../Store/reducers/categories";
 import type { CategoryBudgetItem } from "../../Store/reducers/planning";
-import * as P from "./styles";
+import * as S from "./styles";
 
 interface BudgetFormPanelProps {
   competence: string;
@@ -77,29 +77,29 @@ const BudgetFormPanel = ({
   };
 
   return (
-    <P.FormPanel
+    <S.FormPanel
       onSubmit={handleSubmit}
       aria-label={editingBudget ? "Editar orçamento" : "Novo orçamento"}
     >
-      <P.CardHeader>
-        <P.CardTitle>
+      <S.CardHeader>
+        <S.CardTitle>
           {editingBudget
             ? `Editar orçamento — ${editingBudget.categoryName}`
             : `Novo orçamento (${competence})`}
-        </P.CardTitle>
-        <P.IconActionButton
+        </S.CardTitle>
+        <S.IconActionButton
           type="button"
           aria-label="Fechar formulário"
           title="Fechar"
           onClick={onCancel}
         >
           <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-        </P.IconActionButton>
-      </P.CardHeader>
+        </S.IconActionButton>
+      </S.CardHeader>
 
-      <P.FormGrid>
+      <S.FormGrid>
         {!editingBudget && (
-          <P.Field>
+          <S.Field>
             <label htmlFor="budget-category">Categoria de despesa</label>
             <select
               id="budget-category"
@@ -117,10 +117,10 @@ const BudgetFormPanel = ({
                 ))
               )}
             </select>
-          </P.Field>
+          </S.Field>
         )}
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="budget-planned">Valor planejado (R$)</label>
           <input
             id="budget-planned"
@@ -132,9 +132,9 @@ const BudgetFormPanel = ({
             onChange={(e) => setPlannedAmount(e.target.value)}
             required
           />
-        </P.Field>
+        </S.Field>
 
-        <P.Field>
+        <S.Field>
           <label htmlFor="budget-threshold">Alerta de atenção (%)</label>
           <input
             id="budget-threshold"
@@ -146,24 +146,24 @@ const BudgetFormPanel = ({
             onChange={(e) => setWarningThreshold(e.target.value)}
             required
           />
-        </P.Field>
-      </P.FormGrid>
+        </S.Field>
+      </S.FormGrid>
 
-      {error && <P.FieldError role="alert">{error}</P.FieldError>}
+      {error && <S.FieldError role="alert">{error}</S.FieldError>}
 
-      <P.ActionsGroup>
-        <P.PrimaryButton
+      <S.ActionsGroup>
+        <S.PrimaryButton
           type="submit"
           disabled={submitting || (!editingBudget && availableCategories.length === 0)}
         >
           <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
           {editingBudget ? "Salvar alterações" : "Salvar orçamento"}
-        </P.PrimaryButton>
-        <P.SecondaryButton type="button" onClick={onCancel}>
+        </S.PrimaryButton>
+        <S.SecondaryButton type="button" onClick={onCancel}>
           Cancelar
-        </P.SecondaryButton>
-      </P.ActionsGroup>
-    </P.FormPanel>
+        </S.SecondaryButton>
+      </S.ActionsGroup>
+    </S.FormPanel>
   );
 };
 

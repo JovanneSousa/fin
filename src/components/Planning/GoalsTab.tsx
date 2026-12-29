@@ -32,7 +32,7 @@ import {
   type GoalStatusValue,
   type UpdateFinancialGoalPayload,
 } from "../../Store/reducers/planning";
-import * as P from "./styles";
+import * as S from "./styles";
 
 const STATUS_FILTERS: Array<{ label: string; value?: GoalStatusValue }> = [
   { label: "Todas", value: undefined },
@@ -187,78 +187,78 @@ const GoalsTab = () => {
 
   if (goals.status === "loading" && !data) {
     return (
-      <P.KpiGrid>
+      <S.KpiGrid>
         <SkeletonCustom altura="96px" largura="100%" />
         <SkeletonCustom altura="96px" largura="100%" />
         <SkeletonCustom altura="96px" largura="100%" />
         <SkeletonCustom altura="96px" largura="100%" />
-      </P.KpiGrid>
+      </S.KpiGrid>
     );
   }
 
   if (goals.status === "failed" && !data) {
     return (
-      <P.EmptyState>
+      <S.EmptyState>
         <p>{goals.error ?? "Erro ao carregar metas financeiras."}</p>
-        <P.SecondaryButton
+        <S.SecondaryButton
           type="button"
           onClick={() => void loadGoals(currentFilters)}
         >
           <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
           Tentar novamente
-        </P.SecondaryButton>
-      </P.EmptyState>
+        </S.SecondaryButton>
+      </S.EmptyState>
     );
   }
 
   return (
     <>
-      <P.KpiGrid>
-        <P.KpiCard>
-          <P.KpiLabel>Total Acumulado</P.KpiLabel>
-          <P.KpiValue $tone="income">
+      <S.KpiGrid>
+        <S.KpiCard>
+          <S.KpiLabel>Total Acumulado</S.KpiLabel>
+          <S.KpiValue $tone="income">
             {formatMoney(data?.totalCurrentAmount ?? 0)}
-          </P.KpiValue>
-          <P.KpiMeta>
+          </S.KpiValue>
+          <S.KpiMeta>
             {(data?.overallProgressPercent ?? 0).toFixed(1)}% do objetivo global
-          </P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Objetivo Total</P.KpiLabel>
-          <P.KpiValue>{formatMoney(data?.totalTargetAmount ?? 0)}</P.KpiValue>
-          <P.KpiMeta>{data?.totalGoals ?? 0} meta(s) cadastrada(s)</P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Ativas / Concluídas</P.KpiLabel>
-          <P.KpiValue $tone="balance">
+          </S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Objetivo Total</S.KpiLabel>
+          <S.KpiValue>{formatMoney(data?.totalTargetAmount ?? 0)}</S.KpiValue>
+          <S.KpiMeta>{data?.totalGoals ?? 0} meta(s) cadastrada(s)</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Ativas / Concluídas</S.KpiLabel>
+          <S.KpiValue $tone="balance">
             {data?.activeCount ?? 0} / {data?.completedCount ?? 0}
-          </P.KpiValue>
-          <P.KpiMeta>Em andamento e concluídas</P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Metas Vencidas</P.KpiLabel>
-          <P.KpiValue $tone={(data?.overdueCount ?? 0) > 0 ? "expense" : "income"}>
+          </S.KpiValue>
+          <S.KpiMeta>Em andamento e concluídas</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Metas Vencidas</S.KpiLabel>
+          <S.KpiValue $tone={(data?.overdueCount ?? 0) > 0 ? "expense" : "income"}>
             {data?.overdueCount ?? 0}
-          </P.KpiValue>
-          <P.KpiMeta>Abaixo do alvo após o prazo</P.KpiMeta>
-        </P.KpiCard>
-      </P.KpiGrid>
+          </S.KpiValue>
+          <S.KpiMeta>Abaixo do alvo após o prazo</S.KpiMeta>
+        </S.KpiCard>
+      </S.KpiGrid>
 
-      <P.Toolbar>
-        <P.FilterPills role="group" aria-label="Filtrar metas por status">
+      <S.Toolbar>
+        <S.FilterPills role="group" aria-label="Filtrar metas por status">
           {STATUS_FILTERS.map((f) => (
-            <P.FilterPill
+            <S.FilterPill
               key={f.label}
               type="button"
               $active={statusFilter === f.value}
               onClick={() => setStatusFilter(f.value)}
             >
               {f.label}
-            </P.FilterPill>
+            </S.FilterPill>
           ))}
-        </P.FilterPills>
+        </S.FilterPills>
 
-        <P.PrimaryButton
+        <S.PrimaryButton
           type="button"
           onClick={() => {
             setEditingGoal(null);
@@ -267,8 +267,8 @@ const GoalsTab = () => {
         >
           <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
           Nova Meta
-        </P.PrimaryButton>
-      </P.Toolbar>
+        </S.PrimaryButton>
+      </S.Toolbar>
 
       {formOpen && (
         <GoalFormPanel
@@ -285,12 +285,12 @@ const GoalsTab = () => {
       )}
 
       {items.length === 0 ? (
-        <P.EmptyState>
+        <S.EmptyState>
           <p>
             Nenhuma meta encontrada para o filtro selecionado. Crie uma meta
             manual ou vincule a uma carteira/caixinha para acompanhar seu ritmo.
           </p>
-          <P.PrimaryButton
+          <S.PrimaryButton
             type="button"
             onClick={() => {
               setEditingGoal(null);
@@ -299,10 +299,10 @@ const GoalsTab = () => {
           >
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             Criar primeira meta
-          </P.PrimaryButton>
-        </P.EmptyState>
+          </S.PrimaryButton>
+        </S.EmptyState>
       ) : (
-        <P.CardsGrid>
+        <S.CardsGrid>
           {items.map((goal) => {
             const paceMeta = GOAL_PACE_META[goal.paceStatus] ?? {
               label: "No ritmo",
@@ -311,23 +311,23 @@ const GoalsTab = () => {
             const isSelected = selectedGoal.data?.id === goal.id;
 
             return (
-              <P.ItemCard key={goal.id} $selected={isSelected}>
-                <P.RowBetween>
+              <S.ItemCard key={goal.id} $selected={isSelected}>
+                <S.RowBetween>
                   <div>
-                    <P.CardTitle>{goal.name}</P.CardTitle>
-                    <P.MutedText>
+                    <S.CardTitle>{goal.name}</S.CardTitle>
+                    <S.MutedText>
                       {GOAL_LINK_LABELS[goal.linkType]}
                       {goal.walletReserveName
                         ? ` · ${goal.walletReserveName}`
                         : goal.walletName
                           ? ` · ${goal.walletName}`
                           : ""}
-                    </P.MutedText>
+                    </S.MutedText>
                   </div>
 
-                  <P.ActionsGroup>
-                    <P.Badge $tone={paceMeta.tone}>{paceMeta.label}</P.Badge>
-                    <P.IconActionButton
+                  <S.ActionsGroup>
+                    <S.Badge $tone={paceMeta.tone}>{paceMeta.label}</S.Badge>
+                    <S.IconActionButton
                       type="button"
                       aria-label={`Editar meta ${goal.name}`}
                       title="Editar meta"
@@ -337,63 +337,63 @@ const GoalsTab = () => {
                       }}
                     >
                       <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
-                    </P.IconActionButton>
-                  </P.ActionsGroup>
-                </P.RowBetween>
+                    </S.IconActionButton>
+                  </S.ActionsGroup>
+                </S.RowBetween>
 
-                <P.ProgressTrack
+                <S.ProgressTrack
                   role="progressbar"
                   aria-valuenow={Math.round(goal.progressPercent)}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label={`Progresso da meta ${goal.name}`}
                 >
-                  <P.ProgressFill
+                  <S.ProgressFill
                     $percent={goal.progressPercent}
                     $tone={paceMeta.tone}
                   />
-                </P.ProgressTrack>
+                </S.ProgressTrack>
 
-                <P.RowBetween>
-                  <P.MutedText>
+                <S.RowBetween>
+                  <S.MutedText>
                     Acumulado:{" "}
-                    <P.TabularValue $tone="income">
+                    <S.TabularValue $tone="income">
                       {formatMoney(goal.currentAmount)}
-                    </P.TabularValue>
-                  </P.MutedText>
-                  <P.MutedText>
+                    </S.TabularValue>
+                  </S.MutedText>
+                  <S.MutedText>
                     Alvo:{" "}
-                    <P.TabularValue>
+                    <S.TabularValue>
                       {formatMoney(goal.targetAmount)}
-                    </P.TabularValue>
-                  </P.MutedText>
-                </P.RowBetween>
+                    </S.TabularValue>
+                  </S.MutedText>
+                </S.RowBetween>
 
-                <P.RowBetween>
-                  <P.MutedText>
+                <S.RowBetween>
+                  <S.MutedText>
                     {goal.suggestedMonthlyContribution != null ? (
                       <>
                         Sugerido:{" "}
-                        <P.TabularValue $tone="balance">
+                        <S.TabularValue $tone="balance">
                           {formatMoney(goal.suggestedMonthlyContribution)}/mês
-                        </P.TabularValue>
+                        </S.TabularValue>
                       </>
                     ) : (
                       "Sem prazo definido"
                     )}
-                  </P.MutedText>
-                  <P.SecondaryButton
+                  </S.MutedText>
+                  <S.SecondaryButton
                     type="button"
                     onClick={() => void loadGoalDetail(goal.id)}
                   >
                     <FontAwesomeIcon icon={faEye} aria-hidden="true" />
                     {isSelected ? "Selecionada" : "Detalhes"}
-                  </P.SecondaryButton>
-                </P.RowBetween>
-              </P.ItemCard>
+                  </S.SecondaryButton>
+                </S.RowBetween>
+              </S.ItemCard>
             );
           })}
-        </P.CardsGrid>
+        </S.CardsGrid>
       )}
 
       {selectedGoal.data && (

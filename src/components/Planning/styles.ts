@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import { fadeSlideUp } from "../../styles/animations";
 import type { ToneVariant } from "./constants";
 
 const toneStyles = (tone: ToneVariant) => {
@@ -51,6 +52,13 @@ export const PlanningContainer = styled.section`
   flex-direction: column;
   gap: var(--space-5);
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  animation: ${fadeSlideUp} 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 export const TopBar = styled.div`
@@ -130,20 +138,18 @@ export const TabButton = styled.button<{ $active: boolean }>`
     ${({ $active }) => ($active ? "var(--brand-accent)" : "transparent")};
   border-radius: var(--radius-md);
   background: ${({ $active }) =>
-    $active ? "var(--color-income-soft)" : "transparent"};
+    $active ? "var(--brand-soft)" : "transparent"};
   color: ${({ $active }) =>
-    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
-  font-size: var(--fs-md);
-  font-weight: 600;
+    $active ? "var(--text-primary)" : "var(--text-secondary)"};
+  font-size: var(--fs-sm);
+  font-weight: ${({ $active }) => ($active ? 700 : 500)};
   white-space: nowrap;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
 
   &:hover {
-    background: ${({ $active }) =>
-      $active ? "var(--color-income-soft)" : "var(--bg-elevated)"};
-    color: ${({ $active }) =>
-      $active ? "var(--brand-accent)" : "var(--text-primary)"};
+    background: var(--brand-soft);
+    color: var(--text-primary);
   }
 
   &:focus-visible {
@@ -154,38 +160,41 @@ export const TabButton = styled.button<{ $active: boolean }>`
 
 export const KpiGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
 
-  @media (max-width: 1024px) {
+  @media (max-width: 768px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 `;
 
-export const KpiCard = styled.div`
+export const KpiCard = styled.article`
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   padding: var(--space-4);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+
+  @media (max-width: 768px) {
+    padding: var(--space-3);
+  }
 `;
 
 export const KpiLabel = styled.span`
-  font-size: var(--fs-sm);
-  font-weight: 500;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
 `;
 
 export const KpiValue = styled.strong<{ $tone?: ToneVariant }>`
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: ${({ $tone }) => {
@@ -196,8 +205,8 @@ export const KpiValue = styled.strong<{ $tone?: ToneVariant }>`
     return "var(--text-primary)";
   }};
 
-  @media (max-width: 640px) {
-    font-size: var(--fs-xl);
+  @media (max-width: 768px) {
+    font-size: var(--fs-lg);
   }
 `;
 
@@ -232,7 +241,7 @@ export const PrimaryButton = styled.button`
   border: none;
   border-radius: var(--radius-md);
   background: var(--brand-primary);
-  color: var(--bg-surface);
+  color: var(--text-on-brand);
   font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
@@ -356,6 +365,7 @@ export const SurfaceCard = styled.div`
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 `;
 
 export const CardHeader = styled.div`
@@ -481,6 +491,7 @@ export const ItemCard = styled.div<{ $selected?: boolean }>`
       $selected ? "var(--brand-accent)" : "var(--border-subtle)"};
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 `;
 
@@ -584,9 +595,9 @@ export const FilterPill = styled.button<{ $active: boolean }>`
   border: 1px solid
     ${({ $active }) => ($active ? "var(--brand-accent)" : "var(--border-subtle)")};
   background: ${({ $active }) =>
-    $active ? "var(--color-income-soft)" : "var(--bg-surface)"};
+    $active ? "var(--brand-soft)" : "var(--bg-surface)"};
   color: ${({ $active }) =>
-    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
+    $active ? "var(--text-primary)" : "var(--text-secondary)"};
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;

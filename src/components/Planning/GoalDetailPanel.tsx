@@ -20,7 +20,7 @@ import {
   GOAL_PACE_META,
   GOAL_STATUS_LABELS,
 } from "./constants";
-import * as P from "./styles";
+import * as S from "./styles";
 
 interface GoalDetailPanelProps {
   goal: FinancialGoalItem;
@@ -104,34 +104,34 @@ const GoalDetailPanel = ({
   };
 
   return (
-    <P.SurfaceCard aria-label={`Detalhes da meta ${goal.name}`}>
-      <P.CardHeader>
+    <S.SurfaceCard aria-label={`Detalhes da meta ${goal.name}`}>
+      <S.CardHeader>
         <div>
-          <P.CardTitle>{goal.name}</P.CardTitle>
-          <P.ActionsGroup>
-            <P.Badge $tone={paceMeta.tone}>{paceMeta.label}</P.Badge>
-            <P.Badge $tone="neutral">
+          <S.CardTitle>{goal.name}</S.CardTitle>
+          <S.ActionsGroup>
+            <S.Badge $tone={paceMeta.tone}>{paceMeta.label}</S.Badge>
+            <S.Badge $tone="neutral">
               {GOAL_LINK_LABELS[goal.linkType]}
               {goal.walletReserveName
                 ? ` · ${goal.walletReserveName}`
                 : goal.walletName
                   ? ` · ${goal.walletName}`
                   : ""}
-            </P.Badge>
-            <P.Badge $tone="neutral">{GOAL_STATUS_LABELS[goal.status]}</P.Badge>
-          </P.ActionsGroup>
+            </S.Badge>
+            <S.Badge $tone="neutral">{GOAL_STATUS_LABELS[goal.status]}</S.Badge>
+          </S.ActionsGroup>
         </div>
 
-        <P.ActionsGroup>
-          <P.IconActionButton
+        <S.ActionsGroup>
+          <S.IconActionButton
             type="button"
             aria-label={`Editar meta ${goal.name}`}
             title="Editar meta"
             onClick={() => onEdit(goal)}
           >
             <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
-          </P.IconActionButton>
-          <P.IconActionButton
+          </S.IconActionButton>
+          <S.IconActionButton
             type="button"
             $danger
             aria-label={`Excluir meta ${goal.name}`}
@@ -139,83 +139,83 @@ const GoalDetailPanel = ({
             onClick={() => setConfirmDeleteGoal(true)}
           >
             <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-          </P.IconActionButton>
-          <P.IconActionButton
+          </S.IconActionButton>
+          <S.IconActionButton
             type="button"
             aria-label="Fechar detalhes da meta"
             title="Fechar"
             onClick={onClose}
           >
             <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-          </P.IconActionButton>
-        </P.ActionsGroup>
-      </P.CardHeader>
+          </S.IconActionButton>
+        </S.ActionsGroup>
+      </S.CardHeader>
 
-      {goal.description && <P.MutedText>{goal.description}</P.MutedText>}
+      {goal.description && <S.MutedText>{goal.description}</S.MutedText>}
 
       {confirmDeleteGoal && (
-        <P.ConfirmBox>
+        <S.ConfirmBox>
           <p>
             Deseja excluir permanentemente a meta <strong>{goal.name}</strong>?
           </p>
-          <P.ActionsGroup>
-            <P.DangerButton
+          <S.ActionsGroup>
+            <S.DangerButton
               type="button"
               disabled={submitting}
               onClick={() => void onDeleteGoal(goal.id)}
             >
               Confirmar exclusão
-            </P.DangerButton>
-            <P.SecondaryButton
+            </S.DangerButton>
+            <S.SecondaryButton
               type="button"
               onClick={() => setConfirmDeleteGoal(false)}
             >
               Cancelar
-            </P.SecondaryButton>
-          </P.ActionsGroup>
-        </P.ConfirmBox>
+            </S.SecondaryButton>
+          </S.ActionsGroup>
+        </S.ConfirmBox>
       )}
 
-      <P.KpiGrid>
-        <P.KpiCard>
-          <P.KpiLabel>Acumulado</P.KpiLabel>
-          <P.KpiValue $tone="income">
+      <S.KpiGrid>
+        <S.KpiCard>
+          <S.KpiLabel>Acumulado</S.KpiLabel>
+          <S.KpiValue $tone="income">
             {formatMoney(goal.currentAmount)}
-          </P.KpiValue>
-          <P.KpiMeta>{goal.progressPercent.toFixed(1)}% da meta</P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Valor Alvo</P.KpiLabel>
-          <P.KpiValue>{formatMoney(goal.targetAmount)}</P.KpiValue>
-          <P.KpiMeta>
+          </S.KpiValue>
+          <S.KpiMeta>{goal.progressPercent.toFixed(1)}% da meta</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Valor Alvo</S.KpiLabel>
+          <S.KpiValue>{formatMoney(goal.targetAmount)}</S.KpiValue>
+          <S.KpiMeta>
             Restante: {formatMoney(goal.remainingAmount)}
-          </P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Aporte Mensal Sugerido</P.KpiLabel>
-          <P.KpiValue $tone="balance">
+          </S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Aporte Mensal Sugerido</S.KpiLabel>
+          <S.KpiValue $tone="balance">
             {goal.suggestedMonthlyContribution != null
               ? formatMoney(goal.suggestedMonthlyContribution)
               : "Sem prazo"}
-          </P.KpiValue>
-          <P.KpiMeta>Prazo: {formatDatePtBr(goal.targetDate)}</P.KpiMeta>
-        </P.KpiCard>
-        <P.KpiCard>
-          <P.KpiLabel>Início da Meta</P.KpiLabel>
-          <P.KpiValue>{formatDatePtBr(goal.startDate)}</P.KpiValue>
-          <P.KpiMeta>
+          </S.KpiValue>
+          <S.KpiMeta>Prazo: {formatDatePtBr(goal.targetDate)}</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Início da Meta</S.KpiLabel>
+          <S.KpiValue>{formatDatePtBr(goal.startDate)}</S.KpiValue>
+          <S.KpiMeta>
             {goal.remainingDays != null
               ? goal.remainingDays >= 0
                 ? `${goal.remainingDays} dia(s) restante(s)`
                 : `${Math.abs(goal.remainingDays)} dia(s) em atraso`
               : "Sem data limite"}
-          </P.KpiMeta>
-        </P.KpiCard>
-      </P.KpiGrid>
+          </S.KpiMeta>
+        </S.KpiCard>
+      </S.KpiGrid>
 
       {isManual && !isArchived && (
-        <P.ActionsGroup>
-          <P.PrimaryButton
+        <S.ActionsGroup>
+          <S.PrimaryButton
             type="button"
             onClick={() => {
               setMovementMode("deposit");
@@ -224,8 +224,8 @@ const GoalDetailPanel = ({
           >
             <FontAwesomeIcon icon={faArrowUp} aria-hidden="true" />
             Aportar
-          </P.PrimaryButton>
-          <P.SecondaryButton
+          </S.PrimaryButton>
+          <S.SecondaryButton
             type="button"
             disabled={goal.currentAmount <= 0}
             onClick={() => {
@@ -235,12 +235,12 @@ const GoalDetailPanel = ({
           >
             <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
             Resgatar
-          </P.SecondaryButton>
-        </P.ActionsGroup>
+          </S.SecondaryButton>
+        </S.ActionsGroup>
       )}
 
       {!isManual && (
-        <P.Banner $tone="balance">
+        <S.Banner $tone="balance">
           <span>
             Saldo atualizado automaticamente a partir de{" "}
             <strong>
@@ -250,24 +250,24 @@ const GoalDetailPanel = ({
             </strong>
             . Para movimentar este saldo, utilize a página Carteiras.
           </span>
-        </P.Banner>
+        </S.Banner>
       )}
 
       {movementMode && (
-        <P.FormPanel
+        <S.FormPanel
           onSubmit={handleMovementSubmit}
           aria-label={
             movementMode === "deposit" ? "Registrar aporte" : "Registrar resgate"
           }
         >
-          <P.CardTitle>
+          <S.CardTitle>
             {movementMode === "deposit"
               ? "Registrar Aporte Manual"
               : "Registrar Resgate Manual"}
-          </P.CardTitle>
+          </S.CardTitle>
 
-          <P.FormGrid>
-            <P.Field>
+          <S.FormGrid>
+            <S.Field>
               <label htmlFor="contrib-amount">Valor (R$)</label>
               <input
                 id="contrib-amount"
@@ -279,9 +279,9 @@ const GoalDetailPanel = ({
                 onChange={(e) => setAmount(e.target.value)}
                 required
               />
-            </P.Field>
+            </S.Field>
 
-            <P.Field>
+            <S.Field>
               <label htmlFor="contrib-notes">Observação (opcional)</label>
               <input
                 id="contrib-notes"
@@ -291,57 +291,57 @@ const GoalDetailPanel = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
-            </P.Field>
-          </P.FormGrid>
+            </S.Field>
+          </S.FormGrid>
 
-          {error && <P.FieldError role="alert">{error}</P.FieldError>}
+          {error && <S.FieldError role="alert">{error}</S.FieldError>}
 
-          <P.ActionsGroup>
-            <P.PrimaryButton type="submit" disabled={submitting}>
+          <S.ActionsGroup>
+            <S.PrimaryButton type="submit" disabled={submitting}>
               Confirmar {movementMode === "deposit" ? "aporte" : "resgate"}
-            </P.PrimaryButton>
-            <P.SecondaryButton
+            </S.PrimaryButton>
+            <S.SecondaryButton
               type="button"
               onClick={() => setMovementMode(null)}
             >
               Cancelar
-            </P.SecondaryButton>
-          </P.ActionsGroup>
-        </P.FormPanel>
+            </S.SecondaryButton>
+          </S.ActionsGroup>
+        </S.FormPanel>
       )}
 
       {isManual && (
         <div>
-          <P.CardTitle>Histórico de Movimentações</P.CardTitle>
+          <S.CardTitle>Histórico de Movimentações</S.CardTitle>
           {loading ? (
-            <P.MutedText>Carregando histórico...</P.MutedText>
+            <S.MutedText>Carregando histórico...</S.MutedText>
           ) : !goal.contributions || goal.contributions.length === 0 ? (
-            <P.MutedText>Nenhuma movimentação registrada ainda.</P.MutedText>
+            <S.MutedText>Nenhuma movimentação registrada ainda.</S.MutedText>
           ) : (
             goal.contributions.map((c) => {
               const isDeposit = c.type === GoalContributionType.Deposit;
               const isConfirming = confirmDeleteContribId === c.id;
               return (
                 <div key={c.id}>
-                  <P.ContributionRow>
+                  <S.ContributionRow>
                     <div>
-                      <P.Badge $tone={isDeposit ? "income" : "expense"}>
+                      <S.Badge $tone={isDeposit ? "income" : "expense"}>
                         {isDeposit ? "Aporte" : "Resgate"}
-                      </P.Badge>{" "}
-                      <P.TabularValue $tone={isDeposit ? "income" : "expense"}>
+                      </S.Badge>{" "}
+                      <S.TabularValue $tone={isDeposit ? "income" : "expense"}>
                         {isDeposit ? "+" : "-"}
                         {formatMoney(c.amount)}
-                      </P.TabularValue>
+                      </S.TabularValue>
                       <div>
-                        <P.MutedText>
+                        <S.MutedText>
                           {formatDatePtBr(c.date)}
                           {c.notes ? ` · ${c.notes}` : ""}
-                        </P.MutedText>
+                        </S.MutedText>
                       </div>
                     </div>
 
                     {!isArchived && (
-                      <P.IconActionButton
+                      <S.IconActionButton
                         type="button"
                         $danger
                         aria-label="Excluir movimentação"
@@ -349,15 +349,15 @@ const GoalDetailPanel = ({
                         onClick={() => setConfirmDeleteContribId(c.id)}
                       >
                         <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
-                      </P.IconActionButton>
+                      </S.IconActionButton>
                     )}
-                  </P.ContributionRow>
+                  </S.ContributionRow>
 
                   {isConfirming && (
-                    <P.ConfirmBox>
+                    <S.ConfirmBox>
                       <p>Confirmar exclusão desta movimentação?</p>
-                      <P.ActionsGroup>
-                        <P.DangerButton
+                      <S.ActionsGroup>
+                        <S.DangerButton
                           type="button"
                           disabled={submitting}
                           onClick={async () => {
@@ -366,15 +366,15 @@ const GoalDetailPanel = ({
                           }}
                         >
                           Excluir
-                        </P.DangerButton>
-                        <P.SecondaryButton
+                        </S.DangerButton>
+                        <S.SecondaryButton
                           type="button"
                           onClick={() => setConfirmDeleteContribId(null)}
                         >
                           Cancelar
-                        </P.SecondaryButton>
-                      </P.ActionsGroup>
-                    </P.ConfirmBox>
+                        </S.SecondaryButton>
+                      </S.ActionsGroup>
+                    </S.ConfirmBox>
                   )}
                 </div>
               );
@@ -382,7 +382,7 @@ const GoalDetailPanel = ({
           )}
         </div>
       )}
-    </P.SurfaceCard>
+    </S.SurfaceCard>
   );
 };
 

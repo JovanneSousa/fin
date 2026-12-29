@@ -15,7 +15,7 @@ import {
 import BudgetsTab from "../components/Planning/BudgetsTab";
 import AllocationTab from "../components/Planning/AllocationTab";
 import GoalsTab from "../components/Planning/GoalsTab";
-import * as P from "../components/Planning/styles";
+import * as S from "../components/Planning/styles";
 
 type PlanningTabKey = "budgets" | "allocation" | "goals";
 
@@ -26,35 +26,35 @@ const PlanningPage = () => {
   const showCompetence = activeTab !== "goals";
 
   return (
-    <P.PlanningContainer aria-label="Central de Planejamento Financeiro">
-      <P.TopBar>
-        <P.SectionTitle>Planejamento Ativo</P.SectionTitle>
+    <S.PlanningContainer aria-label="Central de Planejamento Financeiro">
+      <S.TopBar>
+        <S.SectionTitle>Planejamento Ativo</S.SectionTitle>
 
         {showCompetence && (
-          <P.CompetenceStepper aria-label="Competência do planejamento">
-            <P.StepperButton
+          <S.CompetenceStepper aria-label="Competência do planejamento">
+            <S.StepperButton
               type="button"
               aria-label="Mês anterior"
               title="Mês anterior"
               onClick={() => changeCompetence(shiftCompetence(competence, -1))}
             >
               <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
-            </P.StepperButton>
-            <P.CompetenceLabel>{formatCompetenceLabel(competence)}</P.CompetenceLabel>
-            <P.StepperButton
+            </S.StepperButton>
+            <S.CompetenceLabel>{formatCompetenceLabel(competence)}</S.CompetenceLabel>
+            <S.StepperButton
               type="button"
               aria-label="Próximo mês"
               title="Próximo mês"
               onClick={() => changeCompetence(shiftCompetence(competence, 1))}
             >
               <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
-            </P.StepperButton>
-          </P.CompetenceStepper>
+            </S.StepperButton>
+          </S.CompetenceStepper>
         )}
-      </P.TopBar>
+      </S.TopBar>
 
-      <P.TabsBar role="tablist" aria-label="Abas de planejamento">
-        <P.TabButton
+      <S.TabsBar role="tablist" aria-label="Abas de planejamento">
+        <S.TabButton
           type="button"
           role="tab"
           aria-selected={activeTab === "budgets"}
@@ -63,8 +63,8 @@ const PlanningPage = () => {
         >
           <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
           Orçamentos
-        </P.TabButton>
-        <P.TabButton
+        </S.TabButton>
+        <S.TabButton
           type="button"
           role="tab"
           aria-selected={activeTab === "allocation"}
@@ -73,8 +73,8 @@ const PlanningPage = () => {
         >
           <FontAwesomeIcon icon={faScaleBalanced} aria-hidden="true" />
           Equilíbrio 50/30/20
-        </P.TabButton>
-        <P.TabButton
+        </S.TabButton>
+        <S.TabButton
           type="button"
           role="tab"
           aria-selected={activeTab === "goals"}
@@ -83,13 +83,13 @@ const PlanningPage = () => {
         >
           <FontAwesomeIcon icon={faBullseye} aria-hidden="true" />
           Metas
-        </P.TabButton>
-      </P.TabsBar>
+        </S.TabButton>
+      </S.TabsBar>
 
       {activeTab === "budgets" && <BudgetsTab />}
       {activeTab === "allocation" && <AllocationTab />}
       {activeTab === "goals" && <GoalsTab />}
-    </P.PlanningContainer>
+    </S.PlanningContainer>
   );
 };
 

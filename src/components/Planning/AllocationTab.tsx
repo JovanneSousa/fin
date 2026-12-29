@@ -29,7 +29,7 @@ import {
   upsertAllocationRule,
 } from "../../Store/reducers/planning";
 import { updateCategoria } from "../../Store/reducers/categories";
-import * as P from "./styles";
+import * as S from "./styles";
 
 const BUCKET_STATUS_META: Record<string, { label: string; tone: ToneVariant }> = {
   OnTarget: { label: "No alvo", tone: "income" },
@@ -101,26 +101,26 @@ const AllocationTab = () => {
 
   if (allocationSummary.status === "loading" && !data) {
     return (
-      <P.CardsGrid>
+      <S.CardsGrid>
         <SkeletonCustom altura="150px" largura="100%" />
         <SkeletonCustom altura="150px" largura="100%" />
         <SkeletonCustom altura="150px" largura="100%" />
-      </P.CardsGrid>
+      </S.CardsGrid>
     );
   }
 
   if (allocationSummary.status === "failed" && !data) {
     return (
-      <P.EmptyState>
+      <S.EmptyState>
         <p>{allocationSummary.error ?? "Erro ao carregar resumo 50/30/20."}</p>
-        <P.SecondaryButton
+        <S.SecondaryButton
           type="button"
           onClick={() => void loadAllocationSummary(competence)}
         >
           <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
           Tentar novamente
-        </P.SecondaryButton>
-      </P.EmptyState>
+        </S.SecondaryButton>
+      </S.EmptyState>
     );
   }
 
@@ -134,53 +134,53 @@ const AllocationTab = () => {
 
   return (
     <>
-      <P.Toolbar>
+      <S.Toolbar>
         <div>
-          <P.CardTitle>
+          <S.CardTitle>
             Regra {data.rule.essentialPercent}/{data.rule.wantPercent}/
             {data.rule.savingsPercent}
-          </P.CardTitle>
-          <P.MutedText>
+          </S.CardTitle>
+          <S.MutedText>
             Base de cálculo:{" "}
-            <P.TabularValue>{formatMoney(data.incomeBase)}</P.TabularValue> (
+            <S.TabularValue>{formatMoney(data.incomeBase)}</S.TabularValue> (
             {data.incomeBaseSource === "Actual"
               ? "Renda realizada no mês"
               : data.incomeBaseSource === "Target"
                 ? "Renda mensal estimada"
                 : "Sem renda lançada"}
             )
-          </P.MutedText>
+          </S.MutedText>
         </div>
 
-        <P.SecondaryButton
+        <S.SecondaryButton
           type="button"
           onClick={() => setRuleFormOpen((prev) => !prev)}
         >
           <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
           Editar Regra
-        </P.SecondaryButton>
-      </P.Toolbar>
+        </S.SecondaryButton>
+      </S.Toolbar>
 
       {data.incomeBaseSource === "None" && (
-        <P.Banner $tone="warning">
+        <S.Banner $tone="warning">
           <span>
             Nenhuma receita lançada nesta competência. Lance uma receita ou
             configure uma Renda Mensal Estimada na regra para calcular os alvos
             em reais.
           </span>
-          <P.SecondaryButton type="button" onClick={() => setRuleFormOpen(true)}>
+          <S.SecondaryButton type="button" onClick={() => setRuleFormOpen(true)}>
             Definir renda estimada
-          </P.SecondaryButton>
-        </P.Banner>
+          </S.SecondaryButton>
+        </S.Banner>
       )}
 
       {data.incomeBaseSource === "Target" && (
-        <P.Banner $tone="balance">
+        <S.Banner $tone="balance">
           <span>
             Usando sua Renda Mensal Estimada ({formatMoney(data.incomeBase)})
             como base enquanto não há receitas realizadas em {data.competence}.
           </span>
-        </P.Banner>
+        </S.Banner>
       )}
 
       {ruleFormOpen && (
@@ -192,7 +192,7 @@ const AllocationTab = () => {
         />
       )}
 
-      <P.CardsGrid>
+      <S.CardsGrid>
         {data.buckets.map((bucket) => {
           const statusMeta = BUCKET_STATUS_META[bucket.status] ?? {
             label: bucket.status,
@@ -205,21 +205,21 @@ const AllocationTab = () => {
               : 0;
 
           return (
-            <P.ItemCard key={bucket.bucket}>
-              <P.RowBetween>
-                <P.CardTitle>{bucket.label}</P.CardTitle>
-                <P.Badge $tone={statusMeta.tone}>{statusMeta.label}</P.Badge>
-              </P.RowBetween>
+            <S.ItemCard key={bucket.bucket}>
+              <S.RowBetween>
+                <S.CardTitle>{bucket.label}</S.CardTitle>
+                <S.Badge $tone={statusMeta.tone}>{statusMeta.label}</S.Badge>
+              </S.RowBetween>
 
-              <P.RowBetween>
-                <P.MutedText>Alvo: {bucket.targetPercent}%</P.MutedText>
-                <P.TabularValue $tone={statusMeta.tone}>
+              <S.RowBetween>
+                <S.MutedText>Alvo: {bucket.targetPercent}%</S.MutedText>
+                <S.TabularValue $tone={statusMeta.tone}>
                   {bucket.realizedPercentOfIncome.toFixed(1)}% da renda
-                </P.TabularValue>
-              </P.RowBetween>
+                </S.TabularValue>
+              </S.RowBetween>
 
-              <P.ProgressTrack>
-                <P.ProgressFill
+              <S.ProgressTrack>
+                <S.ProgressFill
                   $percent={barPercent}
                   $tone={
                     bucket.status === "OverBudget"
@@ -229,30 +229,30 @@ const AllocationTab = () => {
                         : bucketTone
                   }
                 />
-              </P.ProgressTrack>
+              </S.ProgressTrack>
 
-              <P.RowBetween>
-                <P.MutedText>
+              <S.RowBetween>
+                <S.MutedText>
                   Realizado:{" "}
-                  <P.TabularValue>
+                  <S.TabularValue>
                     {formatMoney(bucket.realizedAmount)}
-                  </P.TabularValue>
-                </P.MutedText>
-                <P.MutedText>
+                  </S.TabularValue>
+                </S.MutedText>
+                <S.MutedText>
                   Planejado:{" "}
-                  <P.TabularValue>
+                  <S.TabularValue>
                     {formatMoney(bucket.plannedAmount)}
-                  </P.TabularValue>
-                </P.MutedText>
-              </P.RowBetween>
-            </P.ItemCard>
+                  </S.TabularValue>
+                </S.MutedText>
+              </S.RowBetween>
+            </S.ItemCard>
           );
         })}
-      </P.CardsGrid>
+      </S.CardsGrid>
 
-      <P.SurfaceCard>
-        <P.CardTitle>Planejado vs. Realizado por Balde</P.CardTitle>
-        <P.ChartWrapper>
+      <S.SurfaceCard>
+        <S.CardTitle>Planejado vs. Realizado por Balde</S.CardTitle>
+        <S.ChartWrapper>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
@@ -286,33 +286,33 @@ const AllocationTab = () => {
               />
             </BarChart>
           </ResponsiveContainer>
-        </P.ChartWrapper>
-      </P.SurfaceCard>
+        </S.ChartWrapper>
+      </S.SurfaceCard>
 
       {data.unclassifiedCategories.length > 0 && (
-        <P.SurfaceCard>
-          <P.CardHeader>
+        <S.SurfaceCard>
+          <S.CardHeader>
             <div>
-              <P.CardTitle>Gastos sem balde definido</P.CardTitle>
-              <P.MutedText>
+              <S.CardTitle>Gastos sem balde definido</S.CardTitle>
+              <S.MutedText>
                 Total não classificado:{" "}
-                <P.TabularValue $tone="warning">
+                <S.TabularValue $tone="warning">
                   {formatMoney(data.unclassifiedAmount)}
-                </P.TabularValue>{" "}
+                </S.TabularValue>{" "}
                 ({data.unclassifiedPercentOfIncome.toFixed(1)}% da base)
-              </P.MutedText>
+              </S.MutedText>
             </div>
-          </P.CardHeader>
+          </S.CardHeader>
 
           {data.unclassifiedCategories.map((item) => (
-            <P.UnclassifiedRow key={item.categoryId}>
+            <S.UnclassifiedRow key={item.categoryId}>
               <div>
                 <strong>{item.categoryName}</strong>
                 <div>
-                  <P.MutedText>
+                  <S.MutedText>
                     Gasto no mês:{" "}
-                    <P.TabularValue>{formatMoney(item.amount)}</P.TabularValue>
-                  </P.MutedText>
+                    <S.TabularValue>{formatMoney(item.amount)}</S.TabularValue>
+                  </S.MutedText>
                 </div>
               </div>
 
@@ -329,9 +329,9 @@ const AllocationTab = () => {
                 <option value={AllocationBucket.Want}>Desejos</option>
                 <option value={AllocationBucket.Savings}>Poupança</option>
               </select>
-            </P.UnclassifiedRow>
+            </S.UnclassifiedRow>
           ))}
-        </P.SurfaceCard>
+        </S.SurfaceCard>
       )}
     </>
   );

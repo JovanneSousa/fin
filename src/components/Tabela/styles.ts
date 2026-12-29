@@ -114,6 +114,12 @@ export const StyledTable = styled.table.withConfig({
       opacity: 0.6;
       cursor: not-allowed;
     }
+
+    @media (max-width: ${breakpoints.tablet}) {
+      font-size: var(--fs-lg);
+      min-height: 40px;
+      padding: var(--space-1);
+    }
   }
 
   tbody td {
@@ -246,6 +252,10 @@ export const StyledTable = styled.table.withConfig({
 
     th.col-cor {
       width: 46px;
+    }
+
+    th.col-classificacao {
+      width: 116px;
     }
 
     th.col-valor {

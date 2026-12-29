@@ -7,7 +7,7 @@ import { Tabs } from "../../src/Utils/Enums/Tabs";
 import { renderWithProviders } from "../helpers/renderWithProviders";
 
 describe("Fase 4 — Planejamento Ativo (/planejamento)", () => {
-  it("renderiza aba Orçamentos, alterna para 50/30/20 e Metas e abre detalhes com aporte manual", async () => {
+  it("renderiza aba Orçamentos, alterna para Equilíbrio 50/30/20 e classifica categoria inline", async () => {
     const user = userEvent.setup();
     renderWithProviders(<PlanningPage />);
 
@@ -31,28 +31,6 @@ describe("Fase 4 — Planejamento Ativo (/planejamento)", () => {
     await user.selectOptions(bucketSelect, "1");
     expect(
       await screen.findByText(/Categoria classificada na regra 50\/30\/20/i),
-    ).toBeInTheDocument();
-
-    // Aba 3: Metas
-    await user.click(screen.getByRole("tab", { name: /^Metas$/i }));
-    expect(await screen.findByText("Viagem Japão")).toBeInTheDocument();
-    expect(screen.getByText("Reserva de Emergência")).toBeInTheDocument();
-
-    // Abre detalhes da meta manual e registra aporte
-    const detailButtons = screen.getAllByRole("button", { name: /Detalhes/i });
-    await user.click(detailButtons[0]);
-    expect(
-      await screen.findByText("Histórico de Movimentações"),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /Aportar/i }));
-    await user.type(screen.getByLabelText(/Valor \(R\$\)/i), "500");
-    await user.click(
-      screen.getByRole("button", { name: /Confirmar aporte/i }),
-    );
-
-    expect(
-      await screen.findByText(/Aporte registrado com sucesso/i),
     ).toBeInTheDocument();
   });
 

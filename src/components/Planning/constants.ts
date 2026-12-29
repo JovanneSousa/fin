@@ -1,14 +1,8 @@
 import {
   AllocationBucket,
   BudgetStatus,
-  GoalLinkType,
-  GoalPaceStatus,
-  GoalStatus,
   type AllocationBucketValue,
   type BudgetStatusValue,
-  type GoalLinkTypeValue,
-  type GoalPaceStatusValue,
-  type GoalStatusValue,
 } from "../../Store/reducers/planning";
 
 export type ToneVariant = "income" | "expense" | "warning" | "balance" | "neutral";
@@ -32,30 +26,6 @@ export const BUDGET_STATUS_META: Record<
   [BudgetStatus.Normal]: { label: "Dentro do teto", tone: "income" },
   [BudgetStatus.Warning]: { label: "Atenção", tone: "warning" },
   [BudgetStatus.Exceeded]: { label: "Estourado", tone: "expense" },
-};
-
-export const GOAL_LINK_LABELS: Record<GoalLinkTypeValue, string> = {
-  [GoalLinkType.Manual]: "Manual",
-  [GoalLinkType.Wallet]: "Carteira",
-  [GoalLinkType.WalletReserve]: "Caixinha",
-};
-
-export const GOAL_STATUS_LABELS: Record<GoalStatusValue, string> = {
-  [GoalStatus.Active]: "Ativa",
-  [GoalStatus.Paused]: "Pausada",
-  [GoalStatus.Completed]: "Concluída",
-  [GoalStatus.Archived]: "Arquivada",
-};
-
-export const GOAL_PACE_META: Record<
-  GoalPaceStatusValue,
-  { label: string; tone: ToneVariant }
-> = {
-  [GoalPaceStatus.Ahead]: { label: "Adiantada", tone: "income" },
-  [GoalPaceStatus.OnTrack]: { label: "No ritmo", tone: "balance" },
-  [GoalPaceStatus.Behind]: { label: "Atrasada", tone: "warning" },
-  [GoalPaceStatus.Completed]: { label: "Concluída", tone: "income" },
-  [GoalPaceStatus.Overdue]: { label: "Vencida", tone: "expense" },
 };
 
 export function formatCompetenceLabel(competence: string): string {

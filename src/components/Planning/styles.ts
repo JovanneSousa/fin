@@ -480,15 +480,13 @@ export const CardsGrid = styled.div`
   }
 `;
 
-export const ItemCard = styled.div<{ $selected?: boolean }>`
+export const ItemCard = styled.div`
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
   background: var(--bg-surface);
-  border: 1px solid
-    ${({ $selected }) =>
-      $selected ? "var(--brand-accent)" : "var(--border-subtle)"};
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   min-width: 0;
@@ -581,33 +579,6 @@ export const UnclassifiedRow = styled.div`
   }
 `;
 
-export const FilterPills = styled.div`
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-`;
-
-export const FilterPill = styled.button<{ $active: boolean }>`
-  padding: 6px 14px;
-  min-height: 36px;
-  border-radius: var(--radius-pill);
-  border: 1px solid
-    ${({ $active }) => ($active ? "var(--brand-accent)" : "var(--border-subtle)")};
-  background: ${({ $active }) =>
-    $active ? "var(--brand-soft)" : "var(--bg-surface)"};
-  color: ${({ $active }) =>
-    $active ? "var(--text-primary)" : "var(--text-secondary)"};
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--brand-accent);
-    outline-offset: 2px;
-  }
-`;
-
 export const ConfirmBox = styled.div`
   display: flex;
   flex-direction: column;
@@ -631,17 +602,4 @@ export const CheckboxLabel = styled.label`
   font-size: var(--fs-sm);
   color: var(--text-secondary);
   cursor: pointer;
-`;
-
-export const ContributionRow = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
-
-  &:last-child {
-    border-bottom: none;
-  }
 `;

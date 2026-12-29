@@ -2,32 +2,18 @@ import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootReducer } from "../Store";
 import {
-  clearSelectedGoal,
-  contributeGoal,
   copyPreviousBudgets,
   createCategoryBudget,
-  createGoal,
   deleteCategoryBudget,
-  deleteGoal,
-  deleteGoalContribution,
   fetchAllocationRule,
   fetchAllocationSummary,
-  fetchGoalById,
-  fetchGoals,
   fetchMonthlyBudgets,
   setPlanningCompetence,
   updateCategoryBudget,
-  updateGoal,
   upsertAllocationRule,
-  withdrawGoal,
   type CopyPreviousBudgetsPayload,
   type CreateCategoryBudgetPayload,
-  type CreateFinancialGoalPayload,
-  type GoalContributionPayload,
-  type GoalLinkTypeValue,
-  type GoalStatusValue,
   type UpdateCategoryBudgetPayload,
-  type UpdateFinancialGoalPayload,
   type UpsertAllocationRulePayload,
 } from "../Store/reducers/planning";
 import { getCategories, updateCategoria } from "../Store/reducers/categories";
@@ -144,112 +130,6 @@ export default function usePlanning() {
     [dispatch],
   );
 
-  const loadGoals = useCallback(
-    (filters?: { status?: GoalStatusValue; linkType?: GoalLinkTypeValue }) =>
-      dispatch(fetchGoals(filters)),
-    [dispatch],
-  );
-
-  const loadGoalDetail = useCallback(
-    (id: string) => dispatch(fetchGoalById(id)),
-    [dispatch],
-  );
-
-  const resetSelectedGoal = useCallback(
-    () => dispatch(clearSelectedGoal()),
-    [dispatch],
-  );
-
-  const addGoal = useCallback(
-    async (
-      payload: CreateFinancialGoalPayload,
-      filters?: { status?: GoalStatusValue },
-    ) => {
-      const res = await dispatch(createGoal(payload));
-      if (createGoal.fulfilled.match(res)) {
-        await dispatch(fetchGoals(filters));
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
-  const editGoal = useCallback(
-    async (
-      id: string,
-      payload: UpdateFinancialGoalPayload,
-      filters?: { status?: GoalStatusValue },
-    ) => {
-      const res = await dispatch(updateGoal({ id, payload }));
-      if (updateGoal.fulfilled.match(res)) {
-        await Promise.all([
-          dispatch(fetchGoals(filters)),
-          dispatch(fetchGoalById(id)),
-        ]);
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
-  const removeGoal = useCallback(
-    async (id: string, filters?: { status?: GoalStatusValue }) => {
-      const res = await dispatch(deleteGoal(id));
-      if (deleteGoal.fulfilled.match(res)) {
-        await dispatch(fetchGoals(filters));
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
-  const addGoalContribution = useCallback(
-    async (
-      id: string,
-      payload: GoalContributionPayload,
-      filters?: { status?: GoalStatusValue },
-    ) => {
-      const res = await dispatch(contributeGoal({ id, payload }));
-      if (contributeGoal.fulfilled.match(res)) {
-        await dispatch(fetchGoals(filters));
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
-  const addGoalWithdrawal = useCallback(
-    async (
-      id: string,
-      payload: GoalContributionPayload,
-      filters?: { status?: GoalStatusValue },
-    ) => {
-      const res = await dispatch(withdrawGoal({ id, payload }));
-      if (withdrawGoal.fulfilled.match(res)) {
-        await dispatch(fetchGoals(filters));
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
-  const removeGoalContribution = useCallback(
-    async (
-      goalId: string,
-      contributionId: string,
-      filters?: { status?: GoalStatusValue },
-    ) => {
-      const res = await dispatch(
-        deleteGoalContribution({ goalId, contributionId }),
-      );
-      if (deleteGoalContribution.fulfilled.match(res)) {
-        await dispatch(fetchGoals(filters));
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
   return {
     ...state,
     changeCompetence,
@@ -262,14 +142,5 @@ export default function usePlanning() {
     loadAllocationSummary,
     saveAllocationRule,
     classifyCategoryBucket,
-    loadGoals,
-    loadGoalDetail,
-    resetSelectedGoal,
-    addGoal,
-    editGoal,
-    removeGoal,
-    addGoalContribution,
-    addGoalWithdrawal,
-    removeGoalContribution,
   };
 }

@@ -24,39 +24,6 @@ export const BudgetStatus = {
 export type BudgetStatusValue =
   (typeof BudgetStatus)[keyof typeof BudgetStatus];
 
-export const GoalLinkType = {
-  Manual: 1,
-  Wallet: 2,
-  WalletReserve: 3,
-} as const;
-export type GoalLinkTypeValue =
-  (typeof GoalLinkType)[keyof typeof GoalLinkType];
-
-export const GoalStatus = {
-  Active: 1,
-  Paused: 2,
-  Completed: 3,
-  Archived: 4,
-} as const;
-export type GoalStatusValue = (typeof GoalStatus)[keyof typeof GoalStatus];
-
-export const GoalPaceStatus = {
-  Ahead: 1,
-  OnTrack: 2,
-  Behind: 3,
-  Completed: 4,
-  Overdue: 5,
-} as const;
-export type GoalPaceStatusValue =
-  (typeof GoalPaceStatus)[keyof typeof GoalPaceStatus];
-
-export const GoalContributionType = {
-  Deposit: 1,
-  Withdrawal: 2,
-} as const;
-export type GoalContributionTypeValue =
-  (typeof GoalContributionType)[keyof typeof GoalContributionType];
-
 export interface CategoryBudgetItem {
   id: string;
   categoryId: string;
@@ -159,92 +126,6 @@ export interface AllocationSummaryResponse {
   unclassifiedCategories: UnclassifiedCategoryExpense[];
 }
 
-export interface GoalContributionItem {
-  id: string;
-  goalId: string;
-  type: GoalContributionTypeValue;
-  amount: number;
-  date: string;
-  notes?: string | null;
-  createdAt: string;
-}
-
-export interface FinancialGoalItem {
-  id: string;
-  name: string;
-  nickname?: string | null;
-  description?: string | null;
-  targetAmount: number;
-  currentAmount: number;
-  remainingAmount: number;
-  progressPercent: number;
-  startDate: string;
-  targetDate?: string | null;
-  remainingDays?: number | null;
-  suggestedMonthlyContribution?: number | null;
-  paceStatus: GoalPaceStatusValue;
-  linkType: GoalLinkTypeValue;
-  walletId?: string | null;
-  walletName?: string | null;
-  walletReserveId?: string | null;
-  walletReserveName?: string | null;
-  corId?: string | null;
-  corUrl?: string | null;
-  iconId?: string | null;
-  iconUrl?: string | null;
-  status: GoalStatusValue;
-  createdAt: string;
-  updatedAt: string;
-  contributions?: GoalContributionItem[] | null;
-}
-
-export interface FinancialGoalsSummaryResponse {
-  totalGoals: number;
-  activeCount: number;
-  completedCount: number;
-  overdueCount: number;
-  totalTargetAmount: number;
-  totalCurrentAmount: number;
-  overallProgressPercent: number;
-  items: FinancialGoalItem[];
-}
-
-export interface CreateFinancialGoalPayload {
-  name: string;
-  nickname?: string | null;
-  description?: string | null;
-  targetAmount: number;
-  initialAmount?: number;
-  startDate?: string | null;
-  targetDate?: string | null;
-  linkType: GoalLinkTypeValue;
-  walletId?: string | null;
-  walletReserveId?: string | null;
-  corId?: string | null;
-  iconId?: string | null;
-}
-
-export interface UpdateFinancialGoalPayload {
-  name: string;
-  nickname?: string | null;
-  description?: string | null;
-  targetAmount: number;
-  startDate?: string | null;
-  targetDate?: string | null;
-  linkType: GoalLinkTypeValue;
-  walletId?: string | null;
-  walletReserveId?: string | null;
-  corId?: string | null;
-  iconId?: string | null;
-  status?: GoalStatusValue;
-}
-
-export interface GoalContributionPayload {
-  amount: number;
-  date?: string | null;
-  notes?: string | null;
-}
-
 interface AsyncSlice<T> {
   data: T | null;
   status: "idle" | "loading" | "succeeded" | "failed";
@@ -256,8 +137,6 @@ export interface PlanningState {
   budgets: AsyncSlice<MonthlyBudgetsResponse>;
   allocationRule: AsyncSlice<AllocationRuleData>;
   allocationSummary: AsyncSlice<AllocationSummaryResponse>;
-  goals: AsyncSlice<FinancialGoalsSummaryResponse>;
-  selectedGoal: AsyncSlice<FinancialGoalItem>;
   mutationStatus: "idle" | "loading" | "succeeded" | "failed";
   mutationError: string | null;
 }
@@ -292,8 +171,6 @@ export const initialPlanningState: PlanningState = {
   budgets: createEmptyAsync(),
   allocationRule: createEmptyAsync(),
   allocationSummary: createEmptyAsync(),
-  goals: createEmptyAsync(),
-  selectedGoal: createEmptyAsync(),
   mutationStatus: "idle",
   mutationError: null,
 };
@@ -446,158 +323,12 @@ export const fetchAllocationSummary = createAsyncThunk<
   },
 );
 
-export const fetchGoals = createAsyncThunk<
-  FinancialGoalsSummaryResponse,
-  { status?: GoalStatusValue; linkType?: GoalLinkTypeValue } | undefined,
-  { rejectValue: string }
->("planning/fetchGoals", async (filters, { rejectWithValue }) => {
-  try {
-    const params = new URLSearchParams();
-    if (filters?.status !== undefined)
-      params.set("status", String(filters.status));
-    if (filters?.linkType !== undefined)
-      params.set("linkType", String(filters.linkType));
-    const qs = params.toString();
-    const response = await api.get<ApiEnvelope<FinancialGoalsSummaryResponse>>(
-      `api/goals${qs ? `?${qs}` : ""}`,
-    );
-    return response.data.data;
-  } catch (err) {
-    return rejectWithValue(
-      extractApiError(err, "Erro ao carregar metas financeiras."),
-    );
-  }
-});
-
-export const fetchGoalById = createAsyncThunk<
-  FinancialGoalItem,
-  string,
-  { rejectValue: string }
->("planning/fetchGoalById", async (id, { rejectWithValue }) => {
-  try {
-    const response = await api.get<ApiEnvelope<FinancialGoalItem>>(
-      `api/goals/${id}`,
-    );
-    return response.data.data;
-  } catch (err) {
-    return rejectWithValue(
-      extractApiError(err, "Erro ao carregar detalhes da meta."),
-    );
-  }
-});
-
-export const createGoal = createAsyncThunk<
-  FinancialGoalItem,
-  CreateFinancialGoalPayload,
-  { rejectValue: string }
->("planning/createGoal", async (payload, { rejectWithValue }) => {
-  try {
-    const response = await api.post<ApiEnvelope<FinancialGoalItem>>(
-      "api/goals",
-      payload,
-    );
-    return response.data.data;
-  } catch (err) {
-    return rejectWithValue(
-      extractApiError(err, "Erro ao criar meta financeira."),
-    );
-  }
-});
-
-export const updateGoal = createAsyncThunk<
-  FinancialGoalItem,
-  { id: string; payload: UpdateFinancialGoalPayload },
-  { rejectValue: string }
->("planning/updateGoal", async ({ id, payload }, { rejectWithValue }) => {
-  try {
-    const response = await api.put<ApiEnvelope<FinancialGoalItem>>(
-      `api/goals/${id}`,
-      payload,
-    );
-    return response.data.data;
-  } catch (err) {
-    return rejectWithValue(
-      extractApiError(err, "Erro ao atualizar meta financeira."),
-    );
-  }
-});
-
-export const deleteGoal = createAsyncThunk<
-  string,
-  string,
-  { rejectValue: string }
->("planning/deleteGoal", async (id, { rejectWithValue }) => {
-  try {
-    await api.delete<ApiEnvelope<boolean>>(`api/goals/${id}`);
-    return id;
-  } catch (err) {
-    return rejectWithValue(
-      extractApiError(err, "Erro ao excluir meta financeira."),
-    );
-  }
-});
-
-export const contributeGoal = createAsyncThunk<
-  FinancialGoalItem,
-  { id: string; payload: GoalContributionPayload },
-  { rejectValue: string }
->("planning/contributeGoal", async ({ id, payload }, { rejectWithValue }) => {
-  try {
-    const response = await api.post<ApiEnvelope<FinancialGoalItem>>(
-      `api/goals/${id}/contribute`,
-      payload,
-    );
-    return response.data.data;
-  } catch (err) {
-    return rejectWithValue(extractApiError(err, "Erro ao registrar aporte."));
-  }
-});
-
-export const withdrawGoal = createAsyncThunk<
-  FinancialGoalItem,
-  { id: string; payload: GoalContributionPayload },
-  { rejectValue: string }
->("planning/withdrawGoal", async ({ id, payload }, { rejectWithValue }) => {
-  try {
-    const response = await api.post<ApiEnvelope<FinancialGoalItem>>(
-      `api/goals/${id}/withdraw`,
-      payload,
-    );
-    return response.data.data;
-  } catch (err) {
-    return rejectWithValue(extractApiError(err, "Erro ao registrar resgate."));
-  }
-});
-
-export const deleteGoalContribution = createAsyncThunk<
-  FinancialGoalItem,
-  { goalId: string; contributionId: string },
-  { rejectValue: string }
->(
-  "planning/deleteGoalContribution",
-  async ({ goalId, contributionId }, { rejectWithValue }) => {
-    try {
-      const response = await api.delete<ApiEnvelope<FinancialGoalItem>>(
-        `api/goals/${goalId}/contributions/${contributionId}`,
-      );
-      return response.data.data;
-    } catch (err) {
-      return rejectWithValue(
-        extractApiError(err, "Erro ao excluir movimentação da meta."),
-      );
-    }
-  },
-);
-
 const planningSlice = createSlice({
   name: "planning",
   initialState: initialPlanningState,
   reducers: {
     setPlanningCompetence(state, action: PayloadAction<string>) {
       state.competence = action.payload;
-    },
-    clearSelectedGoal(state) {
-      state.selectedGoal = createEmptyAsync();
     },
     clearPlanningMutationError(state) {
       state.mutationError = null;
@@ -609,7 +340,6 @@ const planningSlice = createSlice({
         ...initialPlanningState,
         competence: getCurrentCompetence(),
       }))
-      // Budgets
       .addCase(fetchMonthlyBudgets.pending, (state) => {
         state.budgets.status = "loading";
         state.budgets.error = null;
@@ -623,7 +353,6 @@ const planningSlice = createSlice({
         state.budgets.error =
           action.payload ?? "Erro ao carregar orçamentos mensais.";
       })
-      // Allocation Rule
       .addCase(fetchAllocationRule.pending, (state) => {
         state.allocationRule.status = "loading";
         state.allocationRule.error = null;
@@ -642,7 +371,6 @@ const planningSlice = createSlice({
         state.allocationRule.status = "succeeded";
         state.mutationStatus = "succeeded";
       })
-      // Allocation Summary
       .addCase(fetchAllocationSummary.pending, (state) => {
         state.allocationSummary.status = "loading";
         state.allocationSummary.error = null;
@@ -657,64 +385,11 @@ const planningSlice = createSlice({
         state.allocationSummary.status = "failed";
         state.allocationSummary.error =
           action.payload ?? "Erro ao carregar resumo 50/30/20.";
-      })
-      // Goals list
-      .addCase(fetchGoals.pending, (state) => {
-        state.goals.status = "loading";
-        state.goals.error = null;
-      })
-      .addCase(fetchGoals.fulfilled, (state, action) => {
-        state.goals.status = "succeeded";
-        state.goals.data = action.payload;
-      })
-      .addCase(fetchGoals.rejected, (state, action) => {
-        state.goals.status = "failed";
-        state.goals.error =
-          action.payload ?? "Erro ao carregar metas financeiras.";
-      })
-      // Goal Detail
-      .addCase(fetchGoalById.pending, (state) => {
-        state.selectedGoal.status = "loading";
-        state.selectedGoal.error = null;
-      })
-      .addCase(fetchGoalById.fulfilled, (state, action) => {
-        state.selectedGoal.status = "succeeded";
-        state.selectedGoal.data = action.payload;
-      })
-      .addCase(fetchGoalById.rejected, (state, action) => {
-        state.selectedGoal.status = "failed";
-        state.selectedGoal.error =
-          action.payload ?? "Erro ao carregar detalhes da meta.";
-      })
-      // Goal mutations that return updated Goal detail
-      .addCase(contributeGoal.fulfilled, (state, action) => {
-        state.selectedGoal.data = action.payload;
-        state.selectedGoal.status = "succeeded";
-        state.mutationStatus = "succeeded";
-      })
-      .addCase(withdrawGoal.fulfilled, (state, action) => {
-        state.selectedGoal.data = action.payload;
-        state.selectedGoal.status = "succeeded";
-        state.mutationStatus = "succeeded";
-      })
-      .addCase(deleteGoalContribution.fulfilled, (state, action) => {
-        state.selectedGoal.data = action.payload;
-        state.selectedGoal.status = "succeeded";
-        state.mutationStatus = "succeeded";
-      })
-      .addCase(deleteGoal.fulfilled, (state, action) => {
-        if (state.selectedGoal.data?.id === action.payload) {
-          state.selectedGoal = createEmptyAsync();
-        }
-        state.mutationStatus = "succeeded";
       });
   },
 });
 
-export const {
-  setPlanningCompetence,
-  clearSelectedGoal,
-  clearPlanningMutationError,
-} = planningSlice.actions;
+export const { setPlanningCompetence, clearPlanningMutationError } =
+  planningSlice.actions;
 
 export default planningSlice.reducer;

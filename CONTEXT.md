@@ -48,7 +48,7 @@ src/
 │   ├── Cards/                    # CardFormPanel, CreditCardGrid, InvoiceDetailPanel, styles
 │   ├── Wallets/                  # WalletFormPanel, WalletTransferPanel, WalletAdjustPanel, WalletReservesSection, WalletsSummaryBar, WalletCardGrid, constants, styles
 │   ├── Reports/                  # NetWorthTab, CashFlowForecastTab, HealthComparativeTab, CalendarTab, styles
-│   ├── Planning/                 # BudgetsTab, BudgetFormPanel, AllocationTab, AllocationRuleFormPanel, GoalsTab, GoalFormPanel, GoalDetailPanel, constants, styles
+│   ├── Planning/                 # BudgetsTab, BudgetFormPanel, AllocationTab, AllocationRuleFormPanel, constants, styles
 │   ├── Tabela/                   # TransacaoTabela, CategoriaTabela, TransactionRowActions, RefundTransactionModal, TopoTabela, RodapeTabelas
 │   ├── Transacoes/               # RecurrencesTab, InstallmentsTab, Phase0Styles
 │   ├── ThemeCustomizer/          # Paletas de tema + modo claro/escuro
@@ -78,5 +78,5 @@ src/
 ## 5. Pontos de Atenção
 
 - **Contratos híbridos:** `POST api/transacoes/novo` envia `CreateTransactionRequest` (inglês), enquanto `GET`/`PUT api/transacoes/*` retornam/recebem `TransacaoDTO` (português + campos aditivos da Fase 0/1). A unificação completa ocorrerá na Fase 5.
-- **Rotas ativas:** `/planejamento` (Fase 4: Orçamentos, Equilíbrio 50/30/20 e Metas Inteligentes) e `/relatorios` (Fase 3: Patrimônio, Fluxo Projetado, Saúde/DRE e Calendário) ativos.
+- **Rotas ativas:** `/planejamento` (Fase 4: Orçamentos e Equilíbrio 50/30/20) e `/relatorios` (Fase 3: Patrimônio, Fluxo Projetado, Saúde/DRE e Calendário) ativos.
 - **Fluxo Git:** `branch -> PR -> preview -> PR -> main` ([`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)).

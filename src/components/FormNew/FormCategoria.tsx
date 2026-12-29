@@ -44,6 +44,9 @@ const FormCategoria = () => {
     watch,
   } = useForm({
     resolver: yupResolver(categoriaSchema),
+    defaultValues: {
+      allocationBucket: AllocationBucket.Essential,
+    },
   });
 
   const { icone, buscarIcones, cores, buscarCores, criarCategoria } =

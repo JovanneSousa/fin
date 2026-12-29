@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPenToSquare,
@@ -24,11 +25,7 @@ import {
   ALLOCATION_BUCKET_TONES,
   type ToneVariant,
 } from "./constants";
-import {
-  AllocationBucket,
-  upsertAllocationRule,
-} from "../../Store/reducers/planning";
-import { updateCategoria } from "../../Store/reducers/categories";
+import { upsertAllocationRule } from "../../Store/reducers/planning";
 import * as S from "./styles";
 
 const BUCKET_STATUS_META: Record<string, { label: string; tone: ToneVariant }> = {
@@ -44,14 +41,12 @@ const AllocationTab = () => {
     allocationSummary,
     loadAllocationSummary,
     saveAllocationRule,
-    classifyCategoryBucket,
   } = usePlanning();
   const { formatMoney, hideValues } = usePrivacy();
   const { showSuccess, showError } = useToast();
 
   const [ruleFormOpen, setRuleFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [classifyingId, setClassifyingId] = useState<string | null>(null);
 
   useEffect(() => {
     void loadAllocationSummary(competence);
@@ -78,24 +73,6 @@ const AllocationTab = () => {
       }
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleClassifyInline = async (categoryId: string, rawValue: string) => {
-    const bucket = rawValue === "" ? null : Number(rawValue);
-    if (bucket === null) return;
-    setClassifyingId(categoryId);
-    try {
-      const res = await classifyCategoryBucket(categoryId, bucket, competence);
-      if (updateCategoria.fulfilled.match(res)) {
-        showSuccess("Categoria classificada na regra 50/30/20.");
-      } else {
-        showError(
-          (res.payload as string) || "Erro ao classificar categoria.",
-        );
-      }
-    } finally {
-      setClassifyingId(null);
     }
   };
 
@@ -290,48 +267,19 @@ const AllocationTab = () => {
       </S.SurfaceCard>
 
       {data.unclassifiedCategories.length > 0 && (
-        <S.SurfaceCard>
-          <S.CardHeader>
-            <div>
-              <S.CardTitle>Gastos sem balde definido</S.CardTitle>
-              <S.MutedText>
-                Total não classificado:{" "}
-                <S.TabularValue $tone="warning">
-                  {formatMoney(data.unclassifiedAmount)}
-                </S.TabularValue>{" "}
-                ({data.unclassifiedPercentOfIncome.toFixed(1)}% da base)
-              </S.MutedText>
-            </div>
-          </S.CardHeader>
-
-          {data.unclassifiedCategories.map((item) => (
-            <S.UnclassifiedRow key={item.categoryId}>
-              <div>
-                <strong>{item.categoryName}</strong>
-                <div>
-                  <S.MutedText>
-                    Gasto no mês:{" "}
-                    <S.TabularValue>{formatMoney(item.amount)}</S.TabularValue>
-                  </S.MutedText>
-                </div>
-              </div>
-
-              <select
-                aria-label={`Classificar balde da categoria ${item.categoryName}`}
-                defaultValue=""
-                disabled={classifyingId === item.categoryId}
-                onChange={(e) =>
-                  void handleClassifyInline(item.categoryId, e.target.value)
-                }
-              >
-                <option value="">Classificar agora...</option>
-                <option value={AllocationBucket.Essential}>Essenciais</option>
-                <option value={AllocationBucket.Want}>Desejos</option>
-                <option value={AllocationBucket.Savings}>Poupança</option>
-              </select>
-            </S.UnclassifiedRow>
-          ))}
-        </S.SurfaceCard>
+        <S.Banner $tone="warning">
+          <span>
+            Existem <strong>{data.unclassifiedCategories.length}</strong>{" "}
+            categoria(s) sem classificação somando{" "}
+            <S.TabularValue $tone="warning">
+              {formatMoney(data.unclassifiedAmount)}
+            </S.TabularValue>{" "}
+            ({data.unclassifiedPercentOfIncome.toFixed(1)}% da base).
+          </span>
+          <S.InlineLink as={Link} to="/categorias">
+            Classificar em Categorias
+          </S.InlineLink>
+        </S.Banner>
       )}
     </>
   );

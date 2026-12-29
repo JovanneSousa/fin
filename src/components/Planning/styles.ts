@@ -556,26 +556,27 @@ export const ChartWrapper = styled.div`
   height: 260px;
 `;
 
-export const UnclassifiedRow = styled.div`
-  display: flex;
+export const InlineLink = styled.a`
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: var(--space-3);
-  border: 1px solid var(--border-subtle);
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid currentColor;
   border-radius: var(--radius-md);
-  background: var(--bg-elevated);
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 
-  select {
-    min-height: 38px;
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    font-size: var(--fs-md);
-    font-family: inherit;
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
   }
 `;
 

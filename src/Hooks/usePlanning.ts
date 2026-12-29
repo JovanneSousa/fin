@@ -16,8 +16,6 @@ import {
   type UpdateCategoryBudgetPayload,
   type UpsertAllocationRulePayload,
 } from "../Store/reducers/planning";
-import { getCategories, updateCategoria } from "../Store/reducers/categories";
-import type { CategoriaFormData } from "../validations/categoriaSchema";
 
 export default function usePlanning() {
   const dispatch = useDispatch<AppDispatch>();
@@ -104,32 +102,6 @@ export default function usePlanning() {
     [dispatch],
   );
 
-  const classifyCategoryBucket = useCallback(
-    async (
-      categoryId: string,
-      bucket: number | null,
-      competence: string,
-    ) => {
-      const payload = {
-        allocationBucket: bucket,
-        clearAllocationBucket: bucket === null,
-      } as unknown as CategoriaFormData;
-
-      const res = await dispatch(
-        updateCategoria({ categoria: payload, id: categoryId }),
-      );
-      if (updateCategoria.fulfilled.match(res)) {
-        await Promise.all([
-          dispatch(getCategories()),
-          dispatch(fetchAllocationSummary(competence)),
-          dispatch(fetchMonthlyBudgets(competence)),
-        ]);
-      }
-      return res;
-    },
-    [dispatch],
-  );
-
   return {
     ...state,
     changeCompetence,
@@ -141,6 +113,5 @@ export default function usePlanning() {
     loadAllocationRule,
     loadAllocationSummary,
     saveAllocationRule,
-    classifyCategoryBucket,
   };
 }

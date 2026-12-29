@@ -9,6 +9,7 @@ import {
   faEllipsis,
   faEye,
   faEyeSlash,
+  faBullseye,
 } from "@fortawesome/free-solid-svg-icons";
 import * as S from "./styles";
 import { useEffect, useRef, useState } from "react";
@@ -33,6 +34,7 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
     activeTab === Tabs.CARTEIRAS ||
     activeTab === Tabs.DIVIDAS ||
     activeTab === Tabs.CATEGORIAS ||
+    activeTab === Tabs.PLANEJAMENTO ||
     activeTab === Tabs.RELATORIOS;
 
   useEffect(() => {
@@ -210,6 +212,14 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
                 </NavLink>
                 <NavLink
                   role="menuitem"
+                  to="/planejamento"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <FontAwesomeIcon icon={faBullseye} aria-hidden="true" />
+                  Planejamento
+                </NavLink>
+                <NavLink
+                  role="menuitem"
                   to="/relatorios"
                   onClick={() => setMoreOpen(false)}
                 >
@@ -250,6 +260,26 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
               />
               {(isOpen || isMobile) && (
                 <span className="nav-label">Categorias</span>
+              )}
+            </S.StyledLink>
+          </li>
+          )}
+
+          {!isMobile && (
+          <li className={activeTab === Tabs.PLANEJAMENTO ? "is-active" : ""}>
+            <S.StyledLink
+              isOpen={isOpen}
+              to="/planejamento"
+              aria-current={activeTab === Tabs.PLANEJAMENTO ? "page" : undefined}
+            >
+              <S.StyledIcon
+                padding="default"
+                size="lg"
+                icon={faBullseye}
+                aria-hidden="true"
+              />
+              {(isOpen || isMobile) && (
+                <span className="nav-label">Planejamento</span>
               )}
             </S.StyledLink>
           </li>

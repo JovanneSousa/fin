@@ -12,6 +12,7 @@ const CardsPage = lazy(() => import("../pages/CardsPage"));
 const WalletsPage = lazy(() => import("../pages/WalletsPage"));
 const CategoriaPage = lazy(() => import("../pages/CategoriaPage"));
 const ReportsPage = lazy(() => import("../pages/ReportsPage"));
+const PlanningPage = lazy(() => import("../pages/PlanningPage"));
 
 const Rotas = () => {
   return (
@@ -27,6 +28,7 @@ const Rotas = () => {
             <Route path="/carteiras" element={<WalletsPage />} />
             <Route path="/cartoes" element={<CardsPage />} />
             <Route path="/categorias" element={<CategoriaPage />} />
+            <Route path="/planejamento" element={<PlanningPage />} />
             <Route path="/relatorios" element={<ReportsPage />} />
           </Route>
         </Route>

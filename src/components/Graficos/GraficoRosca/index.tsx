@@ -7,7 +7,9 @@ import useIsMobile from "../../../Hooks/useIsMobile";
 import { ContainerCor, GraficoRoscaContainer } from "./styles";
 import { ChartStateBox } from "../styles";
 import Button from "../../Button";
-import Loader from "../../Loader";
+import SkeletonCustom from "../../SkeletonCustom";
+import { TransactionType } from "../../../Utils/Enums/Transacao";
+import { groupTransactionsByCategory } from "../../../Utils/transactionTotals";
 
 type TipoGrafico = "receita" | "despesa";
 
@@ -27,46 +29,20 @@ const GraficoRosca = () => {
   const { abreModal } = useFormNew();
   const isMobile = useIsMobile();
 
-  const tipo = typeCategoria === "receita" ? 0 : 1;
+  const tipo =
+    typeCategoria === "receita"
+      ? TransactionType.Renda
+      : TransactionType.Despesa;
 
   const titulo = {
     despesa: "Gastos por categoria",
     receita: "Ganhos por categoria",
   };
 
-  const data = useMemo(() => {
-    const transacoesFiltradasPorTipo = itemsFiltrados.filter(
-      (t) => t.type === tipo,
-    );
-
-    const mapa = new Map<string, { value: number; color: string }>();
-    transacoesFiltradasPorTipo.forEach((t) => {
-      const nomeCategoria = t.categoria?.name || "Sem categoria";
-      const cor = t.categoria?.cor.url || "var(--text-muted)";
-
-      const atual = mapa.get(nomeCategoria);
-
-      if (atual) {
-        mapa.set(nomeCategoria, {
-          value: atual.value + t.valor,
-          color: atual.color ?? cor,
-        });
-      } else {
-        mapa.set(nomeCategoria, {
-          value: t.valor,
-          color: cor,
-        });
-      }
-    });
-
-    return Array.from(mapa.entries())
-      .sort((a, b) => b[1].value - a[1].value)
-      .map(([name, { value, color }]) => ({
-        name,
-        value,
-        color,
-      }));
-  }, [itemsFiltrados, tipo]);
+  const data = useMemo(
+    () => groupTransactionsByCategory(itemsFiltrados, tipo),
+    [itemsFiltrados, tipo],
+  );
 
   const isLoading = statusPeriodo === "loading";
   const isError = statusPeriodo === "failed";
@@ -84,7 +60,7 @@ const GraficoRosca = () => {
         >
           <Button
             className="toggle-btn"
-            variant={typeCategoria === "despesa" ? "danger" : "secondary"}
+            variant={typeCategoria === "despesa" ? "danger" : "ghost"}
             padding="small"
             aria-pressed={typeCategoria === "despesa"}
             onClick={() => setTypeCategoria("despesa")}
@@ -93,7 +69,7 @@ const GraficoRosca = () => {
           </Button>
           <Button
             className="toggle-btn"
-            variant={typeCategoria === "receita" ? "primary" : "secondary"}
+            variant={typeCategoria === "receita" ? "primary" : "ghost"}
             padding="small"
             aria-pressed={typeCategoria === "receita"}
             onClick={() => setTypeCategoria("receita")}
@@ -104,7 +80,9 @@ const GraficoRosca = () => {
       </div>
 
       <div className="infos-container">
-        {isLoading && <Loader legenda={false} />}
+        {isLoading && (
+          <SkeletonCustom altura={isMobile ? "150px" : "200px"} largura="100%" />
+        )}
 
         {isError && (
           <ChartStateBox role="alert">

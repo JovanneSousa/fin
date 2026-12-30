@@ -14,10 +14,11 @@ import { GraficoLinhaContainer } from "./styles";
 import { ChartStateBox } from "../styles";
 import useTransactions from "../../../Hooks/useTransactions";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
-import Loader from "../../Loader";
+import SkeletonCustom from "../../SkeletonCustom";
 import Button from "../../Button";
 import useIsMobile from "../../../Hooks/useIsMobile";
 import { usePrivacy } from "../../../contexts/Privacy/usePrivacy";
+import { formatCompactCurrencyTick } from "../../../Utils/transactionTotals";
 
 const GraficoLinha = () => {
   const { formatMoney, hideValues } = usePrivacy();
@@ -66,7 +67,9 @@ const GraficoLinha = () => {
       </div>
 
       <div className="infos-container">
-        {isLoading && <Loader />}
+        {isLoading && (
+          <SkeletonCustom altura={isMobile ? "240px" : "320px"} largura="100%" />
+        )}
 
         {isError && (
           <ChartStateBox role="alert">
@@ -121,12 +124,14 @@ const GraficoLinha = () => {
                   dataKey="mes"
                 />
                 <YAxis
-                  width={isMobile ? 64 : 84}
+                  width={isMobile ? 64 : 74}
                   tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(value) =>
-                    hideValues ? "R$ •••" : formatMoney(Number(value))
+                    hideValues
+                      ? "R$ •••"
+                      : formatCompactCurrencyTick(Number(value))
                   }
                 />
                 <Tooltip

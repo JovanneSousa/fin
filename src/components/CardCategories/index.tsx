@@ -7,11 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { CardIconBadge, CardStyled } from "./styles";
 import { tiposCard } from "../../Utils";
-import {
-  TransactionNature,
-  TransactionStatus,
-  TransactionType,
-} from "../../Utils/Enums/Transacao";
+import { computePeriodTotals } from "../../Utils/transactionTotals";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { cardConfig } from "./CardConfig";
 import useTransactions from "../../Hooks/useTransactions";
@@ -28,10 +24,12 @@ const CardCategories = ({ type }: CardProps) => {
     itemsPeriodo: {
       itemsFiltrados: items,
       statusPeriodo,
+      errorPeriodo,
       startDate,
       endDate,
     },
     itemsPeriodoComparativo: { itemsComparativo, statusComparativo },
+    mesSelecionado,
     saldoTotal,
     balanceSummary,
     statusSaldoTotal,
@@ -46,29 +44,10 @@ const CardCategories = ({ type }: CardProps) => {
   }, [type, statusSaldoTotal, buscaSaldoTotal]);
 
   const valorTotal = useMemo(() => {
-    let receita = 0;
-    let despesa = 0;
-
-    for (const item of items) {
-      if (item.status === TransactionStatus.Cancelled) continue;
-      if (
-        item.nature === TransactionNature.Transfer ||
-        item.nature === TransactionNature.InvoiceSettlement
-      ) {
-        continue;
-      }
-      if (item.nature === TransactionNature.Refund) {
-        despesa -= item.valor;
-        continue;
-      }
-      if (item.type === TransactionType.Renda) receita += item.valor;
-      if (item.type === TransactionType.Despesa) despesa += item.valor;
-    }
-
     if (type === tiposCard.saldoAtual) return saldoTotal ?? 0;
-    if (type === tiposCard.balanco) return receita - despesa;
-
-    return type === 0 ? receita : despesa;
+    const totals = computePeriodTotals(items);
+    if (type === tiposCard.balanco) return totals.balanco;
+    return type === tiposCard.receita ? totals.receita : totals.despesa;
   }, [items, type, saldoTotal]);
 
   const variacaoMensal = useMemo(() => {
@@ -80,11 +59,25 @@ const CardCategories = ({ type }: CardProps) => {
       return null;
     }
 
-    const ordered = [...itemsComparativo].sort(
-      (a, b) => new Date(a.mes).getTime() - new Date(b.mes).getTime(),
+    const targetYear = mesSelecionado.getFullYear();
+    const targetMonth = mesSelecionado.getMonth();
+    const prevDate = new Date(targetYear, targetMonth - 1, 1);
+    const prevYear = prevDate.getFullYear();
+    const prevMonth = prevDate.getMonth();
+
+    const matchesYearMonth = (iso: string, year: number, month: number) => {
+      const d = new Date(iso);
+      return d.getUTCFullYear() === year && d.getUTCMonth() === month;
+    };
+
+    const atual = itemsComparativo.find((m) =>
+      matchesYearMonth(m.mes, targetYear, targetMonth),
     );
-    const anterior = ordered[ordered.length - 2];
-    const atual = ordered[ordered.length - 1];
+    const anterior = itemsComparativo.find((m) =>
+      matchesYearMonth(m.mes, prevYear, prevMonth),
+    );
+
+    if (!atual || !anterior) return null;
 
     const getVal = (m: typeof atual) => {
       if (type === tiposCard.receita) return m.receita;
@@ -106,7 +99,7 @@ const CardCategories = ({ type }: CardProps) => {
       up,
       isPositive,
     };
-  }, [itemsComparativo, statusComparativo, type]);
+  }, [itemsComparativo, statusComparativo, type, mesSelecionado]);
 
   const config = cardConfig[type as keyof typeof cardConfig];
 
@@ -171,7 +164,9 @@ const CardCategories = ({ type }: CardProps) => {
             <p className="card-title">{config.title}</p>
             <span className="card-scope">{config.scopeLabel}</span>
           </div>
-          <p className="error-text">Erro ao carregar</p>
+          <p className="error-text">
+            {(!isSaldoCard && errorPeriodo) || "Erro ao carregar"}
+          </p>
           <Button
             className="retry-btn"
             variant="ghost"

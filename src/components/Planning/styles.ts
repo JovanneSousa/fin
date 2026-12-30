@@ -140,15 +140,9 @@ export const TabsBar = styled.div`
   overflow-x: auto;
 
   @media (max-width: 768px) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    overflow-x: visible;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
   }
 `;
 
@@ -184,10 +178,7 @@ export const TabButton = styled.button<{ $active: boolean }>`
 
   @media (max-width: 768px) {
     min-height: 36px;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    font-size: var(--fs-xs);
-    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
   }
 `;
 

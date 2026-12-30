@@ -201,7 +201,7 @@ export const ArchiveModalBody = styled.div`
 export const TopBar = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--space-3);
 `;
@@ -211,6 +211,17 @@ export const TopActions = styled.div`
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
+
+  @media (max-width: 640px) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    width: 100%;
+
+    > button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 `;
 
 export const SectionTitle = styled.h2`

@@ -13,7 +13,7 @@ export const despesaSchema = baseTransacaoSchema.shape({
       is: true,
       then: (schema) =>
         schema
-          .required("Valor é obrigatório")
+          .required("Informe a quantidade de parcelas")
           .positive("O número de parcelas deve ser positivo")
           .min(2, "O número de parcelas deve ser no mínimo dois"),
       otherwise: (schema) => schema.optional(),

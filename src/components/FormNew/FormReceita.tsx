@@ -72,7 +72,7 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       showSuccess("Receita registrada com sucesso.");
       reset({
         description: "",
-        amount: undefined as unknown as number,
+        amount: "" as unknown as number,
         categoryId: "",
         transactionDate: obterDataHojeLocal(),
         isRecurring: false,

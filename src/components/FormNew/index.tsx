@@ -74,9 +74,12 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
   const tipoMensagem: FeedbackMessageType | undefined =
     errorStatus?.typeMessage ?? successStatus?.typeMessage;
 
-  // Despesa e Receita já exibem feedback padronizado via Toast (sucesso) + erro inline no formulário,
+  // Despesa, Receita e EditTransaction já exibem feedback padronizado via Toast (sucesso) + erro inline no formulário,
   // evitando duplicação de avisos no topo do modal.
-  const usesOwnFeedback = typeForm === "despesa" || typeForm === "receita";
+  const usesOwnFeedback =
+    typeForm === "despesa" ||
+    typeForm === "receita" ||
+    typeForm === "editTransacao";
 
   return (
     <NewSection>

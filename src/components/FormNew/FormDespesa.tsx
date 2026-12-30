@@ -55,9 +55,9 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
   const resetFormState = () => {
     reset({
       description: "",
-      amount: undefined,
+      amount: "" as unknown as number,
       categoryId: "",
-      parcelas: undefined,
+      parcelas: "" as unknown as number,
       transactionDate: obterDataHojeLocal(),
       isRecurring: false,
     });
@@ -220,10 +220,11 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
         <div className="input-wrapper">
           <label htmlFor="parc">Quantidade de parcelas</label>
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             id="parc"
-            min={2}
-            max={120}
+            aria-invalid={Boolean(errors.parcelas)}
+            disabled={submitting}
             {...register("parcelas")}
           />
           <span>{errors.parcelas?.message}</span>

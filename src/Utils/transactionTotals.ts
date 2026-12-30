@@ -42,11 +42,11 @@ export function computePeriodTotals(items: Transacao[]): PeriodTotals {
   };
 }
 
-export interface CategoryChartDatum {
+export type CategoryChartDatum = {
   name: string;
   value: number;
   color: string;
-}
+};
 
 export function groupTransactionsByCategory(
   items: Transacao[],

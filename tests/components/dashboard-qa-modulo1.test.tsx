@@ -18,8 +18,6 @@ import {
 } from "../../src/Utils/Enums/Transacao";
 import type { Transacao } from "../../src/Store/reducers/transactions";
 
-const API_URL = "http://localhost:5222";
-
 describe("Módulo 1 (Dashboard) — Cálculos, Erros 500 e Preservação de Campos", () => {
   it("computePeriodTotals e groupTransactionsByCategory ignoram transferências, faturas e canceladas e abatem estornos", () => {
     const items = [
@@ -108,13 +106,13 @@ describe("Módulo 1 (Dashboard) — Cálculos, Erros 500 e Preservação de Camp
 
   it("ExecutiveSummaryStrip exibe estado de erro com Tentar novamente quando os 3 endpoints retornam 500", async () => {
     server.use(
-      http.get(`${API_URL}/api/reports/net-worth`, () =>
+      http.get("*/api/reports/net-worth", () =>
         HttpResponse.json({ success: false, errors: ["Erro 500"] }, { status: 500 }),
       ),
-      http.get(`${API_URL}/api/reports/financial-health`, () =>
+      http.get("*/api/reports/financial-health", () =>
         HttpResponse.json({ success: false, errors: ["Erro 500"] }, { status: 500 }),
       ),
-      http.get(`${API_URL}/api/reports/cash-flow-forecast`, () =>
+      http.get("*/api/reports/cash-flow-forecast", () =>
         HttpResponse.json({ success: false, errors: ["Erro 500"] }, { status: 500 }),
       ),
     );
@@ -132,7 +130,7 @@ describe("Módulo 1 (Dashboard) — Cálculos, Erros 500 e Preservação de Camp
   it("FormReceita preserva valores digitados e exibe erro quando POST /api/transacoes retorna 500, e limpa ao ter sucesso", async () => {
     const user = userEvent.setup();
     server.use(
-      http.post(`${API_URL}/api/transacoes`, () =>
+      http.post("*/api/transacoes/novo", () =>
         HttpResponse.json(
           { success: false, errors: ["Falha simulada no servidor"] },
           { status: 500 },

@@ -54,6 +54,10 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
 
   const resetFormState = () => {
     reset({
+      description: "",
+      amount: undefined,
+      categoryId: "",
+      parcelas: undefined,
       transactionDate: obterDataHojeLocal(),
       isRecurring: false,
     });

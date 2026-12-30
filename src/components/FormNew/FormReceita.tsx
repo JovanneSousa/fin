@@ -70,7 +70,13 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       await criaTransacao(payload);
       void refreshWallets();
       showSuccess("Receita registrada com sucesso.");
-      reset({ transactionDate: obterDataHojeLocal(), isRecurring: false });
+      reset({
+        description: "",
+        amount: undefined as unknown as number,
+        categoryId: "",
+        transactionDate: obterDataHojeLocal(),
+        isRecurring: false,
+      });
       setIsRecurringMode(false);
       setValue("transactionDate", obterDataHojeLocal());
     } catch (err) {

@@ -124,6 +124,8 @@ export interface AllocationSummaryResponse {
   buckets: AllocationBucketSummary[];
   unclassifiedAmount: number;
   unclassifiedPercentOfIncome: number;
+  unallocatedAmount?: number;
+  unallocatedPercentOfIncome?: number;
   unclassifiedCategories: UnclassifiedCategoryExpense[];
 }
 

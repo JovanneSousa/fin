@@ -143,6 +143,15 @@ const AllocationTab = () => {
           <S.MutedText>
             Base: <S.TabularValue>{formatMoney(data.incomeBase)}</S.TabularValue>{" "}
             · {incomeSourceLabel}
+            {(data.unallocatedAmount ?? 0) > 0 && (
+              <>
+                {" "}
+                · Livre:{" "}
+                <S.TabularValue>
+                  {formatMoney(data.unallocatedAmount ?? 0)}
+                </S.TabularValue>
+              </>
+            )}
           </S.MutedText>
         </div>
 

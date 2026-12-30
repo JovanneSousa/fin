@@ -6,7 +6,6 @@ import {
   faPenToSquare,
   faPlus,
   faRotateRight,
-  faSpinner,
   faTrashCan,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
@@ -15,8 +14,11 @@ import useCategory from "../../Hooks/useCategory";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { useToast } from "../../contexts/Toast/useToast";
 import SkeletonCustom from "../SkeletonCustom";
-import Modal from "../ModalContainer";
 import BudgetFormPanel from "./BudgetFormPanel";
+import {
+  CopyPreviousBudgetModal,
+  DeleteBudgetModal,
+} from "./BudgetConfirmModals";
 import LoadingLocker from "./LoadingLocker";
 import PlanningMetricCard from "./PlanningMetricCard";
 import {
@@ -24,13 +26,7 @@ import {
   ALLOCATION_BUCKET_TONES,
   BUDGET_STATUS_META,
 } from "./constants";
-import {
-  copyPreviousBudgets,
-  createCategoryBudget,
-  deleteCategoryBudget,
-  updateCategoryBudget,
-  type CategoryBudgetItem,
-} from "../../Store/reducers/planning";
+import type { CategoryBudgetItem } from "../../Store/reducers/planning";
 import * as S from "./styles";
 
 const BudgetsTab = () => {
@@ -108,14 +104,13 @@ const BudgetsTab = () => {
           },
           competence,
         );
-        if (updateCategoryBudget.fulfilled.match(res)) {
+        if (res.ok) {
           showSuccess("Orçamento atualizado.");
           setFormOpen(false);
           setEditingBudget(null);
         } else {
-          const msg = (res.payload as string) || "Erro ao atualizar orçamento.";
-          setFormError(msg);
-          showError(msg);
+          setFormError(res.error);
+          showError(res.error);
         }
       } else {
         const res = await addBudget({
@@ -124,13 +119,12 @@ const BudgetsTab = () => {
           plannedAmount: form.plannedAmount,
           warningThresholdPercent: form.warningThresholdPercent,
         });
-        if (createCategoryBudget.fulfilled.match(res)) {
+        if (res.ok) {
           showSuccess("Orçamento criado.");
           setFormOpen(false);
         } else {
-          const msg = (res.payload as string) || "Erro ao criar orçamento.";
-          setFormError(msg);
-          showError(msg);
+          setFormError(res.error);
+          showError(res.error);
         }
       }
     } finally {
@@ -146,18 +140,16 @@ const BudgetsTab = () => {
         targetCompetence: competence,
         overwrite,
       });
-      if (copyPreviousBudgets.fulfilled.match(res)) {
-        const { copiedCount, overwrittenCount, skippedCount } = res.payload;
+      if (res.ok) {
+        const { copiedCount, overwrittenCount, skippedCount } = res.data;
         showSuccess(
           `${copiedCount} criado(s), ${overwrittenCount} atualizado(s), ${skippedCount} mantido(s).`,
         );
         setCopyModalOpen(false);
         setOverwriteCopy(false);
       } else {
-        const msg =
-          (res.payload as string) || "Não foi possível copiar o mês anterior.";
-        setActionError(msg);
-        showError(msg);
+        setActionError(res.error);
+        showError(res.error);
       }
     } finally {
       setBusyLabel(null);
@@ -170,13 +162,12 @@ const BudgetsTab = () => {
     setActionError(null);
     try {
       const res = await removeBudget(budgetToDelete.id, competence);
-      if (deleteCategoryBudget.fulfilled.match(res)) {
+      if (res.ok) {
         showSuccess("Orçamento excluído.");
         setBudgetToDelete(null);
       } else {
-        const msg = (res.payload as string) || "Erro ao excluir orçamento.";
-        setActionError(msg);
-        showError(msg);
+        setActionError(res.error);
+        showError(res.error);
       }
     } finally {
       setBusyLabel(null);
@@ -427,90 +418,25 @@ const BudgetsTab = () => {
         </S.CardsGrid>
       )}
 
-      <Modal
+      <CopyPreviousBudgetModal
         isOpen={copyModalOpen}
+        competence={competence}
+        overwrite={overwriteCopy}
+        isBusy={isBusy}
+        onChangeOverwrite={setOverwriteCopy}
         onClose={() => {
-          if (!isBusy) {
-            setCopyModalOpen(false);
-            setOverwriteCopy(false);
-          }
+          setCopyModalOpen(false);
+          setOverwriteCopy(false);
         }}
-        title="Copiar mês anterior"
-        maxWidth="440px"
-      >
-        <S.ModalConfirmBody>
-          <p>
-            Copiar os orçamentos da competência anterior para{" "}
-            <strong>{competence}</strong>?
-          </p>
-          <S.CheckboxLabel>
-            <input
-              type="checkbox"
-              checked={overwriteCopy}
-              disabled={isBusy}
-              onChange={(e) => setOverwriteCopy(e.target.checked)}
-            />
-            Sobrescrever orçamentos existentes
-          </S.CheckboxLabel>
-          <S.ModalFooterActions>
-            <S.SecondaryButton
-              type="button"
-              disabled={isBusy}
-              onClick={() => {
-                setCopyModalOpen(false);
-                setOverwriteCopy(false);
-              }}
-            >
-              Cancelar
-            </S.SecondaryButton>
-            <S.PrimaryButton
-              type="button"
-              disabled={isBusy}
-              onClick={() => void handleCopyPrevious(overwriteCopy)}
-            >
-              {isBusy && (
-                <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
-              )}
-              Confirmar
-            </S.PrimaryButton>
-          </S.ModalFooterActions>
-        </S.ModalConfirmBody>
-      </Modal>
+        onConfirm={() => void handleCopyPrevious(overwriteCopy)}
+      />
 
-      <Modal
-        isOpen={budgetToDelete !== null}
-        onClose={() => {
-          if (!isBusy) setBudgetToDelete(null);
-        }}
-        title="Excluir orçamento"
-        maxWidth="420px"
-      >
-        <S.ModalConfirmBody>
-          <p>
-            Excluir o orçamento de{" "}
-            <strong>{budgetToDelete?.categoryName}</strong>?
-          </p>
-          <S.ModalFooterActions>
-            <S.SecondaryButton
-              type="button"
-              disabled={isBusy}
-              onClick={() => setBudgetToDelete(null)}
-            >
-              Cancelar
-            </S.SecondaryButton>
-            <S.DangerButton
-              type="button"
-              disabled={isBusy}
-              onClick={() => void handleConfirmDelete()}
-            >
-              {isBusy && (
-                <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
-              )}
-              Excluir
-            </S.DangerButton>
-          </S.ModalFooterActions>
-        </S.ModalConfirmBody>
-      </Modal>
+      <DeleteBudgetModal
+        budget={budgetToDelete}
+        isBusy={isBusy}
+        onClose={() => setBudgetToDelete(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </S.LockerRegion>
   );
 };

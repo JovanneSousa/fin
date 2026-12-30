@@ -28,7 +28,6 @@ import {
   ALLOCATION_BUCKET_TONES,
   type ToneVariant,
 } from "./constants";
-import { upsertAllocationRule } from "../../Store/reducers/planning";
 import * as S from "./styles";
 
 const BUCKET_STATUS_META: Record<string, { label: string; tone: ToneVariant }> = {
@@ -79,14 +78,12 @@ const AllocationTab = () => {
     setRuleError(null);
     try {
       const res = await saveAllocationRule(payload, competence);
-      if (upsertAllocationRule.fulfilled.match(res)) {
+      if (res.ok) {
         showSuccess("Regra atualizada.");
         setRuleFormOpen(false);
       } else {
-        const msg =
-          (res.payload as string) || "Erro ao salvar regra de alocação.";
-        setRuleError(msg);
-        showError(msg);
+        setRuleError(res.error);
+        showError(res.error);
       }
     } finally {
       setSubmitting(false);

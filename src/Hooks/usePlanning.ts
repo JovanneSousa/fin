@@ -11,11 +11,18 @@ import {
   setPlanningCompetence,
   updateCategoryBudget,
   upsertAllocationRule,
+  type AllocationRuleData,
+  type CategoryBudgetItem,
   type CopyPreviousBudgetsPayload,
+  type CopyPreviousBudgetsResponse,
   type CreateCategoryBudgetPayload,
   type UpdateCategoryBudgetPayload,
   type UpsertAllocationRulePayload,
 } from "../Store/reducers/planning";
+
+export type PlanningMutationResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
 
 export default function usePlanning() {
   const dispatch = useDispatch<AppDispatch>();
@@ -34,12 +41,18 @@ export default function usePlanning() {
   );
 
   const addBudget = useCallback(
-    async (payload: CreateCategoryBudgetPayload) => {
+    async (
+      payload: CreateCategoryBudgetPayload,
+    ): Promise<PlanningMutationResult<CategoryBudgetItem>> => {
       const res = await dispatch(createCategoryBudget(payload));
       if (createCategoryBudget.fulfilled.match(res)) {
         await dispatch(fetchMonthlyBudgets(payload.competence));
+        return { ok: true, data: res.payload };
       }
-      return res;
+      return {
+        ok: false,
+        error: res.payload ?? "Erro ao criar orçamento.",
+      };
     },
     [dispatch],
   );
@@ -49,34 +62,53 @@ export default function usePlanning() {
       id: string,
       payload: UpdateCategoryBudgetPayload,
       competence: string,
-    ) => {
+    ): Promise<PlanningMutationResult<CategoryBudgetItem>> => {
       const res = await dispatch(updateCategoryBudget({ id, payload }));
       if (updateCategoryBudget.fulfilled.match(res)) {
         await dispatch(fetchMonthlyBudgets(competence));
+        return { ok: true, data: res.payload };
       }
-      return res;
+      return {
+        ok: false,
+        error: res.payload ?? "Erro ao atualizar orçamento.",
+      };
     },
     [dispatch],
   );
 
   const removeBudget = useCallback(
-    async (id: string, competence: string) => {
+    async (
+      id: string,
+      competence: string,
+    ): Promise<PlanningMutationResult<string>> => {
       const res = await dispatch(deleteCategoryBudget(id));
       if (deleteCategoryBudget.fulfilled.match(res)) {
         await dispatch(fetchMonthlyBudgets(competence));
+        return { ok: true, data: res.payload };
       }
-      return res;
+      return {
+        ok: false,
+        error: res.payload ?? "Erro ao excluir orçamento.",
+      };
     },
     [dispatch],
   );
 
   const copyBudgetsFromPrevious = useCallback(
-    async (payload: CopyPreviousBudgetsPayload) => {
+    async (
+      payload: CopyPreviousBudgetsPayload,
+    ): Promise<PlanningMutationResult<CopyPreviousBudgetsResponse>> => {
       const res = await dispatch(copyPreviousBudgets(payload));
       if (copyPreviousBudgets.fulfilled.match(res)) {
-        await dispatch(fetchMonthlyBudgets(payload.targetCompetence));
+        if (!res.payload.summary) {
+          await dispatch(fetchMonthlyBudgets(payload.targetCompetence));
+        }
+        return { ok: true, data: res.payload };
       }
-      return res;
+      return {
+        ok: false,
+        error: res.payload ?? "Não foi possível copiar o mês anterior.",
+      };
     },
     [dispatch],
   );
@@ -92,12 +124,19 @@ export default function usePlanning() {
   );
 
   const saveAllocationRule = useCallback(
-    async (payload: UpsertAllocationRulePayload, competence: string) => {
+    async (
+      payload: UpsertAllocationRulePayload,
+      competence: string,
+    ): Promise<PlanningMutationResult<AllocationRuleData>> => {
       const res = await dispatch(upsertAllocationRule(payload));
       if (upsertAllocationRule.fulfilled.match(res)) {
         await dispatch(fetchAllocationSummary(competence));
+        return { ok: true, data: res.payload };
       }
-      return res;
+      return {
+        ok: false,
+        error: res.payload ?? "Erro ao salvar regra de alocação.",
+      };
     },
     [dispatch],
   );

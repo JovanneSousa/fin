@@ -1,12 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faCircleExclamation,
+  faSpinner,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import type { AllocationRuleData } from "../../Store/reducers/planning";
 import * as S from "./styles";
 
 interface AllocationRuleFormPanelProps {
   rule: AllocationRuleData;
   submitting: boolean;
+  apiError?: string | null;
   onSubmit: (payload: {
     essentialPercent: number;
     wantPercent: number;
@@ -19,6 +25,7 @@ interface AllocationRuleFormPanelProps {
 const AllocationRuleFormPanel = ({
   rule,
   submitting,
+  apiError,
   onSubmit,
   onCancel,
 }: AllocationRuleFormPanelProps) => {
@@ -41,12 +48,12 @@ const AllocationRuleFormPanel = ({
     setError(null);
 
     if (eVal < 0 || wVal < 0 || sVal < 0) {
-      setError("Os percentuais não podem ser negativos.");
+      setError("Percentuais não podem ser negativos.");
       return;
     }
 
     if (!sumValid) {
-      setError(`A soma dos percentuais deve ser 100% (atual: ${sum}%).`);
+      setError(`A soma deve ser 100% (atual: ${sum}%).`);
       return;
     }
 
@@ -58,7 +65,7 @@ const AllocationRuleFormPanel = ({
       parsedTarget !== null &&
       (!Number.isFinite(parsedTarget) || parsedTarget < 0)
     ) {
-      setError("A renda mensal estimada deve ser maior ou igual a zero.");
+      setError("Renda estimada deve ser maior ou igual a zero.");
       return;
     }
 
@@ -70,14 +77,30 @@ const AllocationRuleFormPanel = ({
     });
   };
 
+  const displayError = error ?? apiError;
+
   return (
-    <S.FormPanel onSubmit={handleSubmit} aria-label="Configurar regra de alocação">
+    <S.FormPanel
+      onSubmit={handleSubmit}
+      aria-busy={submitting}
+      aria-label="Configurar regra de alocação"
+    >
+      {submitting && (
+        <S.LockerOverlay role="status" aria-live="polite">
+          <S.LockerPill>
+            <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
+            Salvando regra...
+          </S.LockerPill>
+        </S.LockerOverlay>
+      )}
+
       <S.CardHeader>
-        <S.CardTitle>Configurar Regra de Alocação (50/30/20 ou Livre)</S.CardTitle>
+        <S.CardTitle>Configurar Regra</S.CardTitle>
         <S.IconActionButton
           type="button"
           aria-label="Fechar configuração da regra"
           title="Fechar"
+          disabled={submitting}
           onClick={onCancel}
         >
           <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
@@ -94,6 +117,7 @@ const AllocationRuleFormPanel = ({
             min="0"
             max="100"
             value={essential}
+            disabled={submitting}
             onChange={(e) => setEssential(e.target.value)}
             required
           />
@@ -108,13 +132,14 @@ const AllocationRuleFormPanel = ({
             min="0"
             max="100"
             value={want}
+            disabled={submitting}
             onChange={(e) => setWant(e.target.value)}
             required
           />
         </S.Field>
 
         <S.Field>
-          <label htmlFor="rule-savings">Poupança e Investimentos (%)</label>
+          <label htmlFor="rule-savings">Poupança (%)</label>
           <input
             id="rule-savings"
             type="number"
@@ -122,22 +147,22 @@ const AllocationRuleFormPanel = ({
             min="0"
             max="100"
             value={savings}
+            disabled={submitting}
             onChange={(e) => setSavings(e.target.value)}
             required
           />
         </S.Field>
 
         <S.Field>
-          <label htmlFor="rule-income-target">
-            Renda Mensal Estimada (opcional, R$)
-          </label>
+          <label htmlFor="rule-income-target">Renda estimada (R$)</label>
           <input
             id="rule-income-target"
             type="number"
             step="0.01"
             min="0"
-            placeholder="Usada quando ainda não há renda no mês"
+            placeholder="Opcional"
             value={incomeTarget}
+            disabled={submitting}
             onChange={(e) => setIncomeTarget(e.target.value)}
           />
         </S.Field>
@@ -145,18 +170,33 @@ const AllocationRuleFormPanel = ({
 
       <S.RowBetween>
         <S.Badge $tone={sumValid ? "income" : "expense"}>
-          Soma atual: {sum.toFixed(1)}% {sumValid ? "(válida)" : "(precisa somar 100%)"}
+          Total: {sum.toFixed(1)}% {sumValid ? "· OK" : "· precisa somar 100%"}
         </S.Badge>
       </S.RowBetween>
 
-      {error && <S.FieldError role="alert">{error}</S.FieldError>}
+      {displayError && (
+        <S.Banner $tone="expense" role="alert">
+          <span>
+            <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />{" "}
+            {displayError}
+          </span>
+        </S.Banner>
+      )}
 
       <S.ActionsGroup>
         <S.PrimaryButton type="submit" disabled={submitting || !sumValid}>
-          <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
-          Salvar regra
+          <FontAwesomeIcon
+            icon={submitting ? faSpinner : faCheck}
+            spin={submitting}
+            aria-hidden="true"
+          />
+          {submitting ? "Salvando..." : "Salvar regra"}
         </S.PrimaryButton>
-        <S.SecondaryButton type="button" onClick={onCancel}>
+        <S.SecondaryButton
+          type="button"
+          disabled={submitting}
+          onClick={onCancel}
+        >
           Cancelar
         </S.SecondaryButton>
       </S.ActionsGroup>

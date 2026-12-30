@@ -1,16 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faCircleExclamation,
+  faSpinner,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import type { Category } from "../../Store/reducers/categories";
 import type { CategoryBudgetItem } from "../../Store/reducers/planning";
 import * as S from "./styles";
 
 interface BudgetFormPanelProps {
-  competence: string;
   expenseCategories: Category[];
   existingCategoryIds: Set<string>;
   editingBudget: CategoryBudgetItem | null;
   submitting: boolean;
+  apiError?: string | null;
   onSubmit: (data: {
     categoryId: string;
     plannedAmount: number;
@@ -20,11 +25,11 @@ interface BudgetFormPanelProps {
 }
 
 const BudgetFormPanel = ({
-  competence,
   expenseCategories,
   existingCategoryIds,
   editingBudget,
   submitting,
+  apiError,
   onSubmit,
   onCancel,
 }: BudgetFormPanelProps) => {
@@ -51,12 +56,12 @@ const BudgetFormPanel = ({
     const parsedThreshold = Number(warningThreshold.replace(",", "."));
 
     if (!editingBudget && !categoryId) {
-      setError("Selecione uma categoria de despesa.");
+      setError("Selecione uma categoria.");
       return;
     }
 
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError("Informe um valor planejado maior que zero.");
+      setError("Informe um valor maior que zero.");
       return;
     }
 
@@ -65,7 +70,7 @@ const BudgetFormPanel = ({
       parsedThreshold <= 0 ||
       parsedThreshold > 100
     ) {
-      setError("O limiar de alerta deve estar entre 1% e 100%.");
+      setError("Alerta deve estar entre 1% e 100%.");
       return;
     }
 
@@ -76,21 +81,32 @@ const BudgetFormPanel = ({
     });
   };
 
+  const displayError = error ?? apiError;
+
   return (
     <S.FormPanel
       onSubmit={handleSubmit}
+      aria-busy={submitting}
       aria-label={editingBudget ? "Editar orçamento" : "Novo orçamento"}
     >
+      {submitting && (
+        <S.LockerOverlay role="status" aria-live="polite">
+          <S.LockerPill>
+            <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
+            Salvando orçamento...
+          </S.LockerPill>
+        </S.LockerOverlay>
+      )}
+
       <S.CardHeader>
         <S.CardTitle>
-          {editingBudget
-            ? `Editar orçamento — ${editingBudget.categoryName}`
-            : `Novo orçamento (${competence})`}
+          {editingBudget ? editingBudget.categoryName : "Novo Orçamento"}
         </S.CardTitle>
         <S.IconActionButton
           type="button"
           aria-label="Fechar formulário"
           title="Fechar"
+          disabled={submitting}
           onClick={onCancel}
         >
           <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
@@ -100,15 +116,15 @@ const BudgetFormPanel = ({
       <S.FormGrid>
         {!editingBudget && (
           <S.Field>
-            <label htmlFor="budget-category">Categoria de despesa</label>
+            <label htmlFor="budget-category">Categoria</label>
             <select
               id="budget-category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              disabled={availableCategories.length === 0}
+              disabled={submitting || availableCategories.length === 0}
             >
               {availableCategories.length === 0 ? (
-                <option value="">Todas as categorias já possuem orçamento</option>
+                <option value="">Sem categorias disponíveis</option>
               ) : (
                 availableCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -121,7 +137,7 @@ const BudgetFormPanel = ({
         )}
 
         <S.Field>
-          <label htmlFor="budget-planned">Valor planejado (R$)</label>
+          <label htmlFor="budget-planned">Teto mensal (R$)</label>
           <input
             id="budget-planned"
             type="number"
@@ -129,13 +145,14 @@ const BudgetFormPanel = ({
             min="0.01"
             placeholder="0,00"
             value={plannedAmount}
+            disabled={submitting}
             onChange={(e) => setPlannedAmount(e.target.value)}
             required
           />
         </S.Field>
 
         <S.Field>
-          <label htmlFor="budget-threshold">Alerta de atenção (%)</label>
+          <label htmlFor="budget-threshold">Alerta (%)</label>
           <input
             id="budget-threshold"
             type="number"
@@ -143,23 +160,45 @@ const BudgetFormPanel = ({
             min="1"
             max="100"
             value={warningThreshold}
+            disabled={submitting}
             onChange={(e) => setWarningThreshold(e.target.value)}
             required
           />
         </S.Field>
       </S.FormGrid>
 
-      {error && <S.FieldError role="alert">{error}</S.FieldError>}
+      {displayError && (
+        <S.Banner $tone="expense" role="alert">
+          <span>
+            <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />{" "}
+            {displayError}
+          </span>
+        </S.Banner>
+      )}
 
       <S.ActionsGroup>
         <S.PrimaryButton
           type="submit"
-          disabled={submitting || (!editingBudget && availableCategories.length === 0)}
+          disabled={
+            submitting || (!editingBudget && availableCategories.length === 0)
+          }
         >
-          <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
-          {editingBudget ? "Salvar alterações" : "Salvar orçamento"}
+          <FontAwesomeIcon
+            icon={submitting ? faSpinner : faCheck}
+            spin={submitting}
+            aria-hidden="true"
+          />
+          {submitting
+            ? "Salvando..."
+            : editingBudget
+              ? "Salvar"
+              : "Criar orçamento"}
         </S.PrimaryButton>
-        <S.SecondaryButton type="button" onClick={onCancel}>
+        <S.SecondaryButton
+          type="button"
+          disabled={submitting}
+          onClick={onCancel}
+        >
           Cancelar
         </S.SecondaryButton>
       </S.ActionsGroup>

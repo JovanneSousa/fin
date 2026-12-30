@@ -104,9 +104,13 @@ const CardsPage = () => {
 
   return (
     <C.CardsContainer>
-      <C.TopBar>
-        <C.SectionTitle>Cartões de Crédito</C.SectionTitle>
-        {!isFailed && (
+      {!isFailed && (
+        <C.TopBar>
+          <C.SectionMeta>
+            {items.length > 0
+              ? `${items.length} ${items.length === 1 ? "cartão ativo" : "cartões ativos"}`
+              : "Nenhum cartão cadastrado"}
+          </C.SectionMeta>
           <Shared.PrimaryActionButton
             type="button"
             onClick={() => {
@@ -117,8 +121,8 @@ const CardsPage = () => {
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             Novo cartão
           </Shared.PrimaryActionButton>
-        )}
-      </C.TopBar>
+        </C.TopBar>
+      )}
 
       <Modal
         isOpen={showForm && !isFailed}

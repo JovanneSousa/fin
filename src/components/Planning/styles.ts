@@ -1,5 +1,6 @@
 import styled, { css } from "styled-components";
 import { fadeSlideUp } from "../../styles/animations";
+import { UnderlineTabButton, UnderlineTabsBar } from "../Tabs/styles";
 import type { ToneVariant } from "./constants";
 
 const toneStyles = (tone: ToneVariant) => {
@@ -56,24 +57,29 @@ export const PlanningContainer = styled.section`
   max-width: 100%;
   animation: ${fadeSlideUp} 180ms ease-out;
 
+  @media (max-width: 768px) {
+    gap: var(--space-3);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 `;
 
-export const TopBar = styled.div`
+export const TopControlsRow = styled.div`
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   flex-wrap: wrap;
-`;
+  border-bottom: 1px solid var(--border-subtle);
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    border-bottom: none;
+  }
 `;
 
 export const CompetenceStepper = styled.div`
@@ -84,6 +90,15 @@ export const CompetenceStepper = styled.div`
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+
+  @media (max-width: 768px) {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    padding: 2px var(--space-1);
+    margin-bottom: 0;
+  }
 `;
 
 export const StepperButton = styled.button`
@@ -119,44 +134,21 @@ export const CompetenceLabel = styled.span`
   font-variant-numeric: tabular-nums;
 `;
 
-export const TabsBar = styled.div`
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  overflow-x: auto;
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--border-subtle);
-`;
+export const TabsBar = styled(UnderlineTabsBar)`
+  width: auto;
+  border-bottom: none;
 
-export const TabButton = styled.button<{ $active: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  min-height: 40px;
-  border: 1px solid
-    ${({ $active }) => ($active ? "var(--brand-accent)" : "transparent")};
-  border-radius: var(--radius-md);
-  background: ${({ $active }) =>
-    $active ? "var(--brand-soft)" : "transparent"};
-  color: ${({ $active }) =>
-    $active ? "var(--text-primary)" : "var(--text-secondary)"};
-  font-size: var(--fs-sm);
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
-
-  &:hover {
-    background: var(--brand-soft);
-    color: var(--text-primary);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--brand-accent);
-    outline-offset: 2px;
+  @media (max-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow-x: visible;
   }
 `;
+
+export const TabButton = UnderlineTabButton;
 
 export const KpiGrid = styled.div`
   display: grid;
@@ -181,7 +173,9 @@ export const KpiCard = styled.article`
   min-width: 0;
 
   @media (max-width: 768px) {
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    gap: 2px;
+    border-radius: var(--radius-md);
   }
 `;
 
@@ -191,12 +185,19 @@ export const KpiLabel = styled.span`
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
+
+  @media (max-width: 768px) {
+    font-size: var(--fs-2xs);
+  }
 `;
 
 export const KpiValue = styled.strong<{ $tone?: ToneVariant }>`
   font-size: var(--fs-xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: ${({ $tone }) => {
     if ($tone === "income") return "var(--color-income)";
     if ($tone === "expense") return "var(--color-expense)";
@@ -206,7 +207,7 @@ export const KpiValue = styled.strong<{ $tone?: ToneVariant }>`
   }};
 
   @media (max-width: 768px) {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-md);
   }
 `;
 
@@ -214,6 +215,13 @@ export const KpiMeta = styled.span`
   font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 768px) {
+    font-size: var(--fs-2xs);
+  }
 `;
 
 export const Toolbar = styled.div`
@@ -229,6 +237,25 @@ export const ActionsGroup = styled.div`
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+`;
+
+export const ToolbarActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+
+  @media (max-width: 640px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+
+    button {
+      min-height: 38px;
+      padding: 0 var(--space-2);
+      font-size: var(--fs-xs);
+    }
+  }
 `;
 
 export const PrimaryButton = styled.button`
@@ -351,8 +378,8 @@ export const IconActionButton = styled.button<{ $danger?: boolean }>`
   }
 
   @media (max-width: 640px) {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
   }
 `;
 
@@ -366,6 +393,11 @@ export const SurfaceCard = styled.div`
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   min-width: 0;
+
+  @media (max-width: 640px) {
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
 `;
 
 export const CardHeader = styled.div`
@@ -484,6 +516,7 @@ export const CardsGrid = styled.div`
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
+    gap: var(--space-3);
   }
 `;
 
@@ -499,6 +532,13 @@ export const ItemCard = styled.article`
   min-width: 0;
   height: 100%;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+
+  @media (max-width: 640px) {
+    grid-template-rows: auto auto auto auto;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+  }
 `;
 
 export const CardTopRow = styled.div`
@@ -552,6 +592,10 @@ export const HeroAmount = styled.strong<{ $tone?: ToneVariant }>`
     if ($tone === "balance") return "var(--color-balance)";
     return "var(--text-primary)";
   }};
+
+  @media (max-width: 640px) {
+    font-size: var(--fs-lg);
+  }
 `;
 
 export const ProgressRow = styled.div`
@@ -584,6 +628,10 @@ export const CardFooterRow = styled.div`
   padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
   min-width: 0;
+
+  @media (max-width: 640px) {
+    padding-top: var(--space-2);
+  }
 `;
 
 export const LockerRegion = styled.div`
@@ -702,6 +750,10 @@ export const EmptyState = styled.div`
 export const ChartWrapper = styled.div`
   width: 100%;
   height: 260px;
+
+  @media (max-width: 640px) {
+    height: 210px;
+  }
 `;
 
 export const InlineLink = styled.a`

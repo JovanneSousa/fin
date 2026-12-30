@@ -23,8 +23,29 @@ const PlanningPage = () => {
 
   return (
     <S.PlanningContainer aria-label="Central de Planejamento Financeiro">
-      <S.TopBar>
-        <S.SectionTitle>Planejamento Ativo</S.SectionTitle>
+      <S.TopControlsRow>
+        <S.TabsBar role="tablist" aria-label="Abas de planejamento">
+          <S.TabButton
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "budgets"}
+            $active={activeTab === "budgets"}
+            onClick={() => setActiveTab("budgets")}
+          >
+            <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
+            Orçamentos
+          </S.TabButton>
+          <S.TabButton
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "allocation"}
+            $active={activeTab === "allocation"}
+            onClick={() => setActiveTab("allocation")}
+          >
+            <FontAwesomeIcon icon={faScaleBalanced} aria-hidden="true" />
+            Equilíbrio 50/30/20
+          </S.TabButton>
+        </S.TabsBar>
 
         <S.CompetenceStepper aria-label="Competência do planejamento">
           <S.StepperButton
@@ -45,30 +66,7 @@ const PlanningPage = () => {
             <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
           </S.StepperButton>
         </S.CompetenceStepper>
-      </S.TopBar>
-
-      <S.TabsBar role="tablist" aria-label="Abas de planejamento">
-        <S.TabButton
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "budgets"}
-          $active={activeTab === "budgets"}
-          onClick={() => setActiveTab("budgets")}
-        >
-          <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
-          Orçamentos
-        </S.TabButton>
-        <S.TabButton
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "allocation"}
-          $active={activeTab === "allocation"}
-          onClick={() => setActiveTab("allocation")}
-        >
-          <FontAwesomeIcon icon={faScaleBalanced} aria-hidden="true" />
-          Equilíbrio 50/30/20
-        </S.TabButton>
-      </S.TabsBar>
+      </S.TopControlsRow>
 
       {activeTab === "budgets" && <BudgetsTab />}
       {activeTab === "allocation" && <AllocationTab />}

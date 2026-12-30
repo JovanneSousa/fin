@@ -19,10 +19,6 @@ const ReportsPage = () => {
 
   return (
     <R.ReportsContainer aria-label="Central de Relatórios Financeiros">
-      <R.TopBar>
-        <R.SectionTitle>Relatórios e Patrimônio</R.SectionTitle>
-      </R.TopBar>
-
       <R.TabsBar role="tablist" aria-label="Abas de relatórios">
         <R.TabButton
           type="button"

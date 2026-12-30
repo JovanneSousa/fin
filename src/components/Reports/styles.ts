@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { fadeSlideUp } from "../../styles/animations";
+import { UnderlineTabButton, UnderlineTabsBar } from "../Tabs/styles";
 
 export const ReportsContainer = styled.section`
   width: 100%;
@@ -23,42 +24,9 @@ export const TopBar = styled.div`
   gap: var(--space-3);
 `;
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-`;
+export const TabsBar = UnderlineTabsBar;
 
-export const TabsBar = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: var(--space-2);
-`;
-
-export const TabButton = styled.button<{ $active?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid
-    ${({ $active }) => ($active ? "var(--brand-accent)" : "transparent")};
-  background-color: ${({ $active }) =>
-    $active ? "var(--brand-soft)" : "transparent"};
-  color: ${({ $active }) =>
-    $active ? "var(--text-primary)" : "var(--text-secondary)"};
-  font-size: var(--fs-sm);
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-
-  &:hover {
-    background-color: var(--brand-soft);
-    color: var(--text-primary);
-  }
-`;
+export const TabButton = UnderlineTabButton;
 
 export const KpiGrid = styled.div`
   display: grid;

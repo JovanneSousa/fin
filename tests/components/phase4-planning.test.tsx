@@ -87,4 +87,14 @@ describe("Fase 4 — Planejamento Ativo (/planejamento)", () => {
       await screen.findByText(/Classificação da categoria atualizada/i),
     ).toBeInTheDocument();
   });
+
+  it("exibe saudação no Header apenas na aba Dashboard e oculta nas demais abas", async () => {
+    const { rerender } = renderWithProviders(
+      <Header activeTabs={Tabs.DASHBOARD} />,
+    );
+    expect(await screen.findByText(/Olá,/i)).toBeInTheDocument();
+
+    rerender(<Header activeTabs={Tabs.PLANEJAMENTO} />);
+    expect(screen.queryByText(/Olá,/i)).not.toBeInTheDocument();
+  });
 });

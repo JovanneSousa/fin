@@ -6,4 +6,5 @@ export const WALLET_TYPE_LABELS: Record<WalletType, string> = {
   2: "Poupança",
   3: "Conta Digital / Pagamento",
   4: "Vale Refeição / Alimentação",
+  5: "Investimentos",
 };

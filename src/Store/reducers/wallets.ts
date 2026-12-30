@@ -10,7 +10,7 @@ import api from "../../Services/api";
 import type { ErrorResponse } from "./categories";
 import { logout } from "./auth";
 
-export type WalletType = 0 | 1 | 2 | 3 | 4;
+export type WalletType = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface WalletReserveItem {
   id: string;

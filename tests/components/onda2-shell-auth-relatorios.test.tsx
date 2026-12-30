@@ -129,7 +129,7 @@ describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/rela
     );
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Relatórios e Patrimônio" }),
+      screen.getByRole("tablist", { name: /Abas de relatórios/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("tab", { name: /Patrimônio & Evolução/i }),

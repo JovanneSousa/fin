@@ -104,9 +104,8 @@ const CardsPage = () => {
 
   return (
     <C.CardsContainer>
-      <C.TopBar>
-        <C.SectionTitle>Cartões de Crédito</C.SectionTitle>
-        {!isFailed && (
+      {!isFailed && (
+        <C.TopBar>
           <Shared.PrimaryActionButton
             type="button"
             onClick={() => {
@@ -117,8 +116,8 @@ const CardsPage = () => {
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             Novo cartão
           </Shared.PrimaryActionButton>
-        )}
-      </C.TopBar>
+        </C.TopBar>
+      )}
 
       <Modal
         isOpen={showForm && !isFailed}

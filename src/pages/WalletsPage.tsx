@@ -271,9 +271,8 @@ const WalletsPage = () => {
 
   return (
     <W.WalletsContainer>
-      <W.TopBar>
-        <W.SectionTitle>Carteiras e Caixinhas</W.SectionTitle>
-        {!isFailed && (
+      {!isFailed && (
+        <W.TopBar>
           <W.TopActions>
             {items.length >= 2 && (
               <Shared.SecondaryActionButton
@@ -302,8 +301,8 @@ const WalletsPage = () => {
               Nova carteira
             </Shared.PrimaryActionButton>
           </W.TopActions>
-        )}
-      </W.TopBar>
+        </W.TopBar>
+      )}
 
       {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
 

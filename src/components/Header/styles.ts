@@ -10,6 +10,10 @@ export const HeaderSection = styled.header`
   left: 0;
   z-index: var(--z-header);
 
+  @media (max-width: ${breakpoints.tablet}) {
+    padding: var(--space-2) var(--space-3);
+  }
+
   .container {
     display: flex;
     justify-content: space-between;

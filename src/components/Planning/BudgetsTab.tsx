@@ -275,7 +275,7 @@ const BudgetsTab = () => {
 
       <S.Toolbar>
         <S.CardTitle>Categorias Orçadas</S.CardTitle>
-        <S.ActionsGroup>
+        <S.ToolbarActions>
           <S.SecondaryButton
             type="button"
             disabled={isBusy}
@@ -299,7 +299,7 @@ const BudgetsTab = () => {
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             Novo Orçamento
           </S.PrimaryButton>
-        </S.ActionsGroup>
+        </S.ToolbarActions>
       </S.Toolbar>
 
       {(actionError || (budgets.status === "failed" && budgets.error)) && (

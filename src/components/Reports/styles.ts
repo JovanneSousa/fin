@@ -358,6 +358,11 @@ export const CalendarCell = styled.button<{
     border-color: var(--brand-accent);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+
   .day-num {
     font-size: var(--fs-sm);
     font-weight: 700;

@@ -13,6 +13,24 @@ export const ALLOCATION_BUCKET_LABELS: Record<AllocationBucketValue, string> = {
   [AllocationBucket.Savings]: "Poupança",
 };
 
+export const ALLOCATION_BUCKET_OPTIONS: ReadonlyArray<{
+  value: AllocationBucketValue;
+  label: string;
+}> = [
+  {
+    value: AllocationBucket.Essential,
+    label: ALLOCATION_BUCKET_LABELS[AllocationBucket.Essential],
+  },
+  {
+    value: AllocationBucket.Want,
+    label: ALLOCATION_BUCKET_LABELS[AllocationBucket.Want],
+  },
+  {
+    value: AllocationBucket.Savings,
+    label: ALLOCATION_BUCKET_LABELS[AllocationBucket.Savings],
+  },
+];
+
 export const ALLOCATION_BUCKET_TONES: Record<AllocationBucketValue, ToneVariant> = {
   [AllocationBucket.Essential]: "balance",
   [AllocationBucket.Want]: "warning",

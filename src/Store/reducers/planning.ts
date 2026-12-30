@@ -76,6 +76,7 @@ export interface CopyPreviousBudgetsResponse {
   overwrittenCount: number;
   skippedCount: number;
   items: CategoryBudgetItem[];
+  summary?: MonthlyBudgetsResponse | null;
 }
 
 export interface AllocationRuleData {
@@ -137,8 +138,6 @@ export interface PlanningState {
   budgets: AsyncSlice<MonthlyBudgetsResponse>;
   allocationRule: AsyncSlice<AllocationRuleData>;
   allocationSummary: AsyncSlice<AllocationSummaryResponse>;
-  mutationStatus: "idle" | "loading" | "succeeded" | "failed";
-  mutationError: string | null;
 }
 
 interface ApiEnvelope<T> {
@@ -171,8 +170,6 @@ export const initialPlanningState: PlanningState = {
   budgets: createEmptyAsync(),
   allocationRule: createEmptyAsync(),
   allocationSummary: createEmptyAsync(),
-  mutationStatus: "idle",
-  mutationError: null,
 };
 
 export const fetchMonthlyBudgets = createAsyncThunk<
@@ -330,9 +327,6 @@ const planningSlice = createSlice({
     setPlanningCompetence(state, action: PayloadAction<string>) {
       state.competence = action.payload;
     },
-    clearPlanningMutationError(state) {
-      state.mutationError = null;
-    },
   },
   extraReducers: (builder) => {
     builder
@@ -366,10 +360,16 @@ const planningSlice = createSlice({
         state.allocationRule.error =
           action.payload ?? "Erro ao carregar regra de alocação.";
       })
+      .addCase(copyPreviousBudgets.fulfilled, (state, action) => {
+        if (action.payload.summary) {
+          state.budgets.data = action.payload.summary;
+          state.budgets.status = "succeeded";
+          state.budgets.error = null;
+        }
+      })
       .addCase(upsertAllocationRule.fulfilled, (state, action) => {
         state.allocationRule.data = action.payload;
         state.allocationRule.status = "succeeded";
-        state.mutationStatus = "succeeded";
       })
       .addCase(fetchAllocationSummary.pending, (state) => {
         state.allocationSummary.status = "loading";
@@ -389,7 +389,6 @@ const planningSlice = createSlice({
   },
 });
 
-export const { setPlanningCompetence, clearPlanningMutationError } =
-  planningSlice.actions;
+export const { setPlanningCompetence } = planningSlice.actions;
 
 export default planningSlice.reducer;

@@ -14,6 +14,7 @@ import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import { AllocationBucket } from "../../Store/reducers/planning";
+import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
 
 const FormCategoria = () => {
   const colorRef = useRef<HTMLDivElement | null>(null);
@@ -128,9 +129,11 @@ const FormCategoria = () => {
               {...register("allocationBucket")}
             >
               <option value="">Sem classificação</option>
-              <option value={AllocationBucket.Essential}>Essenciais</option>
-              <option value={AllocationBucket.Want}>Desejos</option>
-              <option value={AllocationBucket.Savings}>Poupança</option>
+              {ALLOCATION_BUCKET_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
             <span />
           </div>

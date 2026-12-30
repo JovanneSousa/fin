@@ -498,12 +498,6 @@ export const Field = styled.div`
   }
 `;
 
-export const FieldError = styled.span`
-  min-height: 16px;
-  font-size: var(--fs-xs);
-  color: var(--color-expense);
-`;
-
 export const CardsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -777,22 +771,6 @@ export const InlineLink = styled.a`
   &:focus-visible {
     outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
-  }
-`;
-
-export const ConfirmBox = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-
-  p {
-    margin: 0;
-    font-size: var(--fs-md);
-    color: var(--text-primary);
   }
 `;
 

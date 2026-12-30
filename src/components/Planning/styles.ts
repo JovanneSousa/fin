@@ -412,6 +412,7 @@ export const ProgressFill = styled.div<{ $percent: number; $tone: ToneVariant }>
 `;
 
 export const FormPanel = styled.form`
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -420,6 +421,7 @@ export const FormPanel = styled.form`
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
 `;
 
 export const FormGrid = styled.div`
@@ -472,17 +474,22 @@ export const FieldError = styled.span`
 
 export const CardsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
+  align-items: stretch;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
   }
 `;
 
-export const ItemCard = styled.div`
-  display: flex;
-  flex-direction: column;
+export const ItemCard = styled.article`
+  display: grid;
+  grid-template-rows: 48px auto auto auto;
   gap: var(--space-3);
   padding: var(--space-4);
   background: var(--bg-surface);
@@ -490,7 +497,148 @@ export const ItemCard = styled.div`
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   min-width: 0;
+  height: 100%;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+`;
+
+export const CardTopRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
+export const CardIdentity = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1;
+`;
+
+export const TruncatedTitle = styled.h3`
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+export const CardSubSlot = styled.div`
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+`;
+
+export const CardHeroRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+`;
+
+export const HeroAmount = styled.strong<{ $tone?: ToneVariant }>`
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: ${({ $tone }) => {
+    if ($tone === "income") return "var(--color-income)";
+    if ($tone === "expense") return "var(--color-expense)";
+    if ($tone === "warning") return "var(--color-warning)";
+    if ($tone === "balance") return "var(--color-balance)";
+    return "var(--text-primary)";
+  }};
+`;
+
+export const ProgressRow = styled.div`
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+`;
+
+export const PercentLabel = styled.span<{ $tone?: ToneVariant }>`
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: right;
+  color: ${({ $tone }) => {
+    if ($tone === "income") return "var(--color-income)";
+    if ($tone === "expense") return "var(--color-expense)";
+    if ($tone === "warning") return "var(--color-warning)";
+    if ($tone === "balance") return "var(--color-balance)";
+    return "var(--text-secondary)";
+  }};
+`;
+
+export const CardFooterRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  min-width: 0;
+`;
+
+export const LockerRegion = styled.div`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+`;
+
+export const LockerOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
+  backdrop-filter: blur(2px);
+  border-radius: var(--radius-lg);
+`;
+
+export const LockerPill = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+`;
+
+export const ModalConfirmBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  p {
+    margin: 0;
+    font-size: var(--fs-md);
+    color: var(--text-secondary);
+    line-height: var(--lh-normal);
+  }
+`;
+
+export const ModalFooterActions = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
 `;
 
 export const RowBetween = styled.div`

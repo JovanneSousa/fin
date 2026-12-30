@@ -67,18 +67,16 @@ export const PlanningContainer = styled.section`
 
 export const TopControlsRow = styled.div`
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
-  padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border-subtle);
 
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-2);
-    padding-bottom: 0;
     border-bottom: none;
   }
 `;
@@ -91,12 +89,14 @@ export const CompetenceStepper = styled.div`
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
 
   @media (max-width: 768px) {
     display: flex;
     width: 100%;
     justify-content: space-between;
     padding: 2px var(--space-1);
+    margin-bottom: 0;
   }
 `;
 
@@ -136,49 +136,84 @@ export const CompetenceLabel = styled.span`
 export const TabsBar = styled.div`
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  overflow-x: auto;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  max-width: 100%;
 
   @media (max-width: 768px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
     width: 100%;
-    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border-subtle);
   }
 `;
 
 export const TabButton = styled.button<{ $active: boolean }>`
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  min-height: 40px;
-  border: 1px solid
-    ${({ $active }) => ($active ? "var(--brand-accent)" : "transparent")};
-  border-radius: var(--radius-md);
-  background: ${({ $active }) =>
-    $active ? "var(--brand-soft)" : "transparent"};
-  color: ${({ $active }) =>
-    $active ? "var(--text-primary)" : "var(--text-secondary)"};
-  font-size: var(--fs-sm);
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
-  white-space: nowrap;
+  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
+  min-width: 0;
+  border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-size: var(--fs-md);
+  font-weight: ${({ $active }) => ($active ? 600 : 500)};
   cursor: pointer;
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  white-space: nowrap;
+  background: transparent;
+  color: ${({ $active }) =>
+    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: -1px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "transparent"};
+    transition: background-color var(--transition-fast);
+  }
+
+  svg {
+    font-size: var(--fs-sm);
+    opacity: ${({ $active }) => ($active ? 1 : 0.75)};
+  }
 
   &:hover {
-    background: var(--brand-soft);
-    color: var(--text-primary);
+    background: var(--bg-elevated);
+    color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "var(--text-primary)"};
   }
 
   &:focus-visible {
     outline: 2px solid var(--brand-accent);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   @media (max-width: 768px) {
-    min-height: 36px;
-    padding: var(--space-1) var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-1);
+    font-size: var(--fs-sm);
+    gap: var(--space-1);
+
+    &::after {
+      left: var(--space-1);
+      right: var(--space-1);
+    }
+  }
+
+  @media (max-width: 420px) {
+    font-size: var(--fs-xs);
   }
 `;
 

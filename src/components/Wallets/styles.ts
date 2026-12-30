@@ -201,9 +201,15 @@ export const ArchiveModalBody = styled.div`
 export const TopBar = styled.div`
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3);
+`;
+
+export const SectionMeta = styled.span`
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
 `;
 
 export const TopActions = styled.div`

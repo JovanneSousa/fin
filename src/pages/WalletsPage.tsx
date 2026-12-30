@@ -271,8 +271,15 @@ const WalletsPage = () => {
 
   return (
     <W.WalletsContainer>
+      {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
+
       {!isFailed && (
         <W.TopBar>
+          <W.SectionMeta>
+            {items.length > 0
+              ? `${items.length} ${items.length === 1 ? "carteira ativa" : "carteiras ativas"}`
+              : "Nenhuma carteira cadastrada"}
+          </W.SectionMeta>
           <W.TopActions>
             {items.length >= 2 && (
               <Shared.SecondaryActionButton
@@ -303,8 +310,6 @@ const WalletsPage = () => {
           </W.TopActions>
         </W.TopBar>
       )}
-
-      {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
 
       <Modal
         isOpen={activePanel === "form"}

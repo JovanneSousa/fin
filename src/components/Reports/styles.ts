@@ -31,32 +31,75 @@ export const SectionTitle = styled.h2`
 
 export const TabsBar = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  width: 100%;
   border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 export const TabButton = styled.button<{ $active?: boolean }>`
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid
-    ${({ $active }) => ($active ? "var(--brand-accent)" : "transparent")};
-  background-color: ${({ $active }) =>
-    $active ? "var(--brand-soft)" : "transparent"};
+  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
   color: ${({ $active }) =>
-    $active ? "var(--text-primary)" : "var(--text-secondary)"};
-  font-size: var(--fs-sm);
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
+    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
+  font-size: var(--fs-md);
+  font-weight: ${({ $active }) => ($active ? 600 : 500)};
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: -1px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "transparent"};
+    transition: background-color var(--transition-fast);
+  }
+
+  svg {
+    font-size: var(--fs-sm);
+    opacity: ${({ $active }) => ($active ? 1 : 0.75)};
+  }
 
   &:hover {
-    background-color: var(--brand-soft);
-    color: var(--text-primary);
+    background-color: var(--bg-elevated);
+    color: ${({ $active }) =>
+      $active ? "var(--brand-accent)" : "var(--text-primary)"};
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: -2px;
+  }
+
+  @media (max-width: 768px) {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    gap: var(--space-1);
   }
 `;
 

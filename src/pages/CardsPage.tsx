@@ -106,6 +106,11 @@ const CardsPage = () => {
     <C.CardsContainer>
       {!isFailed && (
         <C.TopBar>
+          <C.SectionMeta>
+            {items.length > 0
+              ? `${items.length} ${items.length === 1 ? "cartão ativo" : "cartões ativos"}`
+              : "Nenhum cartão cadastrado"}
+          </C.SectionMeta>
           <Shared.PrimaryActionButton
             type="button"
             onClick={() => {

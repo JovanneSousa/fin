@@ -398,7 +398,7 @@ export const TopBar = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-3);
 
   @media (max-width: 640px) {
@@ -407,6 +407,12 @@ export const TopBar = styled.div`
       justify-content: center;
     }
   }
+`;
+
+export const SectionMeta = styled.span`
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
 `;
 
 export const SectionTitle = styled.h2`

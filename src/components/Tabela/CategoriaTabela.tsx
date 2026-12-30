@@ -22,6 +22,10 @@ import TopoTabela from "./TopoTabela";
 import Modal from "../ModalContainer";
 import { DeleteSection } from "../Delete/styles";
 import Button from "../Button";
+import useCategory from "../../Hooks/useCategory";
+import { useToast } from "../../contexts/Toast/useToast";
+import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
+import type { CategoriaUpdatePayload } from "../../Store/reducers/categories";
 
 export const CategoriaTabela = () => {
   const {
@@ -40,7 +44,33 @@ export const CategoriaTabela = () => {
     confirmarExclusao,
   } = useCategoryTable();
 
+  const { atualizaCategoria } = useCategory();
+  const { showSuccess, showError } = useToast();
+
   const [filter, setFilter] = useState<"receita" | "despesa">("despesa");
+  const [updatingBucketId, setUpdatingBucketId] = useState<string | null>(null);
+
+  const isDespesaTab = filter === "despesa";
+  const columnCount = isDespesaTab ? 5 : 4;
+
+  const handleBucketChange = async (categoryId: string, rawValue: string) => {
+    const bucket = rawValue === "" ? null : Number(rawValue);
+    setUpdatingBucketId(categoryId);
+    try {
+      const payload: CategoriaUpdatePayload = {
+        allocationBucket: bucket,
+        clearAllocationBucket: bucket === null,
+      };
+
+      await atualizaCategoria.atualizarCategoria(payload, categoryId);
+      recarregarCategorias();
+      showSuccess("Classificação da categoria atualizada.");
+    } catch {
+      showError("Não foi possível atualizar a classificação da categoria.");
+    } finally {
+      setUpdatingBucketId(null);
+    }
+  };
 
   const {
     despesaPaginada: {
@@ -71,7 +101,7 @@ export const CategoriaTabela = () => {
     if (isError) {
       return (
         <tr className="table-state-row">
-          <td colSpan={4}>
+          <td colSpan={columnCount}>
             <TableStateBox role="alert">
               <FontAwesomeIcon
                 icon={faCircleExclamation}
@@ -97,14 +127,14 @@ export const CategoriaTabela = () => {
 
     if (isLoading) {
       return Array.from({ length: qtdRegistros }).map((_, index) => (
-        <TableSkeletonRow key={index} columns={4} />
+        <TableSkeletonRow key={index} columns={columnCount} />
       ));
     }
 
     if (isEmpty) {
       return (
         <tr className="table-state-row">
-          <td colSpan={4}>
+          <td colSpan={columnCount}>
             <TableStateBox role="status">
               <FontAwesomeIcon
                 icon={faInbox}
@@ -145,6 +175,24 @@ export const CategoriaTabela = () => {
     return listaAtiva.map((item) => (
       <tr key={item.id}>
         <td>{item.name}</td>
+        {isDespesaTab && (
+          <td className="col-classificacao">
+            <select
+              className="allocation-inline-select"
+              aria-label={`Classificação 50/30/20 de ${item.name}`}
+              value={item.allocationBucket ?? ""}
+              disabled={updatingBucketId === item.id}
+              onChange={(e) => void handleBucketChange(item.id, e.target.value)}
+            >
+              <option value="">Sem classificação</option>
+              {ALLOCATION_BUCKET_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </td>
+        )}
         <td className="col-icone">
           {item.icone && <Icone tipoIcone={item.icone.url} />}
         </td>
@@ -194,6 +242,9 @@ export const CategoriaTabela = () => {
         <thead>
           <tr>
             <th>Nome</th>
+            {isDespesaTab && (
+              <th className="col-classificacao">Classificação</th>
+            )}
             <th className="col-icone">Ícone</th>
             <th className="col-cor">Cor</th>
             <th className="col-acoes">Ações</th>

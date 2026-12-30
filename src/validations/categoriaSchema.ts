@@ -18,6 +18,17 @@ export const categoriaSchema = yup.object({
 
   corId: yup.string().required("O campo de cor da categoria é obrigatório"),
   iconId: yup.string().required("O campo de ícone da categoria é obrigatório"),
+  allocationBucket: yup
+    .number()
+    .nullable()
+    .optional()
+    .transform((value, originalValue) =>
+      originalValue === "" || originalValue === null || originalValue === undefined
+        ? null
+        : Number(value),
+    ),
 });
 
-export type CategoriaFormData = yup.InferType<typeof categoriaSchema>;
+export type CategoriaFormData = yup.InferType<typeof categoriaSchema> & {
+  clearAllocationBucket?: boolean;
+};

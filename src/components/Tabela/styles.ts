@@ -83,9 +83,43 @@ export const StyledTable = styled.table.withConfig({
     text-align: center;
   }
 
+  th.col-classificacao {
+    width: 156px;
+  }
+
   th.col-acoes {
     width: 104px;
     text-align: center;
+  }
+
+  .allocation-inline-select {
+    width: 100%;
+    max-width: 144px;
+    min-height: 36px;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    font-family: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: ${breakpoints.tablet}) {
+      font-size: var(--fs-lg);
+      min-height: 40px;
+      padding: var(--space-1);
+    }
   }
 
   tbody td {
@@ -218,6 +252,10 @@ export const StyledTable = styled.table.withConfig({
 
     th.col-cor {
       width: 46px;
+    }
+
+    th.col-classificacao {
+      width: 116px;
     }
 
     th.col-valor {

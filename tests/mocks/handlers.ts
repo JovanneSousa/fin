@@ -991,4 +991,223 @@ export const handlers = [
       },
     });
   }),
+
+  // Phase 4 endpoints — Orçamentos, Regra 50/30/20 e Metas Inteligentes
+  http.get(`${API_URL}/api/budgets`, ({ request }) => {
+    const url = new URL(request.url);
+    const competence = url.searchParams.get("competence") ?? "2026-12";
+    return HttpResponse.json({
+      success: true,
+      data: {
+        competence,
+        totalPlanned: 1500,
+        totalSpent: 1200,
+        totalRemaining: 300,
+        overallUsagePercent: 80,
+        normalCount: 0,
+        warningCount: 1,
+        exceededCount: 1,
+        items: [
+          {
+            id: "bud-1",
+            categoryId: "cat-2",
+            categoryName: "Moradia",
+            allocationBucket: 1,
+            competence,
+            plannedAmount: 1000,
+            spentAmount: 850,
+            remainingAmount: 150,
+            usagePercent: 85,
+            warningThresholdPercent: 80,
+            status: 2,
+          },
+          {
+            id: "bud-2",
+            categoryId: "cat-3",
+            categoryName: "Lazer",
+            allocationBucket: 2,
+            competence,
+            plannedAmount: 500,
+            spentAmount: 350,
+            remainingAmount: 150,
+            usagePercent: 70,
+            warningThresholdPercent: 80,
+            status: 1,
+          },
+        ],
+      },
+    });
+  }),
+
+  http.post(`${API_URL}/api/budgets`, async ({ request }) => {
+    const body = (await request.json()) as {
+      categoryId: string;
+      competence: string;
+      plannedAmount: number;
+      warningThresholdPercent?: number;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "bud-new",
+        categoryId: body.categoryId,
+        categoryName: "Alimentação",
+        competence: body.competence,
+        plannedAmount: body.plannedAmount,
+        spentAmount: 0,
+        remainingAmount: body.plannedAmount,
+        usagePercent: 0,
+        warningThresholdPercent: body.warningThresholdPercent ?? 80,
+        status: 1,
+      },
+    });
+  }),
+
+  http.put(`${API_URL}/api/budgets/:id`, async ({ params, request }) => {
+    const body = (await request.json()) as {
+      plannedAmount: number;
+      warningThresholdPercent?: number;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: String(params.id),
+        categoryId: "cat-2",
+        categoryName: "Moradia",
+        competence: "2026-12",
+        plannedAmount: body.plannedAmount,
+        spentAmount: 850,
+        remainingAmount: body.plannedAmount - 850,
+        usagePercent: 50,
+        warningThresholdPercent: body.warningThresholdPercent ?? 80,
+        status: 1,
+      },
+    });
+  }),
+
+  http.delete(`${API_URL}/api/budgets/:id`, () =>
+    HttpResponse.json({ success: true, data: true }),
+  ),
+
+  http.post(`${API_URL}/api/budgets/copy-previous`, async ({ request }) => {
+    const body = (await request.json()) as {
+      targetCompetence: string;
+      overwrite: boolean;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        sourceCompetence: "2026-11",
+        targetCompetence: body.targetCompetence,
+        copiedCount: 2,
+        overwrittenCount: body.overwrite ? 1 : 0,
+        skippedCount: body.overwrite ? 0 : 1,
+        items: [],
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/budgets/allocation-rule`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: "rule-1",
+        essentialPercent: 50,
+        wantPercent: 30,
+        savingsPercent: 20,
+        monthlyIncomeTarget: 5000,
+        isCustomized: true,
+        updatedAt: "2026-12-01T00:00:00Z",
+      },
+    }),
+  ),
+
+  http.put(`${API_URL}/api/budgets/allocation-rule`, async ({ request }) => {
+    const body = (await request.json()) as {
+      essentialPercent: number;
+      wantPercent: number;
+      savingsPercent: number;
+      monthlyIncomeTarget?: number | null;
+    };
+    return HttpResponse.json({
+      success: true,
+      data: {
+        id: "rule-1",
+        essentialPercent: body.essentialPercent,
+        wantPercent: body.wantPercent,
+        savingsPercent: body.savingsPercent,
+        monthlyIncomeTarget: body.monthlyIncomeTarget ?? null,
+        isCustomized: true,
+        updatedAt: "2026-12-10T00:00:00Z",
+      },
+    });
+  }),
+
+  http.get(`${API_URL}/api/budgets/allocation-rule/summary`, ({ request }) => {
+    const url = new URL(request.url);
+    const competence = url.searchParams.get("competence") ?? "2026-12";
+    return HttpResponse.json({
+      success: true,
+      data: {
+        competence,
+        rule: {
+          id: "rule-1",
+          essentialPercent: 50,
+          wantPercent: 30,
+          savingsPercent: 20,
+          monthlyIncomeTarget: 5000,
+          isCustomized: true,
+          updatedAt: "2026-12-01T00:00:00Z",
+        },
+        totalIncome: 5000,
+        totalExpense: 3200,
+        incomeBase: 5000,
+        incomeBaseSource: "Actual",
+        buckets: [
+          {
+            bucket: 1,
+            label: "Essenciais",
+            targetPercent: 50,
+            plannedAmount: 2500,
+            realizedAmount: 2000,
+            realizedPercentOfIncome: 40,
+            varianceAmount: -500,
+            variancePercent: -10,
+            status: "OnTarget",
+          },
+          {
+            bucket: 2,
+            label: "Desejos",
+            targetPercent: 30,
+            plannedAmount: 1500,
+            realizedAmount: 900,
+            realizedPercentOfIncome: 18,
+            varianceAmount: -600,
+            variancePercent: -12,
+            status: "OnTarget",
+          },
+          {
+            bucket: 3,
+            label: "Poupança e Investimentos",
+            targetPercent: 20,
+            plannedAmount: 1000,
+            realizedAmount: 1800,
+            realizedPercentOfIncome: 36,
+            varianceAmount: 800,
+            variancePercent: 16,
+            status: "OnTarget",
+          },
+        ],
+        unclassifiedAmount: 300,
+        unclassifiedPercentOfIncome: 6,
+        unclassifiedCategories: [
+          {
+            categoryId: "cat-uncl",
+            categoryName: "Outros Gastos",
+            amount: 300,
+          },
+        ],
+      },
+    });
+  }),
 ];

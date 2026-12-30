@@ -8,7 +8,7 @@ import type { AppDispatch } from "../../Store";
 import useUser from "../../Hooks/useUser";
 import SkeletonCustom from "../SkeletonCustom";
 import ThemeCustomizer from "../ThemeCustomizer";
-import type { Tabs } from "../../Utils/Enums/Tabs";
+import { Tabs } from "../../Utils/Enums/Tabs";
 import { logoutRedirect } from "../../Services/oidcClient";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 
@@ -37,18 +37,21 @@ const Header = ({ activeTabs }: HeaderProps) => {
     void logoutRedirect();
   };
 
+  const showGreeting = activeTabs === Tabs.DASHBOARD;
+
   return (
     <HeaderSection>
       <div className="container">
         <div className="header-heading">
           <h1 className="page-title">{texto[activeTabs]}</h1>
-          {fetch.status === "loading" ? (
-            <SkeletonCustom altura="16px" largura="128px" />
-          ) : (
-            <p className="greeting">
-              Olá, <strong>{fetch.user?.nome}</strong>
-            </p>
-          )}
+          {showGreeting &&
+            (fetch.status === "loading" ? (
+              <SkeletonCustom altura="16px" largura="128px" />
+            ) : (
+              <p className="greeting">
+                Olá, <strong>{fetch.user?.nome}</strong>
+              </p>
+            ))}
         </div>
 
         <div className="header-actions">

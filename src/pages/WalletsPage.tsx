@@ -271,9 +271,15 @@ const WalletsPage = () => {
 
   return (
     <W.WalletsContainer>
-      <W.TopBar>
-        <W.SectionTitle>Carteiras e Caixinhas</W.SectionTitle>
-        {!isFailed && (
+      {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
+
+      {!isFailed && (
+        <W.TopBar>
+          <W.SectionMeta>
+            {items.length > 0
+              ? `${items.length} ${items.length === 1 ? "carteira ativa" : "carteiras ativas"}`
+              : "Nenhuma carteira cadastrada"}
+          </W.SectionMeta>
           <W.TopActions>
             {items.length >= 2 && (
               <Shared.SecondaryActionButton
@@ -302,10 +308,8 @@ const WalletsPage = () => {
               Nova carteira
             </Shared.PrimaryActionButton>
           </W.TopActions>
-        )}
-      </W.TopBar>
-
-      {!isFailed && items.length > 0 && <WalletsSummaryBar wallets={items} />}
+        </W.TopBar>
+      )}
 
       <Modal
         isOpen={activePanel === "form"}

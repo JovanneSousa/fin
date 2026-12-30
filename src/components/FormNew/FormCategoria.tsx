@@ -1,7 +1,10 @@
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import Button from "../Button";
-import { categoriaSchema } from "../../validations/categoriaSchema";
+import {
+  categoriaSchema,
+  type CategoriaFormData,
+} from "../../validations/categoriaSchema";
 import Formulario from "../Formulario";
 import ContainerCor from "../ContainerCor";
 import Icone from "../Icone";
@@ -10,13 +13,8 @@ import useCategory from "../../Hooks/useCategory";
 import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-
-type CategoriaFormData = {
-  name: string;
-  type: TransactionType;
-  iconId: string;
-  corId: string;
-};
+import { AllocationBucket } from "../../Store/reducers/planning";
+import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
 
 const FormCategoria = () => {
   const colorRef = useRef<HTMLDivElement | null>(null);
@@ -45,8 +43,11 @@ const FormCategoria = () => {
     setValue,
     reset,
     watch,
-  } = useForm<CategoriaFormData>({
+  } = useForm({
     resolver: yupResolver(categoriaSchema),
+    defaultValues: {
+      allocationBucket: AllocationBucket.Essential,
+    },
   });
 
   const { icone, buscarIcones, cores, buscarCores, criarCategoria } =
@@ -54,9 +55,17 @@ const FormCategoria = () => {
 
   const corSelecionada = watch("corId");
   const iconeSelecionado = watch("iconId");
+  const tipoSelecionado = Number(watch("type"));
 
   const onSubmit = (data: CategoriaFormData) => {
-    criarCategoria(data).then(() => reset());
+    const payload: CategoriaFormData = {
+      ...data,
+      allocationBucket:
+        Number(data.type) === TransactionType.Despesa
+          ? (data.allocationBucket ?? null)
+          : null,
+    };
+    criarCategoria(payload).then(() => reset());
   };
 
   const iconeIsLoading = icone.status == "loading";
@@ -110,6 +119,25 @@ const FormCategoria = () => {
           </select>
           <span>{errors.type?.message}</span>
         </div>
+        {tipoSelecionado === TransactionType.Despesa && (
+          <div className="input-wrapper">
+            <label htmlFor="cat-allocation-bucket">
+              Balde 50/30/20 (opcional)
+            </label>
+            <select
+              id="cat-allocation-bucket"
+              {...register("allocationBucket")}
+            >
+              <option value="">Sem classificação</option>
+              {ALLOCATION_BUCKET_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <span />
+          </div>
+        )}
         <div className="flex">
           <div className="flex column">
             <p className="label">Cor da categoria:</p>

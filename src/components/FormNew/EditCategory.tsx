@@ -13,6 +13,7 @@ import useCategory from "../../Hooks/useCategory";
 import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
 import { TransactionType } from "../../Utils/Enums/Transacao";
+import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
 
 const EditCategory = () => {
   const colorRef = useRef<HTMLDivElement | null>(null);
@@ -55,18 +56,29 @@ const EditCategory = () => {
 
   const corSelecionada = watch("corId");
   const iconeSelecionado = watch("iconId");
+  const tipoSelecionado = Number(watch("type"));
   const isCategoriaPadrao = Boolean(itemById.item?.isDefault);
 
   const onSubmit = (data: CategoriaFormData) => {
     if (!itemById.item) return;
 
-    const payload: CategoriaFormData = isCategoriaPadrao
-      ? {
-          ...data,
-          name: itemById.item.name,
-          type: itemById.item.type,
-        }
-      : data;
+    const effectiveType = isCategoriaPadrao
+      ? itemById.item.type
+      : Number(data.type);
+    const isExpense = effectiveType === TransactionType.Despesa;
+    const normalizedBucket = isExpense ? (data.allocationBucket ?? null) : null;
+
+    const payload: CategoriaFormData = {
+      ...(isCategoriaPadrao
+        ? {
+            ...data,
+            name: itemById.item.name,
+            type: itemById.item.type,
+          }
+        : data),
+      allocationBucket: normalizedBucket,
+      clearAllocationBucket: isExpense && normalizedBucket === null,
+    };
 
     atualizaCategoria
       .atualizarCategoria(payload, itemById.item.id)
@@ -98,6 +110,7 @@ const EditCategory = () => {
         iconId: itemById.item.icone?.id ?? itemById.item.iconId,
         name: itemById.item.name,
         type: itemById.item.type,
+        allocationBucket: itemById.item.allocationBucket ?? null,
       });
     }
   }, [itemById.item, reset]);
@@ -149,6 +162,27 @@ const EditCategory = () => {
                 : undefined)}
           </span>
         </div>
+        {(isCategoriaPadrao
+          ? itemById.item?.type === TransactionType.Despesa
+          : tipoSelecionado === TransactionType.Despesa) && (
+          <div className="input-wrapper">
+            <label htmlFor="edit-cat-allocation-bucket">
+              Balde 50/30/20 (opcional)
+            </label>
+            <select
+              id="edit-cat-allocation-bucket"
+              {...register("allocationBucket")}
+            >
+              <option value="">Sem classificação</option>
+              {ALLOCATION_BUCKET_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <span />
+          </div>
+        )}
         <div className="flex">
           <div className="flex column">
             <p className="label">Cor da categoria:</p>

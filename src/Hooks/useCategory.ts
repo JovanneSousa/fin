@@ -10,6 +10,7 @@ import {
   limpaDelete,
   postCategories,
   updateCategoria,
+  type CategoriaUpdatePayload,
   type Category,
 } from "../Store/reducers/categories";
 import type { CategoriaFormData } from "../validations/categoriaSchema";
@@ -63,7 +64,7 @@ const useCategory = () => {
   };
 
   const atualizarCategoria = async (
-    categoria: CategoriaFormData,
+    categoria: CategoriaUpdatePayload,
     id: string,
   ) => {
     await dispatch(updateCategoria({ categoria, id })).unwrap();

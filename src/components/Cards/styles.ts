@@ -400,13 +400,19 @@ export const TopBar = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+
+  @media (max-width: 640px) {
+    > button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 `;
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-xl);
+export const SectionMeta = styled.span`
+  font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
+  color: var(--text-secondary);
 `;
 
 export const CardsGrid = styled.div`

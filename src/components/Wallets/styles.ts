@@ -206,18 +206,28 @@ export const TopBar = styled.div`
   gap: var(--space-3);
 `;
 
+export const SectionMeta = styled.span`
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+`;
+
 export const TopActions = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
-`;
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-lg);
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
+  @media (max-width: 640px) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    width: 100%;
+
+    > button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 `;
 
 export const SummaryGrid = styled.div`

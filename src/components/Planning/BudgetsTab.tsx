@@ -1,0 +1,444 @@
+import { useEffect, useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faCircleExclamation,
+  faCopy,
+  faPenToSquare,
+  faPlus,
+  faRotateRight,
+  faTrashCan,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import usePlanning from "../../Hooks/usePlanning";
+import useCategory from "../../Hooks/useCategory";
+import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
+import SkeletonCustom from "../SkeletonCustom";
+import BudgetFormPanel from "./BudgetFormPanel";
+import {
+  CopyPreviousBudgetModal,
+  DeleteBudgetModal,
+} from "./BudgetConfirmModals";
+import LoadingLocker from "./LoadingLocker";
+import PlanningMetricCard from "./PlanningMetricCard";
+import {
+  ALLOCATION_BUCKET_LABELS,
+  ALLOCATION_BUCKET_TONES,
+  BUDGET_STATUS_META,
+} from "./constants";
+import type { CategoryBudgetItem } from "../../Store/reducers/planning";
+import * as S from "./styles";
+
+const BudgetsTab = () => {
+  const {
+    competence,
+    budgets,
+    loadBudgets,
+    addBudget,
+    editBudget,
+    removeBudget,
+    copyBudgetsFromPrevious,
+  } = usePlanning();
+  const {
+    categorias: { despesa: expenseCategories },
+  } = useCategory();
+  const { formatMoney } = usePrivacy();
+  const { showSuccess, showError } = useToast();
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingBudget, setEditingBudget] = useState<CategoryBudgetItem | null>(
+    null,
+  );
+  const [busyLabel, setBusyLabel] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [copyModalOpen, setCopyModalOpen] = useState(false);
+  const [overwriteCopy, setOverwriteCopy] = useState(false);
+  const [budgetToDelete, setBudgetToDelete] =
+    useState<CategoryBudgetItem | null>(null);
+
+  useEffect(() => {
+    setActionError(null);
+    void loadBudgets(competence);
+  }, [competence, loadBudgets]);
+
+  const data = budgets.data;
+  const items = useMemo(() => data?.items ?? [], [data]);
+  const existingCategoryIds = useMemo(
+    () => new Set(items.map((i) => i.categoryId)),
+    [items],
+  );
+  const isBusy = busyLabel !== null;
+  const isRefreshing = budgets.status === "loading" && Boolean(data);
+
+  const handleOpenNew = () => {
+    setEditingBudget(null);
+    setFormError(null);
+    setActionError(null);
+    setFormOpen(true);
+  };
+
+  const handleOpenEdit = (item: CategoryBudgetItem) => {
+    setEditingBudget(item);
+    setFormError(null);
+    setActionError(null);
+    setFormOpen(true);
+  };
+
+  const handleSubmitForm = async (form: {
+    categoryId: string;
+    plannedAmount: number;
+    warningThresholdPercent: number;
+  }) => {
+    setBusyLabel(
+      editingBudget ? "Atualizando orçamento..." : "Criando orçamento...",
+    );
+    setFormError(null);
+    try {
+      if (editingBudget) {
+        const res = await editBudget(
+          editingBudget.id,
+          {
+            plannedAmount: form.plannedAmount,
+            warningThresholdPercent: form.warningThresholdPercent,
+          },
+          competence,
+        );
+        if (res.ok) {
+          showSuccess("Orçamento atualizado.");
+          setFormOpen(false);
+          setEditingBudget(null);
+        } else {
+          setFormError(res.error);
+          showError(res.error);
+        }
+      } else {
+        const res = await addBudget({
+          categoryId: form.categoryId,
+          competence,
+          plannedAmount: form.plannedAmount,
+          warningThresholdPercent: form.warningThresholdPercent,
+        });
+        if (res.ok) {
+          showSuccess("Orçamento criado.");
+          setFormOpen(false);
+        } else {
+          setFormError(res.error);
+          showError(res.error);
+        }
+      }
+    } finally {
+      setBusyLabel(null);
+    }
+  };
+
+  const handleCopyPrevious = async (overwrite: boolean) => {
+    setBusyLabel("Copiando mês anterior...");
+    setActionError(null);
+    try {
+      const res = await copyBudgetsFromPrevious({
+        targetCompetence: competence,
+        overwrite,
+      });
+      if (res.ok) {
+        const { copiedCount, overwrittenCount, skippedCount } = res.data;
+        showSuccess(
+          `${copiedCount} criado(s), ${overwrittenCount} atualizado(s), ${skippedCount} mantido(s).`,
+        );
+        setCopyModalOpen(false);
+        setOverwriteCopy(false);
+      } else {
+        setActionError(res.error);
+        showError(res.error);
+      }
+    } finally {
+      setBusyLabel(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!budgetToDelete) return;
+    setBusyLabel("Excluindo orçamento...");
+    setActionError(null);
+    try {
+      const res = await removeBudget(budgetToDelete.id, competence);
+      if (res.ok) {
+        showSuccess("Orçamento excluído.");
+        setBudgetToDelete(null);
+      } else {
+        setActionError(res.error);
+        showError(res.error);
+      }
+    } finally {
+      setBusyLabel(null);
+    }
+  };
+
+  if (budgets.status === "loading" && !data) {
+    return (
+      <>
+        <S.KpiGrid>
+          <SkeletonCustom altura="92px" largura="100%" />
+          <SkeletonCustom altura="92px" largura="100%" />
+          <SkeletonCustom altura="92px" largura="100%" />
+          <SkeletonCustom altura="92px" largura="100%" />
+        </S.KpiGrid>
+        <S.CardsGrid>
+          <SkeletonCustom altura="176px" largura="100%" />
+          <SkeletonCustom altura="176px" largura="100%" />
+          <SkeletonCustom altura="176px" largura="100%" />
+        </S.CardsGrid>
+      </>
+    );
+  }
+
+  if (budgets.status === "failed" && !data) {
+    return (
+      <S.EmptyState role="alert">
+        <p>{budgets.error ?? "Erro ao carregar orçamentos."}</p>
+        <S.SecondaryButton
+          type="button"
+          onClick={() => void loadBudgets(competence)}
+        >
+          <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
+          Tentar novamente
+        </S.SecondaryButton>
+      </S.EmptyState>
+    );
+  }
+
+  return (
+    <S.LockerRegion aria-busy={isBusy || isRefreshing}>
+      <LoadingLocker
+        visible={isRefreshing || (isBusy && !formOpen)}
+        label={busyLabel ?? "Atualizando orçamentos..."}
+      />
+
+      <S.KpiGrid>
+        <S.KpiCard>
+          <S.KpiLabel>Total Planejado</S.KpiLabel>
+          <S.KpiValue>{formatMoney(data?.totalPlanned ?? 0)}</S.KpiValue>
+          <S.KpiMeta>{items.length} categoria(s)</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Total Realizado</S.KpiLabel>
+          <S.KpiValue
+            $tone={
+              (data?.overallUsagePercent ?? 0) > 100 ? "expense" : "neutral"
+            }
+          >
+            {formatMoney(data?.totalSpent ?? 0)}
+          </S.KpiValue>
+          <S.KpiMeta>{(data?.overallUsagePercent ?? 0).toFixed(1)}%</S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Disponível</S.KpiLabel>
+          <S.KpiValue
+            $tone={(data?.totalRemaining ?? 0) < 0 ? "expense" : "income"}
+          >
+            {formatMoney(data?.totalRemaining ?? 0)}
+          </S.KpiValue>
+          <S.KpiMeta>
+            {(data?.totalRemaining ?? 0) < 0 ? "Acima do teto" : "Saldo livre"}
+          </S.KpiMeta>
+        </S.KpiCard>
+        <S.KpiCard>
+          <S.KpiLabel>Alertas</S.KpiLabel>
+          <S.KpiValue
+            $tone={
+              (data?.exceededCount ?? 0) > 0
+                ? "expense"
+                : (data?.warningCount ?? 0) > 0
+                  ? "warning"
+                  : "income"
+            }
+          >
+            {(data?.exceededCount ?? 0) + (data?.warningCount ?? 0)}
+          </S.KpiValue>
+          <S.KpiMeta>
+            {data?.warningCount ?? 0} atenção · {data?.exceededCount ?? 0}{" "}
+            estourado(s)
+          </S.KpiMeta>
+        </S.KpiCard>
+      </S.KpiGrid>
+
+      <S.Toolbar>
+        <S.CardTitle>Categorias Orçadas</S.CardTitle>
+        <S.ToolbarActions>
+          <S.SecondaryButton
+            type="button"
+            disabled={isBusy}
+            onClick={() => {
+              setActionError(null);
+              if (items.length > 0) {
+                setCopyModalOpen(true);
+              } else {
+                void handleCopyPrevious(false);
+              }
+            }}
+          >
+            <FontAwesomeIcon icon={faCopy} aria-hidden="true" />
+            Copiar mês anterior
+          </S.SecondaryButton>
+          <S.PrimaryButton
+            type="button"
+            disabled={isBusy}
+            onClick={handleOpenNew}
+          >
+            <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+            Novo Orçamento
+          </S.PrimaryButton>
+        </S.ToolbarActions>
+      </S.Toolbar>
+
+      {(actionError || (budgets.status === "failed" && budgets.error)) && (
+        <S.Banner $tone="expense" role="alert">
+          <span>
+            <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />{" "}
+            {actionError ?? budgets.error}
+          </span>
+          <S.IconActionButton
+            type="button"
+            aria-label="Fechar aviso de erro"
+            title="Fechar"
+            onClick={() => setActionError(null)}
+          >
+            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+          </S.IconActionButton>
+        </S.Banner>
+      )}
+
+      {formOpen && (
+        <BudgetFormPanel
+          key={editingBudget?.id ?? "new"}
+          expenseCategories={expenseCategories}
+          existingCategoryIds={existingCategoryIds}
+          editingBudget={editingBudget}
+          submitting={isBusy}
+          apiError={formError}
+          onSubmit={handleSubmitForm}
+          onCancel={() => {
+            setFormOpen(false);
+            setEditingBudget(null);
+            setFormError(null);
+          }}
+        />
+      )}
+
+      {items.length === 0 ? (
+        <S.EmptyState>
+          <p>Nenhum orçamento cadastrado neste mês.</p>
+          <S.ActionsGroup>
+            <S.PrimaryButton
+              type="button"
+              disabled={isBusy}
+              onClick={handleOpenNew}
+            >
+              <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+              Novo Orçamento
+            </S.PrimaryButton>
+            <S.SecondaryButton
+              type="button"
+              disabled={isBusy}
+              onClick={() => void handleCopyPrevious(false)}
+            >
+              <FontAwesomeIcon icon={faCopy} aria-hidden="true" />
+              Copiar mês anterior
+            </S.SecondaryButton>
+          </S.ActionsGroup>
+        </S.EmptyState>
+      ) : (
+        <S.CardsGrid>
+          {items.map((item) => {
+            const meta = BUDGET_STATUS_META[item.status] ?? {
+              label: "Dentro do teto",
+              tone: "income" as const,
+            };
+
+            return (
+              <PlanningMetricCard
+                key={item.id}
+                title={item.categoryName}
+                subSlot={
+                  item.allocationBucket ? (
+                    <S.Badge
+                      $tone={ALLOCATION_BUCKET_TONES[item.allocationBucket]}
+                    >
+                      {ALLOCATION_BUCKET_LABELS[item.allocationBucket]}
+                    </S.Badge>
+                  ) : (
+                    <S.MutedText>Sem balde</S.MutedText>
+                  )
+                }
+                headerRight={
+                  <S.ActionsGroup>
+                    <S.IconActionButton
+                      type="button"
+                      disabled={isBusy}
+                      aria-label={`Editar orçamento de ${item.categoryName}`}
+                      title="Editar"
+                      onClick={() => handleOpenEdit(item)}
+                    >
+                      <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
+                    </S.IconActionButton>
+                    <S.IconActionButton
+                      type="button"
+                      $danger
+                      disabled={isBusy}
+                      aria-label={`Excluir orçamento de ${item.categoryName}`}
+                      title="Excluir"
+                      onClick={() => setBudgetToDelete(item)}
+                    >
+                      <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+                    </S.IconActionButton>
+                  </S.ActionsGroup>
+                }
+                heroAmount={formatMoney(item.spentAmount)}
+                heroTone={meta.tone}
+                referenceText={formatMoney(item.plannedAmount)}
+                progressPercent={item.usagePercent}
+                progressDisplayPercent={`${item.usagePercent.toFixed(0)}%`}
+                barTone={meta.tone}
+                percentTone={meta.tone}
+                ariaProgressLabel={`Uso do orçamento de ${item.categoryName}`}
+                footerLeft={
+                  <S.MutedText>
+                    {item.remainingAmount >= 0 ? "Restante" : "Excedido"}{" "}
+                    <S.TabularValue
+                      $tone={item.remainingAmount < 0 ? "expense" : "income"}
+                    >
+                      {formatMoney(Math.abs(item.remainingAmount))}
+                    </S.TabularValue>
+                  </S.MutedText>
+                }
+                footerRight={<S.Badge $tone={meta.tone}>{meta.label}</S.Badge>}
+              />
+            );
+          })}
+        </S.CardsGrid>
+      )}
+
+      <CopyPreviousBudgetModal
+        isOpen={copyModalOpen}
+        competence={competence}
+        overwrite={overwriteCopy}
+        isBusy={isBusy}
+        onChangeOverwrite={setOverwriteCopy}
+        onClose={() => {
+          setCopyModalOpen(false);
+          setOverwriteCopy(false);
+        }}
+        onConfirm={() => void handleCopyPrevious(overwriteCopy)}
+      />
+
+      <DeleteBudgetModal
+        budget={budgetToDelete}
+        isBusy={isBusy}
+        onClose={() => setBudgetToDelete(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
+    </S.LockerRegion>
+  );
+};
+
+export default BudgetsTab;

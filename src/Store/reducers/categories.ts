@@ -11,6 +11,8 @@ import type { CategoriaFormData } from "../../validations/categoriaSchema";
 import { logarUsuario, logout } from "./auth";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 
+export type CategoriaUpdatePayload = Partial<CategoriaFormData>;
+
 export interface ErrorResponse {
   success: boolean;
   errors: string[];
@@ -146,7 +148,7 @@ export const getIcones = createAsyncThunk<
 
 export const updateCategoria = createAsyncThunk<
   ResponsePayload<Category>,
-  { categoria: CategoriaFormData; id: string },
+  { categoria: CategoriaUpdatePayload; id: string },
   { rejectValue: string }
 >("updateCategories", async ({ categoria, id }, { rejectWithValue }) => {
   try {
@@ -470,25 +472,36 @@ const categoriesSlice = createSlice({
           state.items.despesa.find((c) => c.id === id) ??
           (state.itemById.item?.id === id ? state.itemById.item : undefined);
 
-        const novoTipo = Number(enviados.type);
-        const novoIcone =
-          state.icone.item.find((i) => i.id === enviados.iconId) ??
-          retornado?.icone ??
-          existente?.icone;
-        const novaCor =
-          state.cores.item.find((c) => c.id === enviados.corId) ??
-          retornado?.cor ??
-          existente?.cor;
-
         if (existente || retornado) {
           const base = (retornado ?? existente)!;
+          const novoTipo =
+            enviados.type !== undefined ? Number(enviados.type) : base.type;
+          const novoIcone =
+            (enviados.iconId
+              ? state.icone.item.find((i) => i.id === enviados.iconId)
+              : undefined) ??
+            retornado?.icone ??
+            existente?.icone;
+          const novaCor =
+            (enviados.corId
+              ? state.cores.item.find((c) => c.id === enviados.corId)
+              : undefined) ??
+            retornado?.cor ??
+            existente?.cor;
+
           const atualizada: Category = {
             ...base,
             id,
-            name: enviados.name,
+            name: enviados.name ?? base.name,
             type: novoTipo,
-            iconId: enviados.iconId,
-            corId: enviados.corId,
+            iconId: enviados.iconId ?? base.iconId,
+            corId: enviados.corId ?? base.corId,
+            allocationBucket:
+              retornado?.allocationBucket !== undefined
+                ? retornado.allocationBucket
+                : enviados.clearAllocationBucket
+                  ? null
+                  : (enviados.allocationBucket ?? base.allocationBucket),
             isDefault: base.isDefault ?? existente?.isDefault,
             icone: novoIcone!,
             cor: novaCor!,

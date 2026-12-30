@@ -24,8 +24,8 @@ import { DeleteSection } from "../Delete/styles";
 import Button from "../Button";
 import useCategory from "../../Hooks/useCategory";
 import { useToast } from "../../contexts/Toast/useToast";
-import { AllocationBucket } from "../../Store/reducers/planning";
-import type { CategoriaFormData } from "../../validations/categoriaSchema";
+import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
+import type { CategoriaUpdatePayload } from "../../Store/reducers/categories";
 
 export const CategoriaTabela = () => {
   const {
@@ -57,10 +57,10 @@ export const CategoriaTabela = () => {
     const bucket = rawValue === "" ? null : Number(rawValue);
     setUpdatingBucketId(categoryId);
     try {
-      const payload = {
+      const payload: CategoriaUpdatePayload = {
         allocationBucket: bucket,
         clearAllocationBucket: bucket === null,
-      } as unknown as CategoriaFormData;
+      };
 
       await atualizaCategoria.atualizarCategoria(payload, categoryId);
       recarregarCategorias();
@@ -185,9 +185,11 @@ export const CategoriaTabela = () => {
               onChange={(e) => void handleBucketChange(item.id, e.target.value)}
             >
               <option value="">Sem classificação</option>
-              <option value={AllocationBucket.Essential}>Essenciais</option>
-              <option value={AllocationBucket.Want}>Desejos</option>
-              <option value={AllocationBucket.Savings}>Poupança</option>
+              {ALLOCATION_BUCKET_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </td>
         )}

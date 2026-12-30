@@ -122,7 +122,6 @@ export const SeletorSection = styled.section.withConfig({
     font-size: var(--fs-md);
     font-weight: 500;
     cursor: pointer;
-    text-transform: capitalize;
     transition:
       border-color var(--transition-fast),
       background-color var(--transition-fast),
@@ -181,7 +180,10 @@ export const SeletorSection = styled.section.withConfig({
   .comparativo-range {
     font-size: var(--fs-sm);
     color: var(--text-secondary);
-    text-transform: capitalize;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
 
     strong {
       color: var(--text-primary);

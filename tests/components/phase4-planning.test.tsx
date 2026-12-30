@@ -22,6 +22,7 @@ describe("Fase 4 — Planejamento Ativo (/planejamento)", () => {
       screen.getByRole("tab", { name: /Equilíbrio 50\/30\/20/i }),
     );
     expect(await screen.findByText("Regra 50/30/20")).toBeInTheDocument();
+    expect(screen.getByText(/Livre:/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Classificar em Categorias/i }),
     ).toHaveAttribute("href", "/categorias");

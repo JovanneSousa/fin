@@ -33,6 +33,7 @@ import type { TiposColuna } from "../../Hooks/useTransactions";
 import TopoTabela from "./TopoTabela";
 import Button from "../Button";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
 import {
   settleTransaction,
   type Transacao,
@@ -50,6 +51,7 @@ interface ColunaTabela {
 const TransacaoTabela = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { formatMoney, hideValues } = usePrivacy();
+  const { showSuccess, showError } = useToast();
   const [isFilterActive, setIsFilterActive] = useState(false);
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<Transacao | null>(null);
@@ -93,7 +95,12 @@ const TransacaoTabela = () => {
     if (!item.id) return;
     setSettlingId(item.id);
     try {
-      await dispatch(settleTransaction(item.id));
+      const res = await dispatch(settleTransaction(item.id));
+      if (settleTransaction.fulfilled.match(res)) {
+        showSuccess("Transação efetivada com sucesso.");
+      } else {
+        showError(res.payload ?? "Não foi possível efetivar a transação.");
+      }
     } finally {
       setSettlingId(null);
     }
@@ -433,7 +440,7 @@ const TransacaoTabela = () => {
       <Modal
         isOpen={isFilterActive}
         onClose={() => setIsFilterActive(false)}
-        title="Filtros e Ordenação"
+        title="Filtros"
         maxWidth="540px"
       >
         {isFilterActive && (

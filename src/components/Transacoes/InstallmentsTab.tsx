@@ -21,6 +21,10 @@ import {
 } from "../../Store/reducers/transactions";
 import { fetchCards } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
+import Modal from "../ModalContainer";
+import Button from "../Button";
+import { DeleteSection } from "../Delete/styles";
 import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
 
@@ -33,13 +37,16 @@ const planStatusBadge = (status: number) => {
 const InstallmentsTab = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { formatMoney } = usePrivacy();
+  const { showSuccess, showError } = useToast();
   const { items, status, error, deletingId } = useSelector(
     (state: RootReducer) => state.installments,
   );
   const { startDate, endDate } = useSelector(
     (state: RootReducer) => state.transactions.periodoSelecionado,
   );
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [planToDelete, setPlanToDelete] = useState<InstallmentPlanItem | null>(
+    null,
+  );
   const [filterStatus, setFilterStatus] = useState<InstallmentFilterStatus>("active");
   const [filterCompetence, setFilterCompetence] = useState("");
 
@@ -54,8 +61,9 @@ const InstallmentsTab = () => {
 
   const isFailed = status === "failed" || Boolean(error);
 
-  const handleConfirmDelete = async (id: string) => {
-    const res = await dispatch(deleteInstallmentPlan(id));
+  const handleConfirmDelete = async () => {
+    if (!planToDelete) return;
+    const res = await dispatch(deleteInstallmentPlan(planToDelete.id));
     if (deleteInstallmentPlan.fulfilled.match(res)) {
       void dispatch(fetchSaldoTotal());
       void dispatch(fetchBalanceSummary());
@@ -63,29 +71,15 @@ const InstallmentsTab = () => {
       if (startDate && endDate) {
         void dispatch(fetchTransactionsPeriod({ startDate, endDate, silent: true }));
       }
+      showSuccess("Parcelamento excluído com sucesso.");
+      setPlanToDelete(null);
+    } else {
+      showError(res.payload ?? "Não foi possível excluir o parcelamento.");
     }
-    setConfirmId(null);
   };
 
   const renderActions = (plan: InstallmentPlanItem) => {
     const busy = deletingId === plan.id;
-    if (confirmId === plan.id) {
-      return (
-        <S.ActionsGroup>
-          <S.PrimaryActionButton
-            type="button"
-            disabled={busy}
-            onClick={() => handleConfirmDelete(plan.id)}
-          >
-            Confirmar
-          </S.PrimaryActionButton>
-          <S.SecondaryActionButton type="button" onClick={() => setConfirmId(null)}>
-            Cancelar
-          </S.SecondaryActionButton>
-        </S.ActionsGroup>
-      );
-    }
-
     return (
       <S.GhostIconButton
         type="button"
@@ -93,7 +87,7 @@ const InstallmentsTab = () => {
         disabled={busy}
         aria-label={`Excluir parcelamento ${plan.originalDescription}`}
         title="Excluir parcelamento"
-        onClick={() => setConfirmId(plan.id)}
+        onClick={() => setPlanToDelete(plan)}
       >
         <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
       </S.GhostIconButton>
@@ -333,6 +327,44 @@ const InstallmentsTab = () => {
           </S.MobileCardList>
         </>
       )}
+
+      <Modal
+        isOpen={planToDelete !== null}
+        onClose={() => {
+          if (deletingId !== planToDelete?.id) setPlanToDelete(null);
+        }}
+        title="Excluir parcelamento"
+        maxWidth="420px"
+      >
+        <DeleteSection>
+          {planToDelete && (
+            <>
+              <p className="title-delete">Deseja excluir o parcelamento:</p>
+              <p className="desp-name">{planToDelete.originalDescription}?</p>
+              <div className="button-container">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  padding="small"
+                  disabled={deletingId === planToDelete.id}
+                  onClick={() => setPlanToDelete(null)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  padding="small"
+                  disabled={deletingId === planToDelete.id}
+                  onClick={() => void handleConfirmDelete()}
+                >
+                  {deletingId === planToDelete.id ? "Excluindo..." : "Excluir"}
+                </Button>
+              </div>
+            </>
+          )}
+        </DeleteSection>
+      </Modal>
     </S.PanelSurface>
   );
 };

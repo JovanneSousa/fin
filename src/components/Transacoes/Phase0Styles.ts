@@ -249,6 +249,15 @@ export const TextInput = styled.input`
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
 
+  &[aria-invalid="true"] {
+    border-color: var(--color-expense);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
   @media (max-width: 768px) {
     font-size: var(--fs-lg);
     min-height: 44px;
@@ -274,6 +283,15 @@ export const SelectInput = styled.select`
     outline: none;
     border-color: var(--brand-primary);
     box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-expense);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
   }
 
   @media (max-width: 768px) {

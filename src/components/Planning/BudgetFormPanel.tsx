@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import type { Category } from "../../Store/reducers/categories";
 import type { CategoryBudgetItem } from "../../Store/reducers/planning";
+import LoadingLocker from "./LoadingLocker";
 import * as S from "./styles";
 
 interface BudgetFormPanelProps {
@@ -89,14 +90,7 @@ const BudgetFormPanel = ({
       aria-busy={submitting}
       aria-label={editingBudget ? "Editar orçamento" : "Novo orçamento"}
     >
-      {submitting && (
-        <S.LockerOverlay role="status" aria-live="polite">
-          <S.LockerPill>
-            <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
-            Salvando orçamento...
-          </S.LockerPill>
-        </S.LockerOverlay>
-      )}
+      <LoadingLocker visible={submitting} label="Salvando orçamento..." />
 
       <S.CardHeader>
         <S.CardTitle>

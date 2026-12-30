@@ -230,13 +230,6 @@ export const TopActions = styled.div`
   }
 `;
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-lg);
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-`;
-
 export const SummaryGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));

@@ -415,13 +415,6 @@ export const SectionMeta = styled.span`
   color: var(--text-secondary);
 `;
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-`;
-
 export const CardsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));

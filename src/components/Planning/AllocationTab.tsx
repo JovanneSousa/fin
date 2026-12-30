@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCircleExclamation,
   faPenToSquare,
   faRotateRight,
-  faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   Bar,
@@ -22,6 +21,8 @@ import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { useToast } from "../../contexts/Toast/useToast";
 import SkeletonCustom from "../SkeletonCustom";
 import AllocationRuleFormPanel from "./AllocationRuleFormPanel";
+import LoadingLocker from "./LoadingLocker";
+import PlanningMetricCard from "./PlanningMetricCard";
 import {
   ALLOCATION_BUCKET_LABELS,
   ALLOCATION_BUCKET_TONES,
@@ -57,6 +58,16 @@ const AllocationTab = () => {
 
   const data = allocationSummary.data;
   const isRefreshing = allocationSummary.status === "loading" && Boolean(data);
+
+  const chartData = useMemo(
+    () =>
+      (data?.buckets ?? []).map((b) => ({
+        name: ALLOCATION_BUCKET_LABELS[b.bucket] ?? b.label,
+        Planejado: b.plannedAmount,
+        Realizado: b.realizedAmount,
+      })),
+    [data?.buckets],
+  );
 
   const handleSaveRule = async (payload: {
     essentialPercent: number;
@@ -112,12 +123,6 @@ const AllocationTab = () => {
 
   if (!data) return null;
 
-  const chartData = data.buckets.map((b) => ({
-    name: ALLOCATION_BUCKET_LABELS[b.bucket] ?? b.label,
-    Planejado: b.plannedAmount,
-    Realizado: b.realizedAmount,
-  }));
-
   const incomeSourceLabel =
     data.incomeBaseSource === "Actual"
       ? "Renda do mês"
@@ -127,14 +132,10 @@ const AllocationTab = () => {
 
   return (
     <S.LockerRegion aria-busy={isRefreshing || submitting}>
-      {isRefreshing && (
-        <S.LockerOverlay role="status" aria-live="polite">
-          <S.LockerPill>
-            <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
-            Atualizando equilíbrio...
-          </S.LockerPill>
-        </S.LockerOverlay>
-      )}
+      <LoadingLocker
+        visible={isRefreshing}
+        label="Atualizando equilíbrio..."
+      />
 
       <S.Toolbar>
         <div>
@@ -190,6 +191,7 @@ const AllocationTab = () => {
 
       {ruleFormOpen && (
         <AllocationRuleFormPanel
+          key={`${data.rule.essentialPercent}-${data.rule.wantPercent}-${data.rule.savingsPercent}-${data.rule.monthlyIncomeTarget ?? ""}`}
           rule={data.rule}
           submitting={submitting}
           apiError={ruleError}
@@ -220,47 +222,22 @@ const AllocationTab = () => {
                 : bucketTone;
 
           return (
-            <S.ItemCard key={bucket.bucket}>
-              <S.CardTopRow>
-                <S.CardIdentity>
-                  <S.TruncatedTitle title={bucket.label}>
-                    {ALLOCATION_BUCKET_LABELS[bucket.bucket] ?? bucket.label}
-                  </S.TruncatedTitle>
-                  <S.CardSubSlot>
-                    <S.MutedText>Alvo {bucket.targetPercent}%</S.MutedText>
-                  </S.CardSubSlot>
-                </S.CardIdentity>
+            <PlanningMetricCard
+              key={bucket.bucket}
+              title={ALLOCATION_BUCKET_LABELS[bucket.bucket] ?? bucket.label}
+              subSlot={<S.MutedText>Alvo {bucket.targetPercent}%</S.MutedText>}
+              headerRight={
                 <S.Badge $tone={statusMeta.tone}>{statusMeta.label}</S.Badge>
-              </S.CardTopRow>
-
-              <S.CardHeroRow>
-                <S.HeroAmount $tone={statusMeta.tone}>
-                  {formatMoney(bucket.realizedAmount)}
-                </S.HeroAmount>
-                <S.MutedText>
-                  de{" "}
-                  <S.TabularValue>
-                    {formatMoney(bucket.plannedAmount)}
-                  </S.TabularValue>
-                </S.MutedText>
-              </S.CardHeroRow>
-
-              <S.ProgressRow>
-                <S.ProgressTrack
-                  role="progressbar"
-                  aria-valuenow={Math.min(100, Math.round(barPercent))}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`Execução de ${bucket.label}`}
-                >
-                  <S.ProgressFill $percent={barPercent} $tone={barTone} />
-                </S.ProgressTrack>
-                <S.PercentLabel $tone={statusMeta.tone}>
-                  {bucket.realizedPercentOfIncome.toFixed(0)}%
-                </S.PercentLabel>
-              </S.ProgressRow>
-
-              <S.CardFooterRow>
+              }
+              heroAmount={formatMoney(bucket.realizedAmount)}
+              heroTone={statusMeta.tone}
+              referenceText={formatMoney(bucket.plannedAmount)}
+              progressPercent={barPercent}
+              progressDisplayPercent={`${bucket.realizedPercentOfIncome.toFixed(0)}%`}
+              barTone={barTone}
+              percentTone={statusMeta.tone}
+              ariaProgressLabel={`Execução de ${bucket.label}`}
+              footerLeft={
                 <S.MutedText>
                   Desvio{" "}
                   <S.TabularValue $tone={statusMeta.tone}>
@@ -268,12 +245,14 @@ const AllocationTab = () => {
                     {formatMoney(bucket.varianceAmount)}
                   </S.TabularValue>
                 </S.MutedText>
+              }
+              footerRight={
                 <S.MutedText>
                   {bucket.variancePercent > 0 ? "+" : ""}
                   {bucket.variancePercent.toFixed(1)} pp
                 </S.MutedText>
-              </S.CardFooterRow>
-            </S.ItemCard>
+              }
+            />
           );
         })}
       </S.CardsGrid>

@@ -17,6 +17,8 @@ import { useToast } from "../../contexts/Toast/useToast";
 import SkeletonCustom from "../SkeletonCustom";
 import Modal from "../ModalContainer";
 import BudgetFormPanel from "./BudgetFormPanel";
+import LoadingLocker from "./LoadingLocker";
+import PlanningMetricCard from "./PlanningMetricCard";
 import {
   ALLOCATION_BUCKET_LABELS,
   ALLOCATION_BUCKET_TONES,
@@ -216,14 +218,10 @@ const BudgetsTab = () => {
 
   return (
     <S.LockerRegion aria-busy={isBusy || isRefreshing}>
-      {(isRefreshing || (isBusy && !formOpen)) && (
-        <S.LockerOverlay role="status" aria-live="polite">
-          <S.LockerPill>
-            <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
-            {busyLabel ?? "Atualizando orçamentos..."}
-          </S.LockerPill>
-        </S.LockerOverlay>
-      )}
+      <LoadingLocker
+        visible={isRefreshing || (isBusy && !formOpen)}
+        label={busyLabel ?? "Atualizando orçamentos..."}
+      />
 
       <S.KpiGrid>
         <S.KpiCard>
@@ -321,6 +319,7 @@ const BudgetsTab = () => {
 
       {formOpen && (
         <BudgetFormPanel
+          key={editingBudget?.id ?? "new"}
           expenseCategories={expenseCategories}
           existingCategoryIds={existingCategoryIds}
           editingBudget={editingBudget}
@@ -366,25 +365,21 @@ const BudgetsTab = () => {
             };
 
             return (
-              <S.ItemCard key={item.id}>
-                <S.CardTopRow>
-                  <S.CardIdentity>
-                    <S.TruncatedTitle title={item.categoryName}>
-                      {item.categoryName}
-                    </S.TruncatedTitle>
-                    <S.CardSubSlot>
-                      {item.allocationBucket ? (
-                        <S.Badge
-                          $tone={ALLOCATION_BUCKET_TONES[item.allocationBucket]}
-                        >
-                          {ALLOCATION_BUCKET_LABELS[item.allocationBucket]}
-                        </S.Badge>
-                      ) : (
-                        <S.MutedText>Sem balde</S.MutedText>
-                      )}
-                    </S.CardSubSlot>
-                  </S.CardIdentity>
-
+              <PlanningMetricCard
+                key={item.id}
+                title={item.categoryName}
+                subSlot={
+                  item.allocationBucket ? (
+                    <S.Badge
+                      $tone={ALLOCATION_BUCKET_TONES[item.allocationBucket]}
+                    >
+                      {ALLOCATION_BUCKET_LABELS[item.allocationBucket]}
+                    </S.Badge>
+                  ) : (
+                    <S.MutedText>Sem balde</S.MutedText>
+                  )
+                }
+                headerRight={
                   <S.ActionsGroup>
                     <S.IconActionButton
                       type="button"
@@ -406,39 +401,16 @@ const BudgetsTab = () => {
                       <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                     </S.IconActionButton>
                   </S.ActionsGroup>
-                </S.CardTopRow>
-
-                <S.CardHeroRow>
-                  <S.HeroAmount $tone={meta.tone}>
-                    {formatMoney(item.spentAmount)}
-                  </S.HeroAmount>
-                  <S.MutedText>
-                    de{" "}
-                    <S.TabularValue>
-                      {formatMoney(item.plannedAmount)}
-                    </S.TabularValue>
-                  </S.MutedText>
-                </S.CardHeroRow>
-
-                <S.ProgressRow>
-                  <S.ProgressTrack
-                    role="progressbar"
-                    aria-valuenow={Math.min(100, Math.round(item.usagePercent))}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`Uso do orçamento de ${item.categoryName}`}
-                  >
-                    <S.ProgressFill
-                      $percent={item.usagePercent}
-                      $tone={meta.tone}
-                    />
-                  </S.ProgressTrack>
-                  <S.PercentLabel $tone={meta.tone}>
-                    {item.usagePercent.toFixed(0)}%
-                  </S.PercentLabel>
-                </S.ProgressRow>
-
-                <S.CardFooterRow>
+                }
+                heroAmount={formatMoney(item.spentAmount)}
+                heroTone={meta.tone}
+                referenceText={formatMoney(item.plannedAmount)}
+                progressPercent={item.usagePercent}
+                progressDisplayPercent={`${item.usagePercent.toFixed(0)}%`}
+                barTone={meta.tone}
+                percentTone={meta.tone}
+                ariaProgressLabel={`Uso do orçamento de ${item.categoryName}`}
+                footerLeft={
                   <S.MutedText>
                     {item.remainingAmount >= 0 ? "Restante" : "Excedido"}{" "}
                     <S.TabularValue
@@ -447,9 +419,9 @@ const BudgetsTab = () => {
                       {formatMoney(Math.abs(item.remainingAmount))}
                     </S.TabularValue>
                   </S.MutedText>
-                  <S.Badge $tone={meta.tone}>{meta.label}</S.Badge>
-                </S.CardFooterRow>
-              </S.ItemCard>
+                }
+                footerRight={<S.Badge $tone={meta.tone}>{meta.label}</S.Badge>}
+              />
             );
           })}
         </S.CardsGrid>

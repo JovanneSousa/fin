@@ -7,6 +7,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import type { AllocationRuleData } from "../../Store/reducers/planning";
+import LoadingLocker from "./LoadingLocker";
 import * as S from "./styles";
 
 interface AllocationRuleFormPanelProps {
@@ -85,14 +86,7 @@ const AllocationRuleFormPanel = ({
       aria-busy={submitting}
       aria-label="Configurar regra de alocação"
     >
-      {submitting && (
-        <S.LockerOverlay role="status" aria-live="polite">
-          <S.LockerPill>
-            <FontAwesomeIcon icon={faSpinner} spin aria-hidden="true" />
-            Salvando regra...
-          </S.LockerPill>
-        </S.LockerOverlay>
-      )}
+      <LoadingLocker visible={submitting} label="Salvando regra..." />
 
       <S.CardHeader>
         <S.CardTitle>Configurar Regra</S.CardTitle>

@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { fadeSlideUp } from "../../styles/animations";
+import { UnderlineTabButton, UnderlineTabsBar } from "../Tabs/styles";
 
 export const ReportsContainer = styled.section`
   width: 100%;
@@ -23,85 +24,9 @@ export const TopBar = styled.div`
   gap: var(--space-3);
 `;
 
-export const SectionTitle = styled.h2`
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-`;
+export const TabsBar = UnderlineTabsBar;
 
-export const TabsBar = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-1);
-  width: 100%;
-  border-bottom: 1px solid var(--border-subtle);
-  overflow-x: auto;
-  max-width: 100%;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-`;
-
-export const TabButton = styled.button<{ $active?: boolean }>`
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  min-height: 44px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: transparent;
-  color: ${({ $active }) =>
-    $active ? "var(--brand-accent)" : "var(--text-secondary)"};
-  font-size: var(--fs-md);
-  font-weight: ${({ $active }) => ($active ? 600 : 500)};
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: var(--space-2);
-    right: var(--space-2);
-    bottom: -1px;
-    height: 2px;
-    border-radius: var(--radius-pill);
-    background-color: ${({ $active }) =>
-      $active ? "var(--brand-accent)" : "transparent"};
-    transition: background-color var(--transition-fast);
-  }
-
-  svg {
-    font-size: var(--fs-sm);
-    opacity: ${({ $active }) => ($active ? 1 : 0.75)};
-  }
-
-  &:hover {
-    background-color: var(--bg-elevated);
-    color: ${({ $active }) =>
-      $active ? "var(--brand-accent)" : "var(--text-primary)"};
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--brand-accent);
-    outline-offset: -2px;
-  }
-
-  @media (max-width: 768px) {
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--fs-sm);
-    gap: var(--space-1);
-  }
-`;
+export const TabButton = UnderlineTabButton;
 
 export const KpiGrid = styled.div`
   display: grid;

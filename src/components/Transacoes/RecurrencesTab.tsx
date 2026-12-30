@@ -29,7 +29,11 @@ import {
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import { obterDataHojeLocal } from "../../Utils/Datas";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
 import { fetchCards } from "../../Store/reducers/cards";
+import Modal from "../ModalContainer";
+import Button from "../Button";
+import { DeleteSection } from "../Delete/styles";
 import SkeletonCustom from "../SkeletonCustom";
 import * as S from "./Phase0Styles";
 import * as C from "../Cards/styles";
@@ -58,6 +62,7 @@ const statusInfo = (status: number) => {
 const RecurrencesTab = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { formatMoney } = usePrivacy();
+  const { showSuccess, showError } = useToast();
   const { items, subscriptionsSummary, status, error, creating, createError, actionLoadingId } =
     useSelector((state: RootReducer) => state.recurrences);
   const categorias = useSelector((state: RootReducer) => state.categories.items);
@@ -76,9 +81,34 @@ const RecurrencesTab = () => {
   const [categoryId, setCategoryId] = useState("");
   const [creditCardId, setCreditCardId] = useState("");
   const [startDate, setStartDate] = useState(obterDataHojeLocal());
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submittedEmpty, setSubmittedEmpty] = useState(false);
 
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
   const [newAmountValue, setNewAmountValue] = useState("");
+  const [ruleToCancel, setRuleToCancel] = useState<RecurrenceRuleItem | null>(null);
+
+  const resetForm = () => {
+    setType(TransactionType.Despesa);
+    setTitle("");
+    setAmount("");
+    setFrequency(2);
+    setDayRule(0);
+    setBillingDay("10");
+    setAutoSettle(false);
+    setCategoryId("");
+    setCreditCardId("");
+    setStartDate(obterDataHojeLocal());
+    setFormError(null);
+    setSubmittedEmpty(false);
+    dispatch(clearRecurrenceCreateError());
+  };
+
+  const handleCloseForm = () => {
+    if (creating) return;
+    resetForm();
+    setShowForm(false);
+  };
 
   useEffect(() => {
     if (status === "idle") {
@@ -98,11 +128,15 @@ const RecurrencesTab = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     const numericAmount = Number(amount.replace(",", "."));
-    if (!title.trim() || !numericAmount || numericAmount <= 0 || !categoryId) {
+    if (!title.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0 || !categoryId) {
+      setSubmittedEmpty(true);
+      setFormError("Preencha descrição, valor maior que zero e categoria.");
       return;
     }
 
+    setSubmittedEmpty(false);
     const result = await dispatch(
       createRecurrence({
         type,
@@ -119,25 +153,65 @@ const RecurrencesTab = () => {
     );
 
     if (createRecurrence.fulfilled.match(result)) {
-      setTitle("");
-      setAmount("");
-      setCreditCardId("");
+      const hadCard = Boolean(creditCardId);
+      resetForm();
       setShowForm(false);
+      showSuccess("Recorrência criada com sucesso.");
       void dispatch(fetchSubscriptionsSummary());
-      if (creditCardId) {
+      if (hadCard) {
         void dispatch(fetchCards());
       }
+    } else {
+      showError(result.payload ?? "Erro ao criar recorrência.");
     }
   };
 
   const handleSaveAmount = async (id: string) => {
     const parsed = Number(newAmountValue.replace(",", "."));
-    if (!parsed || parsed <= 0) return;
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      showError("Informe um novo valor maior que zero.");
+      return;
+    }
     const result = await dispatch(updateRecurrenceAmount({ id, newAmount: parsed }));
     if (updateRecurrenceAmount.fulfilled.match(result)) {
       setEditingAmountId(null);
       setNewAmountValue("");
+      showSuccess("Valor da recorrência atualizado.");
       void dispatch(fetchSubscriptionsSummary());
+    } else {
+      showError(result.payload ?? "Não foi possível reajustar o valor.");
+    }
+  };
+
+  const handlePause = async (rule: RecurrenceRuleItem) => {
+    const res = await dispatch(pauseRecurrence(rule.id));
+    if (pauseRecurrence.fulfilled.match(res)) {
+      showSuccess("Recorrência pausada.");
+      void dispatch(fetchSubscriptionsSummary());
+    } else {
+      showError(res.payload ?? "Não foi possível pausar a recorrência.");
+    }
+  };
+
+  const handleResume = async (rule: RecurrenceRuleItem) => {
+    const res = await dispatch(resumeRecurrence(rule.id));
+    if (resumeRecurrence.fulfilled.match(res)) {
+      showSuccess("Recorrência reativada.");
+      void dispatch(fetchSubscriptionsSummary());
+    } else {
+      showError(res.payload ?? "Não foi possível reativar a recorrência.");
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!ruleToCancel) return;
+    const res = await dispatch(cancelRecurrence(ruleToCancel.id));
+    if (cancelRecurrence.fulfilled.match(res)) {
+      showSuccess("Recorrência cancelada.");
+      void dispatch(fetchSubscriptionsSummary());
+      setRuleToCancel(null);
+    } else {
+      showError(res.payload ?? "Não foi possível cancelar a recorrência.");
     }
   };
 
@@ -152,8 +226,13 @@ const RecurrencesTab = () => {
             aria-label={`Reajustar valor de ${rule.title}`}
             title="Reajustar valor"
             onClick={() => {
-              setEditingAmountId(rule.id);
-              setNewAmountValue(String(rule.currentAmount));
+              if (editingAmountId === rule.id) {
+                setEditingAmountId(null);
+                setNewAmountValue("");
+              } else {
+                setEditingAmountId(rule.id);
+                setNewAmountValue(String(rule.currentAmount));
+              }
             }}
           >
             <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
@@ -166,10 +245,7 @@ const RecurrencesTab = () => {
             disabled={busy}
             aria-label={`Pausar ${rule.title}`}
             title="Pausar recorrência"
-            onClick={async () => {
-              await dispatch(pauseRecurrence(rule.id));
-              void dispatch(fetchSubscriptionsSummary());
-            }}
+            onClick={() => void handlePause(rule)}
           >
             <FontAwesomeIcon icon={faPause} aria-hidden="true" />
           </S.GhostIconButton>
@@ -181,10 +257,7 @@ const RecurrencesTab = () => {
             disabled={busy}
             aria-label={`Reativar ${rule.title}`}
             title="Reativar recorrência"
-            onClick={async () => {
-              await dispatch(resumeRecurrence(rule.id));
-              void dispatch(fetchSubscriptionsSummary());
-            }}
+            onClick={() => void handleResume(rule)}
           >
             <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
           </S.GhostIconButton>
@@ -197,10 +270,7 @@ const RecurrencesTab = () => {
             disabled={busy}
             aria-label={`Cancelar ${rule.title}`}
             title="Cancelar recorrência"
-            onClick={async () => {
-              await dispatch(cancelRecurrence(rule.id));
-              void dispatch(fetchSubscriptionsSummary());
-            }}
+            onClick={() => setRuleToCancel(rule)}
           >
             <FontAwesomeIcon icon={faBan} aria-hidden="true" />
           </S.GhostIconButton>
@@ -243,14 +313,15 @@ const RecurrencesTab = () => {
       )}
 
       {showForm && !isFailed && (
-        <S.FormPanel onSubmit={handleSubmit}>
+        <S.FormPanel onSubmit={handleSubmit} noValidate>
           <S.FormHeader>
             <S.FormHeading>Nova recorrência</S.FormHeading>
             <S.GhostIconButton
               type="button"
+              disabled={creating}
               aria-label="Fechar formulário"
               title="Fechar formulário"
-              onClick={() => setShowForm(false)}
+              onClick={handleCloseForm}
             >
               <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
             </S.GhostIconButton>
@@ -261,6 +332,7 @@ const RecurrencesTab = () => {
               <S.FieldLabel htmlFor="rec-type">Tipo</S.FieldLabel>
               <S.SelectInput
                 id="rec-type"
+                disabled={creating}
                 value={type}
                 onChange={(e) => {
                   setType(Number(e.target.value) as TransactionType);
@@ -277,10 +349,11 @@ const RecurrencesTab = () => {
               <S.TextInput
                 id="rec-title"
                 type="text"
+                disabled={creating}
+                aria-invalid={submittedEmpty && !title.trim()}
                 placeholder="Ex.: Netflix, Aluguel, Salário"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                required
               />
             </S.FieldGroup>
 
@@ -288,13 +361,17 @@ const RecurrencesTab = () => {
               <S.FieldLabel htmlFor="rec-amount">Valor (R$)</S.FieldLabel>
               <S.TextInput
                 id="rec-amount"
-                type="number"
-                step="0.01"
-                min="0.01"
+                type="text"
+                inputMode="decimal"
+                disabled={creating}
+                aria-invalid={
+                  submittedEmpty &&
+                  (!Number.isFinite(Number(amount.replace(",", "."))) ||
+                    Number(amount.replace(",", ".")) <= 0)
+                }
                 placeholder="0,00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                required
               />
             </S.FieldGroup>
 
@@ -302,9 +379,10 @@ const RecurrencesTab = () => {
               <S.FieldLabel htmlFor="rec-category">Categoria</S.FieldLabel>
               <S.SelectInput
                 id="rec-category"
+                disabled={creating}
+                aria-invalid={submittedEmpty && !categoryId}
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                required
               >
                 <option value="">Selecione</option>
                 {availableCategories.map((cat) => (
@@ -407,10 +485,7 @@ const RecurrencesTab = () => {
             <S.SecondaryActionButton
               type="button"
               disabled={creating}
-              onClick={() => {
-                dispatch(clearRecurrenceCreateError());
-                setShowForm(false);
-              }}
+              onClick={handleCloseForm}
             >
               Cancelar
             </S.SecondaryActionButton>
@@ -420,10 +495,10 @@ const RecurrencesTab = () => {
             </S.PrimaryActionButton>
           </S.FormFooter>
 
-          {createError && (
+          {(formError || createError) && (
             <S.FormErrorBanner role="alert">
               <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
-              <span>{createError}</span>
+              <span>{formError ?? createError}</span>
             </S.FormErrorBanner>
           )}
         </S.FormPanel>
@@ -553,16 +628,27 @@ const RecurrencesTab = () => {
                               type="number"
                               step="0.01"
                               min="0.01"
+                              disabled={busy}
                               value={newAmountValue}
                               onChange={(e) => setNewAmountValue(e.target.value)}
                             />
                             <S.PrimaryActionButton
                               type="button"
                               disabled={busy}
-                              onClick={() => handleSaveAmount(rule.id)}
+                              onClick={() => void handleSaveAmount(rule.id)}
                             >
-                              Salvar
+                              {busy ? "Salvando..." : "Salvar"}
                             </S.PrimaryActionButton>
+                            <S.SecondaryActionButton
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditingAmountId(null);
+                                setNewAmountValue("");
+                              }}
+                            >
+                              Cancelar
+                            </S.SecondaryActionButton>
                           </S.ActionsGroup>
                         ) : (
                           <S.MoneyValue
@@ -607,16 +693,27 @@ const RecurrencesTab = () => {
                           type="number"
                           step="0.01"
                           min="0.01"
+                          disabled={busy}
                           value={newAmountValue}
                           onChange={(e) => setNewAmountValue(e.target.value)}
                         />
                         <S.PrimaryActionButton
                           type="button"
                           disabled={busy}
-                          onClick={() => handleSaveAmount(rule.id)}
+                          onClick={() => void handleSaveAmount(rule.id)}
                         >
-                          Salvar
+                          {busy ? "Salvando..." : "Salvar"}
                         </S.PrimaryActionButton>
+                        <S.SecondaryActionButton
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setEditingAmountId(null);
+                            setNewAmountValue("");
+                          }}
+                        >
+                          Cancelar
+                        </S.SecondaryActionButton>
                       </S.ActionsGroup>
                     ) : (
                       <S.MoneyValue
@@ -634,6 +731,46 @@ const RecurrencesTab = () => {
           </S.MobileCardList>
         </>
       )}
+
+      <Modal
+        isOpen={ruleToCancel !== null}
+        onClose={() => {
+          if (actionLoadingId !== ruleToCancel?.id) setRuleToCancel(null);
+        }}
+        title="Cancelar recorrência"
+        maxWidth="420px"
+      >
+        <DeleteSection>
+          {ruleToCancel && (
+            <>
+              <p className="title-delete">Deseja cancelar a recorrência:</p>
+              <p className="desp-name">{ruleToCancel.title}?</p>
+              <div className="button-container">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  padding="small"
+                  disabled={actionLoadingId === ruleToCancel.id}
+                  onClick={() => setRuleToCancel(null)}
+                >
+                  Voltar
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  padding="small"
+                  disabled={actionLoadingId === ruleToCancel.id}
+                  onClick={() => void handleConfirmCancel()}
+                >
+                  {actionLoadingId === ruleToCancel.id
+                    ? "Cancelando..."
+                    : "Confirmar cancelamento"}
+                </Button>
+              </div>
+            </>
+          )}
+        </DeleteSection>
+      </Modal>
     </S.PanelSurface>
   );
 };

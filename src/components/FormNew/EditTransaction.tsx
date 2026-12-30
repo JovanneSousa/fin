@@ -19,6 +19,7 @@ import { TransactionType } from "../../Utils/Enums/Transacao";
 import type { Transacao } from "../../Store/reducers/transactions";
 import { fetchCards } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import { useToast } from "../../contexts/Toast/useToast";
 import type { AppDispatch } from "../../Store";
 import { InlineFieldRow, MetaInfoBanner } from "./styles";
 
@@ -49,6 +50,7 @@ const mapTransactionToFormValues = (
 const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const { formatMoney, hideValues } = usePrivacy();
+  const { showSuccess, showError } = useToast();
   const {
     itemById,
     transacaoUpdate,
@@ -56,6 +58,8 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
   } = useTransactions();
   const [isEditing, setIsEditing] = useState(false);
   const [status, setStatus] = useState<number>(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const selected = itemById.item;
 
@@ -88,6 +92,8 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
       invoiceId: selected?.invoiceId,
     };
 
+    setSubmitting(true);
+    setSubmitError(null);
     try {
       await transacaoUpdate.atualizarTransacao(payload);
       if (selected?.invoiceId || selected?.creditCardId) {
@@ -95,8 +101,18 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
       }
       reset(data);
       setIsEditing(false);
-    } catch {
-      // Erro já tratado pelo reducer em transacaoUpdate.error
+      showSuccess("Transação atualizada com sucesso.");
+    } catch (err) {
+      const msg =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Erro ao atualizar transação.";
+      setSubmitError(msg);
+      showError(msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -137,7 +153,13 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
           <label htmlFor="edit-descript">Descrição</label>
 
           {isEditing ? (
-            <input id="edit-descript" type="text" {...register("description")} />
+            <input
+              id="edit-descript"
+              type="text"
+              aria-invalid={Boolean(errors.description)}
+              disabled={submitting}
+              {...register("description")}
+            />
           ) : (
             <div className="input-span">{selected?.titulo}</div>
           )}
@@ -161,8 +183,9 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
                 id="edit-value"
                 className="tabular-nums"
                 type="text"
+                aria-invalid={Boolean(errors.amount)}
                 {...register("amount")}
-                disabled={!isEditing}
+                disabled={!isEditing || submitting}
               />
             )}
             <StyledIconForm size="small" icon={faCalculator} />
@@ -171,8 +194,9 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
           <div className="input-wrapper has-icon">
             <label htmlFor="edit-cat-receita">Categoria</label>
             <select
-              disabled={!isEditing}
+              disabled={!isEditing || submitting}
               id="edit-cat-receita"
+              aria-invalid={Boolean(errors.categoryId)}
               {...register("categoryId")}
             >
               {selected?.type === 0
@@ -267,11 +291,17 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
             )}
           </div>
         )}
+        {submitError && (
+          <div className="input-wrapper" role="alert">
+            <span>{submitError}</span>
+          </div>
+        )}
         <div className="button-container">
           <Button
             padding="small"
             variant="secondary"
             type="button"
+            disabled={submitting}
             onClick={isEditing ? handleCancelEdit : onClose}
           >
             {isEditing ? "Cancelar" : "Voltar"}
@@ -282,7 +312,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
               padding="small"
               variant="primary"
               type="submit"
-              disabled={transacaoUpdate.status === "loading"}
+              disabled={submitting || transacaoUpdate.status === "loading"}
             >
               Salvar
             </Button>

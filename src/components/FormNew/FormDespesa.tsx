@@ -54,6 +54,10 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
 
   const resetFormState = () => {
     reset({
+      description: "",
+      amount: "" as unknown as number,
+      categoryId: "",
+      parcelas: "" as unknown as number,
       transactionDate: obterDataHojeLocal(),
       isRecurring: false,
     });
@@ -105,7 +109,13 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
 
       <div className="input-wrapper has-icon">
         <label htmlFor="descript">Descrição</label>
-        <input id="descript" type="text" {...register("description")} />
+        <input
+          id="descript"
+          type="text"
+          aria-invalid={Boolean(errors.description)}
+          disabled={submitting}
+          {...register("description")}
+        />
         <StyledIconForm size={size} icon={faNewspaper} />
         <span>{errors.description?.message}</span>
       </div>
@@ -117,6 +127,8 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
             id="value"
             className="tabular-nums"
             type="text"
+            aria-invalid={Boolean(errors.amount)}
+            disabled={submitting}
             {...register("amount")}
           />
           <StyledIconForm size={size} icon={faCalculator} />
@@ -125,7 +137,12 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
 
         <div className="input-wrapper has-icon">
           <label htmlFor="cat-despesa">Categoria</label>
-          <select id="cat-despesa" {...register("categoryId")}>
+          <select
+            id="cat-despesa"
+            aria-invalid={Boolean(errors.categoryId)}
+            disabled={submitting}
+            {...register("categoryId")}
+          >
             <option value="">Selecione uma categoria</option>
             {despesa.map((des) => (
               <option key={des.id} value={des.id}>
@@ -203,10 +220,11 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
         <div className="input-wrapper">
           <label htmlFor="parc">Quantidade de parcelas</label>
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             id="parc"
-            min={2}
-            max={120}
+            aria-invalid={Boolean(errors.parcelas)}
+            disabled={submitting}
             {...register("parcelas")}
           />
           <span>{errors.parcelas?.message}</span>
@@ -258,7 +276,7 @@ const FormDespesa = ({ size }: ChildrenFormProps) => {
         type="submit"
         disabled={submitting}
       >
-        Adicionar Transação
+        {submitting ? "Salvando..." : "Adicionar Transação"}
       </Button>
     </Formulario>
   );

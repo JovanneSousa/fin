@@ -1,8 +1,16 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PrivateRoute from "./PrivateRoutes";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import Loader from "../components/Loader";
 import DefaultLayout from "../Layouts/DefaultLayout";
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
 
 const AuthCallbackPage = lazy(() => import("../pages/AuthCallbackPage"));
 const LogoutCallbackPage = lazy(() => import("../pages/LogoutCallbackPage"));
@@ -17,6 +25,7 @@ const PlanningPage = lazy(() => import("../pages/PlanningPage"));
 const Rotas = () => {
   return (
     <Suspense fallback={<Loader />}>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />

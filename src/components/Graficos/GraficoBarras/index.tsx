@@ -13,10 +13,14 @@ import { useMemo } from "react";
 import useTransactions from "../../../Hooks/useTransactions";
 import { useFormNew } from "../../../contexts/FormNew/useFormNew";
 import useIsMobile from "../../../Hooks/useIsMobile";
-import Loader from "../../Loader";
+import SkeletonCustom from "../../SkeletonCustom";
 import LegendaItem from "./LegendaItem";
 import Button from "../../Button";
 import { usePrivacy } from "../../../contexts/Privacy/usePrivacy";
+import {
+  computePeriodTotals,
+  formatCompactCurrencyTick,
+} from "../../../Utils/transactionTotals";
 
 const GraficoBarras = () => {
   const { formatMoney, hideValues } = usePrivacy();
@@ -34,16 +38,10 @@ const GraficoBarras = () => {
   const { abreModal } = useFormNew();
   const isMobile = useIsMobile();
 
-  const { receitaTotal, despesaTotal } = useMemo(() => {
-    return itemsFiltrados.reduce(
-      (acc, t) => {
-        if (t.type === 0) acc.receitaTotal += t.valor;
-        if (t.type === 1) acc.despesaTotal += t.valor;
-        return acc;
-      },
-      { receitaTotal: 0, despesaTotal: 0 },
-    );
-  }, [itemsFiltrados]);
+  const { receita: receitaTotal, despesa: despesaTotal, balanco } = useMemo(
+    () => computePeriodTotals(itemsFiltrados),
+    [itemsFiltrados],
+  );
 
   const nomeMes = useMemo(() => {
     return new Intl.DateTimeFormat("pt-BR", {
@@ -70,7 +68,9 @@ const GraficoBarras = () => {
       </div>
 
       <div className="infos-container">
-        {isLoading && <Loader legenda={false} />}
+        {isLoading && (
+          <SkeletonCustom altura={isMobile ? "160px" : "200px"} largura="100%" />
+        )}
 
         {isError && (
           <ChartStateBox role="alert">
@@ -123,14 +123,14 @@ const GraficoBarras = () => {
                   />
                   {!isMobile && (
                     <YAxis
-                      width={64}
+                      width={68}
                       tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(value) =>
                         hideValues
                           ? "R$ •••"
-                          : `R$ ${Number(value).toLocaleString("pt-BR")}`
+                          : formatCompactCurrencyTick(Number(value))
                       }
                     />
                   )}
@@ -176,7 +176,7 @@ const GraficoBarras = () => {
               />
               <LegendaItem
                 label="Balanço Mensal"
-                value={receitaTotal - despesaTotal}
+                value={balanco}
                 loading={isLoading}
               />
             </div>

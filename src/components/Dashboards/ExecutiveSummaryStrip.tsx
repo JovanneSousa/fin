@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
+  faRotateRight,
   faTriangleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
 import useReports from "../../Hooks/useReports";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { formatCompetenceShort } from "../../Utils/Datas";
+import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "../Reports/styles";
 
@@ -38,6 +40,52 @@ const ExecutiveSummaryStrip = () => {
     loadHealth,
     loadForecast,
   ]);
+
+  const isLoadingAll =
+    !netWorth &&
+    !health &&
+    !forecast &&
+    (netWorthStatus === "loading" ||
+      healthStatus === "loading" ||
+      forecastStatus === "loading" ||
+      netWorthStatus === "idle");
+
+  const isFailedAll =
+    !netWorth &&
+    !health &&
+    !forecast &&
+    netWorthStatus === "failed" &&
+    healthStatus === "failed" &&
+    forecastStatus === "failed";
+
+  if (isLoadingAll) {
+    return (
+      <R.ExecutiveStrip aria-busy="true" aria-label="Carregando resumo executivo">
+        <SkeletonCustom altura="44px" largura="100%" />
+      </R.ExecutiveStrip>
+    );
+  }
+
+  if (isFailedAll) {
+    return (
+      <R.ExecutiveStrip role="alert" aria-label="Erro ao carregar resumo executivo">
+        <span className="exec-label">
+          Não foi possível carregar o resumo patrimonial.
+        </span>
+        <Shared.SecondaryActionButton
+          type="button"
+          onClick={() => {
+            void loadNetWorth(6);
+            void loadHealth();
+            void loadForecast(3);
+          }}
+        >
+          <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
+          Tentar novamente
+        </Shared.SecondaryActionButton>
+      </R.ExecutiveStrip>
+    );
+  }
 
   if (!netWorth && !health && !forecast) return null;
 

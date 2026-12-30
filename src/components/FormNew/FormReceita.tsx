@@ -32,11 +32,13 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
   } = useTransactions();
 
   const { wallets, defaultWalletId, refreshWallets } = useWallets();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
 
   const [isRecurringMode, setIsRecurringMode] = useState(false);
   const [status, setStatus] = useState<number>(1);
   const [selectedWalletId, setSelectedWalletId] = useState<string>("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const effectiveWalletId = selectedWalletId || defaultWalletId;
 
@@ -54,7 +56,9 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
     },
   });
 
-  const onSubmit = (data: ReceitaFormData) => {
+  const onSubmit = async (data: ReceitaFormData) => {
+    setSubmitting(true);
+    setSubmitError(null);
     const payload: CreateTransactionRequest = {
       ...data,
       isRecurring: isRecurringMode,
@@ -62,13 +66,31 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       walletId: effectiveWalletId || undefined,
       status,
     };
-    criaTransacao(payload).then(() => {
+    try {
+      await criaTransacao(payload);
       void refreshWallets();
       showSuccess("Receita registrada com sucesso.");
-      reset({ transactionDate: obterDataHojeLocal(), isRecurring: false });
+      reset({
+        description: "",
+        amount: "" as unknown as number,
+        categoryId: "",
+        transactionDate: obterDataHojeLocal(),
+        isRecurring: false,
+      });
       setIsRecurringMode(false);
       setValue("transactionDate", obterDataHojeLocal());
-    });
+    } catch (err) {
+      const msg =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Erro ao registrar receita.";
+      setSubmitError(msg);
+      showError(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -93,7 +115,13 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
       )}
       <div className="input-wrapper has-icon">
         <label htmlFor="descript">Descrição</label>
-        <input id="descript" type="text" {...register("description")} />
+        <input
+          id="descript"
+          type="text"
+          aria-invalid={Boolean(errors.description)}
+          disabled={submitting}
+          {...register("description")}
+        />
         <StyledIconForm size={size} icon={faNewspaper} />
         <span>{errors.description?.message}</span>
       </div>
@@ -104,6 +132,8 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
             id="value"
             className="tabular-nums"
             type="text"
+            aria-invalid={Boolean(errors.amount)}
+            disabled={submitting}
             {...register("amount")}
           />
           <StyledIconForm size={size} icon={faCalculator} />
@@ -111,7 +141,12 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
         </div>
         <div className="input-wrapper has-icon">
           <label htmlFor="cat-receita">Categoria</label>
-          <select id="cat-receita" {...register("categoryId")}>
+          <select
+            id="cat-receita"
+            aria-invalid={Boolean(errors.categoryId)}
+            disabled={submitting}
+            {...register("categoryId")}
+          >
             <option value="">Selecione uma categoria</option>
             {receita.map((cat) => (
               <option key={cat.id} value={cat.id}>
@@ -174,8 +209,18 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
           </SegmentedOption>
         </SegmentedGroup>
       </div>
-      <Button padding="small" variant="primary" type="submit">
-        Adicionar Transação
+      {submitError && (
+        <div className="input-wrapper" role="alert">
+          <span>{submitError}</span>
+        </div>
+      )}
+      <Button
+        padding="small"
+        variant="primary"
+        type="submit"
+        disabled={submitting}
+      >
+        {submitting ? "Salvando..." : "Adicionar Transação"}
       </Button>
     </Formulario>
   );

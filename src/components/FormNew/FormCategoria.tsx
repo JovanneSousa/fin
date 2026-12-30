@@ -108,7 +108,12 @@ const FormCategoria = () => {
       <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
         <div className="input-wrapper">
           <label htmlFor="cat-name">Nome da Categoria</label>
-          <input id="cat-name" type="text" {...register("name")} />
+          <input
+            id="cat-name"
+            type="text"
+            aria-invalid={Boolean(errors.name)}
+            {...register("name")}
+          />
           <span>{errors.name?.message}</span>
         </div>
         <div className="input-wrapper">
@@ -197,7 +202,7 @@ const FormCategoria = () => {
             )}
           </div>
           <div className="flex column">
-            <p className="label">Icone da categoria:</p>
+            <p className="label">Ícone da categoria:</p>
 
             {(iconeIsError || iconeIsEmpy) && <p>{icone.error}</p>}
 

@@ -143,6 +143,16 @@ export const StyledForm = styled.form.withConfig({
       box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
+    &[aria-invalid="true"] {
+      border-color: var(--color-expense);
+
+      &:focus,
+      &:focus-visible {
+        border-color: var(--color-expense);
+        box-shadow: 0 0 0 3px var(--color-expense-soft);
+      }
+    }
+
     &:focus + i,
     &:focus + svg,
     &:focus-visible + i,

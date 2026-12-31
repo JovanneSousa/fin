@@ -16,7 +16,10 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import type { Transacao } from "../../Store/reducers/transactions";
+import type {
+  Transacao,
+  UpdateTransactionRequest,
+} from "../../Store/reducers/transactions";
 import { fetchCards } from "../../Store/reducers/cards";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { useToast } from "../../contexts/Toast/useToast";
@@ -39,12 +42,16 @@ type EditFormTransacao = {
 const mapTransactionToFormValues = (
   transaction: Transacao,
 ): EditFormTransacao => ({
-  description: transaction.titulo,
-  amount: transaction.valor,
-  categoryId: transaction.categoriaId,
-  transactionDate: transaction.dataMovimentacao.split("T")[0] ?? "",
-  isRecurring: transaction.isRecurring,
-  parcelas: transaction.parcelas ?? undefined,
+  description: transaction.title,
+  amount: transaction.amount,
+  categoryId: transaction.categoryId,
+  transactionDate: transaction.transactionDate.split("T")[0] ?? "",
+  isRecurring: Boolean(
+    transaction.recurrenceRuleId ||
+      transaction.installmentPlanId ||
+      (transaction.installments && transaction.installments > 1),
+  ),
+  parcelas: transaction.installments ?? undefined,
 });
 
 const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
@@ -77,19 +84,16 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
   });
 
   const onSubmit = async (data: EditFormTransacao) => {
-    const payload: Transacao = {
-      id: selected?.id,
-      type: selected?.type,
-      titulo: data.description,
-      valor: data.amount,
-      categoriaId: data.categoryId,
-      dataMovimentacao: data.transactionDate,
-      isRecurring: data.isRecurring,
-      parcelas: data.isRecurring ? data.parcelas : undefined,
-      status: selected?.invoiceId ? 1 : status,
-      nature: selected?.nature,
-      creditCardId: selected?.creditCardId,
-      invoiceId: selected?.invoiceId,
+    if (!selected?.id || selected.type === undefined) return;
+
+    const payload: UpdateTransactionRequest = {
+      id: selected.id,
+      type: selected.type,
+      title: data.description,
+      amount: data.amount,
+      categoryId: data.categoryId,
+      transactionDate: data.transactionDate,
+      walletId: selected.walletId ?? null,
     };
 
     setSubmitting(true);
@@ -161,7 +165,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
               {...register("description")}
             />
           ) : (
-            <div className="input-span">{selected?.titulo}</div>
+            <div className="input-span">{selected?.title}</div>
           )}
           <StyledIconForm size="small" icon={faNewspaper} />
           <span>{errors.description?.message}</span>
@@ -174,7 +178,7 @@ const EditTransaction = ({ onClose }: TransacaoDetailsProps) => {
                 id="edit-value"
                 className="tabular-nums"
                 type="text"
-                value={formatMoney(selected?.valor ?? 0)}
+                value={formatMoney(selected?.amount ?? 0)}
                 disabled
                 readOnly
               />

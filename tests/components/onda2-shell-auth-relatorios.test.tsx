@@ -23,7 +23,7 @@ describe("Onda 2 — Shell (Header + Sidebar), Auth (/auth) e Relatórios (/rela
         preloadedState: {
           usuarios: {
             fetch: {
-              user: { id: "u1", nome: "Jovanne", email: "jovanne@fin.test" },
+              user: { id: "u1", name: "Jovanne", email: "jovanne@fin.test" },
               status: "succeeded",
               error: null,
             },

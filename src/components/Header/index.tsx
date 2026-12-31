@@ -48,7 +48,7 @@ const Header = ({ activeTabs }: HeaderProps) => {
               <SkeletonCustom altura="16px" largura="128px" />
             ) : (
               <p className="greeting">
-                Olá, <strong>{fetch.user?.nome}</strong>
+                Olá, <strong>{fetch.user?.name}</strong>
               </p>
             ))}
         </div>

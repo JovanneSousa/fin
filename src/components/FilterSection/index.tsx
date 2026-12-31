@@ -57,13 +57,13 @@ const FilterSection = ({
 
   const receitaFiltrada = receita.filter((c) => {
     return items.some(
-      (i) => i.type === TransactionType.Renda && i.categoriaId === c.id,
+      (i) => i.type === TransactionType.Renda && i.categoryId === c.id,
     );
   });
 
   const despesaFiltrada = despesa.filter((d) => {
     return items.some(
-      (i) => i.type === TransactionType.Despesa && i.categoriaId === d.id,
+      (i) => i.type === TransactionType.Despesa && i.categoryId === d.id,
     );
   });
 

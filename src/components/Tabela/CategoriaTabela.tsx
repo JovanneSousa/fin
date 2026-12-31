@@ -195,10 +195,10 @@ export const CategoriaTabela = () => {
           </td>
         )}
         <td className="col-icone">
-          {item.icone && <Icone tipoIcone={item.icone.url} />}
+          {item.icon && <Icone tipoIcone={item.icon.url} />}
         </td>
         <td className="col-cor">
-          {item.cor && <ContainerCor cor={item.cor.url} />}
+          {item.color && <ContainerCor cor={item.color.url} />}
         </td>
         <td>
           <div className="button-container">

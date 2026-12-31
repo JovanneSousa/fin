@@ -40,15 +40,16 @@ export type BalanceSummary = {
 
 export type Transacao = {
   id?: string;
-  titulo: string;
-  valor: number;
-  categoriaId: string;
-  dataMovimentacao: string;
-  isRecurring: boolean;
+  title: string;
+  amount: number;
+  categoryId: string;
+  transactionDate: string;
   type?: TransactionType;
-  categoria?: Category;
-  parcelas?: number | undefined;
-  parcelaAtual?: number | undefined;
+  category?: Category;
+  installments?: number | null;
+  currentInstallment?: number | null;
+  installmentPlanId?: string | null;
+  recurrenceRuleId?: string | null;
   status?: number;
   nature?: number;
   walletId?: string | null;
@@ -64,11 +65,19 @@ export type CreateTransactionRequest = {
   amount: number;
   categoryId: string;
   transactionDate: string;
-  isRecurring: boolean;
-  parcelas?: number;
   walletId?: string | null;
   creditCardId?: string | null;
   status?: number;
+};
+
+export type UpdateTransactionRequest = {
+  id: string;
+  type: TransactionType;
+  title: string;
+  amount: number;
+  categoryId: string;
+  transactionDate: string;
+  walletId?: string | null;
 };
 
 export type CreateRefundPayload = {
@@ -79,9 +88,9 @@ export type CreateRefundPayload = {
 };
 
 export type SaldoMes = {
-  mes: string;
-  receita: number;
-  despesa: number;
+  month: string;
+  income: number;
+  expense: number;
 };
 
 interface TransactionState {
@@ -185,12 +194,16 @@ type TransactionsRootState = {
 };
 
 const envolveRecorrencia = (
-  transacao?: Pick<Transacao, "isRecurring" | "parcelas"> | null,
+  transacao?: Pick<Transacao, "recurrenceRuleId" | "installmentPlanId" | "installments"> | null,
 ): boolean =>
-  Boolean(transacao?.isRecurring || (transacao?.parcelas && transacao.parcelas > 1));
+  Boolean(
+    transacao?.recurrenceRuleId ||
+      transacao?.installmentPlanId ||
+      (transacao?.installments && transacao.installments > 1),
+  );
 
-const impactoNoSaldo = (transacao: Pick<Transacao, "type" | "valor">): number =>
-  transacao.type === TransactionType.Renda ? transacao.valor : -transacao.valor;
+const impactoNoSaldo = (transacao: Pick<Transacao, "type" | "amount">): number =>
+  transacao.type === TransactionType.Renda ? transacao.amount : -transacao.amount;
 
 const extrairComparativoParams = (params: ComparativoParams) =>
   typeof params === "number"
@@ -203,7 +216,7 @@ export const fetchSaldoTotal = createAsyncThunk<
   { rejectValue: string }
 >("saldoTotal/fetch", async (_, { rejectWithValue }) => {
   try {
-    const response = await api.get(`api/transacoes/saldo`);
+    const response = await api.get(`api/transactions/balance`);
 
     return response.data;
   } catch (e: unknown) {
@@ -224,7 +237,7 @@ export const fetchTransactionsPeriod = createAsyncThunk<
   async ({ startDate, endDate }, { rejectWithValue }) => {
     try {
       const response = await api.get(
-        `api/transacoes/periodo?startDate=${startDate}&endDate=${endDate}`,
+        `api/transactions/period?startDate=${startDate}&endDate=${endDate}`,
       );
 
       return response.data;
@@ -253,7 +266,7 @@ export const fetchTransactionsPeriodoComparativo = createAsyncThunk<
     const startDate = formatarDataISO(subtraiMeses(fim, qtdMeses));
 
     const response = await api.get(
-      `api/transacoes/saldo-mes?startDate=${startDate}&endDate=${endDate}`,
+      `api/transactions/monthly-summary?startDate=${startDate}&endDate=${endDate}`,
     );
 
     return response.data;
@@ -270,7 +283,7 @@ export const createTransaction = createAsyncThunk<
   "transactions/create",
   async (transaction, { dispatch, getState, rejectWithValue }) => {
     try {
-      const response = await api.post("api/transacoes/novo", transaction);
+      const response = await api.post("api/transactions", transaction);
 
       const { periodoSelecionado, periodoComparativo } =
         getState().transactions;
@@ -285,8 +298,7 @@ export const createTransaction = createAsyncThunk<
       );
 
       if (
-        (envolveRecorrencia(transaction) ||
-          envolveRecorrencia(response.data?.data)) &&
+        envolveRecorrencia(response.data?.data) &&
         periodoSelecionado.startDate &&
         periodoSelecionado.endDate
       ) {
@@ -312,7 +324,7 @@ export const createTransaction = createAsyncThunk<
 
 export const updateTransaction = createAsyncThunk<
   ResponsePayload<Transacao>,
-  Transacao,
+  UpdateTransactionRequest,
   { rejectValue: string; state: TransactionsRootState }
 >(
   "transactions/update",
@@ -325,7 +337,7 @@ export const updateTransaction = createAsyncThunk<
         (itemById.item?.id === transaction.id ? itemById.item : null);
 
       const response = await api.put(
-        `api/transacoes/${transaction.id}`,
+        `api/transactions/${transaction.id}`,
         transaction,
       );
 
@@ -340,7 +352,6 @@ export const updateTransaction = createAsyncThunk<
 
       if (
         (envolveRecorrencia(anterior) ||
-          envolveRecorrencia(transaction) ||
           envolveRecorrencia(response.data?.data)) &&
         periodoSelecionado.startDate &&
         periodoSelecionado.endDate
@@ -371,7 +382,7 @@ export const getTransacao = createAsyncThunk<
   { rejectValue: string }
 >("transaction/fetch", async (id, { rejectWithValue }) => {
   try {
-    const response = await api.get(`api/transacoes/${id}`);
+    const response = await api.get(`api/transactions/${id}`);
     return response.data;
   } catch (err: unknown) {
     if (axios.isAxiosError<ErrorResponse>(err)) {
@@ -391,7 +402,7 @@ export const deleteTransactions = createAsyncThunk<
     const { periodoSelecionado, periodoComparativo } = getState().transactions;
     const alvo = periodoSelecionado.items.find((item) => item.id === id);
 
-    await api.delete(`api/transacoes/${id}`);
+    await api.delete(`api/transactions/${id}`);
 
     void dispatch(fetchSaldoTotal());
     void dispatch(
@@ -432,7 +443,7 @@ export const fetchBalanceSummary = createAsyncThunk<
 >("transactions/fetchBalanceSummary", async (_, { rejectWithValue }) => {
   try {
     const response = await api.get<ResponsePayload<BalanceSummary>>(
-      "api/transacoes/saldo-resumo",
+      "api/transactions/balance-summary",
     );
     return response.data.data;
   } catch (err: unknown) {
@@ -451,7 +462,7 @@ export const settleTransaction = createAsyncThunk<
 >("transactions/settle", async (id, { dispatch, getState, rejectWithValue }) => {
   try {
     const response = await api.patch<ResponsePayload<Transacao>>(
-      `api/transacoes/${id}/settle`,
+      `api/transactions/${id}/settle`,
     );
     const { periodoComparativo } = getState().transactions;
     void dispatch(fetchSaldoTotal());
@@ -479,7 +490,7 @@ export const createRefund = createAsyncThunk<
 >("transactions/createRefund", async (payload, { dispatch, getState, rejectWithValue }) => {
   try {
     const response = await api.post<ResponsePayload<Transacao>>(
-      "api/transacoes/refund",
+      "api/transactions/refund",
       payload,
     );
     const { periodoComparativo } = getState().transactions;
@@ -548,7 +559,7 @@ const transactionSlice = createSlice({
 
         if (
           estaNoPeriodo(
-            novaTransacao.dataMovimentacao,
+            novaTransacao.transactionDate,
             state.periodoSelecionado.startDate,
             state.periodoSelecionado.endDate,
           )
@@ -561,7 +572,7 @@ const transactionSlice = createSlice({
           !envolveRecorrencia(novaTransacao) &&
           !novaTransacao.invoiceId &&
           novaTransacao.status !== 0 &&
-          afetaSaldoAtual(novaTransacao.dataMovimentacao)
+          afetaSaldoAtual(novaTransacao.transactionDate)
         ) {
           state.getSaldoTotal += impactoNoSaldo(novaTransacao);
         }
@@ -592,7 +603,7 @@ const transactionSlice = createSlice({
         }
 
         const pertenceAoPeriodo = estaNoPeriodo(
-          atualizada.dataMovimentacao,
+          atualizada.transactionDate,
           state.periodoSelecionado.startDate,
           state.periodoSelecionado.endDate,
         );
@@ -622,14 +633,14 @@ const transactionSlice = createSlice({
           if (
             !anterior.invoiceId &&
             anterior.status !== 0 &&
-            afetaSaldoAtual(anterior.dataMovimentacao)
+            afetaSaldoAtual(anterior.transactionDate)
           ) {
             state.getSaldoTotal -= impactoNoSaldo(anterior);
           }
           if (
             !atualizada.invoiceId &&
             atualizada.status !== 0 &&
-            afetaSaldoAtual(atualizada.dataMovimentacao)
+            afetaSaldoAtual(atualizada.transactionDate)
           ) {
             state.getSaldoTotal += impactoNoSaldo(atualizada);
           }
@@ -750,7 +761,7 @@ const transactionSlice = createSlice({
           !envolveRecorrencia(transacao) &&
           !transacao.invoiceId &&
           transacao.status !== 0 &&
-          afetaSaldoAtual(transacao.dataMovimentacao)
+          afetaSaldoAtual(transacao.transactionDate)
         ) {
           state.getSaldoTotal -= impactoNoSaldo(transacao);
         }

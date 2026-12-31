@@ -140,14 +140,14 @@ const TransacaoTabela = () => {
   const diasAgrupados = (() => {
     const grupos: { label: string; itens: Transacao[]; saldo: number }[] = [];
     itemsPaginados.forEach((item) => {
-      const label = formataDataExtenso(item.dataMovimentacao);
+      const label = formataDataExtenso(item.transactionDate);
       let grupo = grupos[grupos.length - 1];
       if (!grupo || grupo.label !== label) {
         grupo = { label, itens: [], saldo: 0 };
         grupos.push(grupo);
       }
       grupo.itens.push(item);
-      grupo.saldo += isIncomeItem(item) ? item.valor : -item.valor;
+      grupo.saldo += isIncomeItem(item) ? item.amount : -item.amount;
     });
     return grupos;
   })();
@@ -282,20 +282,20 @@ const TransacaoTabela = () => {
     return itemsPaginados.map((item) => (
       <tr key={item.id}>
         <td className="tabular-nums">
-          {toLocalDateIgnoreTimezone(item.dataMovimentacao)}
+          {toLocalDateIgnoreTimezone(item.transactionDate)}
         </td>
         <td>
-          {item.titulo}
+          {item.title}
           {renderMetaBadges(item)}
         </td>
         <td>
-          {item.categoria != null && item.categoria != undefined ? (
+          {item.category != null && item.category != undefined ? (
             <div className="button-container categorias">
               <Icone
-                background={item.categoria.cor.url}
-                tipoIcone={item.categoria.icone.url}
+                background={item.category.color.url}
+                tipoIcone={item.category.icon.url}
               />
-              <p>{item.categoria.name}</p>
+              <p>{item.category.name}</p>
             </div>
           ) : (
             <span className="sem-categoria">Sem categoria</span>
@@ -308,7 +308,7 @@ const TransacaoTabela = () => {
             (item.type == TransactionType.Despesa && item.nature !== 5
               ? "−"
               : "+")}
-          {formatMoney(item.valor)}
+          {formatMoney(item.amount)}
         </td>
         <td>
           <TransactionRowActions
@@ -380,17 +380,17 @@ const TransacaoTabela = () => {
               {grupo.itens.map((item) => (
                 <MobileTxRow key={item.id}>
                   <div className="tx-icon">
-                    {item.categoria != null && (
+                    {item.category != null && (
                       <Icone
-                        background={item.categoria.cor.url}
-                        tipoIcone={item.categoria.icone.url}
+                        background={item.category.color.url}
+                        tipoIcone={item.category.icon.url}
                       />
                     )}
                   </div>
                   <div className="tx-main">
-                    <p className="tx-title">{item.titulo}</p>
+                    <p className="tx-title">{item.title}</p>
                     <p className="tx-sub">
-                      {item.categoria?.name || "Sem categoria"}
+                      {item.category?.name || "Sem categoria"}
                     </p>
                     {renderMetaBadges(item)}
                   </div>
@@ -398,7 +398,7 @@ const TransacaoTabela = () => {
                     className={`tx-value tabular-nums ${isIncomeItem(item) ? "receita" : "despesa"}`}
                   >
                     {!hideValues && (isIncomeItem(item) ? "+" : "−")}
-                    {formatMoney(item.valor)}
+                    {formatMoney(item.amount)}
                   </span>
                   <TransactionRowActions
                     item={item}

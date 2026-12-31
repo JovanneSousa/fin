@@ -44,7 +44,7 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     authStorage.save(createMockToken("card0"));
     let chamadasSaldo = 0;
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, () => {
+      http.get(`${API_URL}/api/transactions/balance`, () => {
         chamadasSaldo += 1;
         return HttpResponse.json({ success: true, data: 0 });
       }),
@@ -99,7 +99,7 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     const startDatesRequisitados: string[] = [];
 
     server.use(
-      http.get(`${API_URL}/api/transacoes/periodo`, ({ request }) => {
+      http.get(`${API_URL}/api/transactions/period`, ({ request }) => {
         startDatesRequisitados.push(
           new URL(request.url).searchParams.get("startDate") ?? "",
         );

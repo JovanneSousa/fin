@@ -50,28 +50,28 @@ export const handlers = [
   ),
 
   // Fin-API — Transações
-  http.get(`${API_URL}/api/transacoes/periodo`, () =>
+  http.get(`${API_URL}/api/transactions/period`, () =>
     HttpResponse.json({
       success: true,
       data: mockTransacoes,
     }),
   ),
 
-  http.get(`${API_URL}/api/transacoes/saldo`, () =>
+  http.get(`${API_URL}/api/transactions/balance`, () =>
     HttpResponse.json({
       success: true,
       data: 3950,
     }),
   ),
 
-  http.get(`${API_URL}/api/transacoes/saldo-mes`, () =>
+  http.get(`${API_URL}/api/transactions/monthly-summary`, () =>
     HttpResponse.json({
       success: true,
       data: mockComparativo,
     }),
   ),
 
-  http.get(`${API_URL}/api/transacoes/saldo-resumo`, () =>
+  http.get(`${API_URL}/api/transactions/balance-summary`, () =>
     HttpResponse.json({
       success: true,
       data: {
@@ -83,7 +83,7 @@ export const handlers = [
     }),
   ),
 
-  http.get(`${API_URL}/api/transacoes/:id`, ({ params }) => {
+  http.get(`${API_URL}/api/transactions/:id`, ({ params }) => {
     const found = mockTransacoes.find((t) => t.id === params.id) ?? mockTransacoes[0];
     return HttpResponse.json({
       success: true,
@@ -91,17 +91,18 @@ export const handlers = [
     });
   }),
 
-  http.post(`${API_URL}/api/transacoes/novo`, async ({ request }) => {
+  http.post(`${API_URL}/api/transactions`, async ({ request }) => {
     const body = (await request.json()) as CreateTransactionRequest;
     const created: Transacao = {
       id: "tx-created",
-      titulo: body.description,
-      valor: body.amount,
-      categoriaId: body.categoryId,
-      dataMovimentacao: `${body.transactionDate}T00:00:00Z`,
-      isRecurring: body.isRecurring,
-      parcelas: body.parcelas,
+      title: body.description,
+      amount: body.amount,
+      categoryId: body.categoryId,
+      transactionDate: `${body.transactionDate}T00:00:00Z`,
       type: body.type,
+      walletId: body.walletId ?? null,
+      creditCardId: body.creditCardId ?? null,
+      status: body.status ?? 1,
     };
     return HttpResponse.json({
       success: true,
@@ -109,7 +110,7 @@ export const handlers = [
     });
   }),
 
-  http.put(`${API_URL}/api/transacoes/:id`, async ({ request, params }) => {
+  http.put(`${API_URL}/api/transactions/:id`, async ({ request, params }) => {
     const body = (await request.json()) as Transacao;
     return HttpResponse.json({
       success: true,
@@ -120,7 +121,7 @@ export const handlers = [
     });
   }),
 
-  http.delete(`${API_URL}/api/transacoes/:id`, () =>
+  http.delete(`${API_URL}/api/transactions/:id`, () =>
     HttpResponse.json({
       success: true,
       data: true,
@@ -135,14 +136,14 @@ export const handlers = [
     }),
   ),
 
-  http.get(`${API_URL}/api/categories/icones`, () =>
+  http.get(`${API_URL}/api/categories/icons`, () =>
     HttpResponse.json({
       success: true,
       data: mockIcones,
     }),
   ),
 
-  http.get(`${API_URL}/api/categories/cores`, () =>
+  http.get(`${API_URL}/api/categories/colors`, () =>
     HttpResponse.json({
       success: true,
       data: mockCores,
@@ -166,15 +167,15 @@ export const handlers = [
         name: body.name,
         type: Number(body.type),
         iconId: body.iconId,
-        corId: body.corId,
-        icone: null,
-        cor: null,
+        colorId: body.colorId,
+        icon: null,
+        color: null,
         isDefault: false,
       },
     });
   }),
 
-  http.put(`${API_URL}/api/categories/atualizar/:id`, async ({ request, params }) => {
+  http.put(`${API_URL}/api/categories/:id`, async ({ request, params }) => {
     const body = (await request.json()) as CategoriaFormData;
     return HttpResponse.json({
       success: true,
@@ -183,9 +184,9 @@ export const handlers = [
         name: body.name,
         type: Number(body.type),
         iconId: body.iconId,
-        corId: body.corId,
-        icone: mockIcones[0],
-        cor: mockCores[0],
+        colorId: body.colorId,
+        icon: mockIcones[0],
+        color: mockCores[0],
       },
     });
   }),
@@ -198,19 +199,19 @@ export const handlers = [
   ),
 
   // Fin-API — Usuário
-  http.get(`${API_URL}/api/usuarios`, () =>
+  http.get(`${API_URL}/api/users/me`, () =>
     HttpResponse.json({
       success: true,
       data: {
         id: "user-1",
-        nome: "Jovanne",
+        name: "Jovanne",
         email: "jovanne@fin.test",
       },
     }),
   ),
 
   // Phase 0 endpoints
-  http.patch(`${API_URL}/api/transacoes/:id/settle`, ({ params }) => {
+  http.patch(`${API_URL}/api/transactions/:id/settle`, ({ params }) => {
     const found = mockTransacoes.find((t) => t.id === params.id) ?? mockTransacoes[0];
     return HttpResponse.json({
       success: true,
@@ -218,17 +219,16 @@ export const handlers = [
     });
   }),
 
-  http.post(`${API_URL}/api/transacoes/refund`, async ({ request }) => {
+  http.post(`${API_URL}/api/transactions/refund`, async ({ request }) => {
     const body = (await request.json()) as { relatedTransactionId: string; amount: number; refundDate: string; description?: string };
     return HttpResponse.json({
       success: true,
       data: {
         id: "tx-refund-1",
-        titulo: body.description ?? "Estorno",
-        valor: body.amount,
-        categoriaId: mockTransacoes[0].categoriaId,
-        dataMovimentacao: `${body.refundDate}T00:00:00Z`,
-        isRecurring: false,
+        title: body.description ?? "Estorno",
+        amount: body.amount,
+        categoryId: mockTransacoes[0].categoryId,
+        transactionDate: `${body.refundDate}T00:00:00Z`,
         type: 1,
         nature: 5,
         status: 1,

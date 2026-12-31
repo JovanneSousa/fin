@@ -67,7 +67,7 @@ describe("Schemas de Validação Yup (Regras de Negócio)", () => {
         name: "Salário",
         type: TransactionType.Renda,
         iconId: "ico-1",
-        corId: "cor-1",
+        colorId: "cor-1",
       }),
     ).resolves.toBe(true);
 
@@ -76,7 +76,7 @@ describe("Schemas de Validação Yup (Regras de Negócio)", () => {
         name: "Alimentação",
         type: TransactionType.Despesa,
         iconId: "ico-1",
-        corId: "cor-1",
+        colorId: "cor-1",
       }),
     ).resolves.toBe(true);
 
@@ -85,7 +85,7 @@ describe("Schemas de Validação Yup (Regras de Negócio)", () => {
         name: "Inválida",
         type: 99,
         iconId: "ico-1",
-        corId: "cor-1",
+        colorId: "cor-1",
       }),
     ).rejects.toThrow("0 para Receita ou 1 para Despesa");
   });

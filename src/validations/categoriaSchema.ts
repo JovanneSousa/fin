@@ -16,7 +16,7 @@ export const categoriaSchema = yup.object({
       "Tipo inválido: use 0 para Receita ou 1 para Despesa",
     ),
 
-  corId: yup.string().required("O campo de cor da categoria é obrigatório"),
+  colorId: yup.string().required("O campo de cor da categoria é obrigatório"),
   iconId: yup.string().required("O campo de ícone da categoria é obrigatório"),
   allocationBucket: yup
     .number()

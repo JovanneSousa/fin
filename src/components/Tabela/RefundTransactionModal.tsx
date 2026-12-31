@@ -24,7 +24,7 @@ const RefundTransactionModal = ({
   const { formatMoney } = usePrivacy();
   const { showSuccess, showError } = useToast();
 
-  const [amount, setAmount] = useState(() => (target ? String(target.valor) : ""));
+  const [amount, setAmount] = useState(() => (target ? String(target.amount) : ""));
   const [date, setDate] = useState(obterDataHojeLocal());
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -42,10 +42,10 @@ const RefundTransactionModal = ({
       return;
     }
 
-    if (numericAmount > target.valor) {
+    if (numericAmount > target.amount) {
       setAmountInvalid(true);
       setError(
-        `O valor do estorno não pode exceder ${formatMoney(target.valor)}.`,
+        `O valor do estorno não pode exceder ${formatMoney(target.amount)}.`,
       );
       return;
     }
@@ -93,7 +93,7 @@ const RefundTransactionModal = ({
             <Formulario size="small" onSubmit={handleSubmit}>
               <div className="input-wrapper">
                 <label htmlFor="refund-amount">
-                  Valor do estorno (máx. {formatMoney(target.valor)})
+                  Valor do estorno (máx. {formatMoney(target.amount)})
                 </label>
                 <input
                   id="refund-amount"
@@ -124,7 +124,7 @@ const RefundTransactionModal = ({
                   id="refund-desc"
                   type="text"
                   disabled={submitting}
-                  placeholder={`Estorno: ${target.titulo}`}
+                  placeholder={`Estorno: ${target.title}`}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />

@@ -61,11 +61,11 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
     let comparativoChamadoCom = "";
 
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, () => {
+      http.get(`${API_URL}/api/transactions/balance`, () => {
         saldoChamado += 1;
         return HttpResponse.json({ success: true, data: 3950 });
       }),
-      http.get(`${API_URL}/api/transacoes/saldo-mes`, ({ request }) => {
+      http.get(`${API_URL}/api/transactions/monthly-summary`, ({ request }) => {
         comparativoChamadoCom = new URL(request.url).searchParams.get("startDate") ?? "";
         return HttpResponse.json({ success: true, data: [] });
       }),
@@ -80,7 +80,6 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
         amount: 600,
         categoryId: "cat-desp-1",
         transactionDate: extrairDataISO(dataMesFuturo),
-        isRecurring: false,
       }),
     );
 
@@ -96,7 +95,7 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
   it("2.1: criar transação em mês passado não polui tabela do mês atual mas atualiza saldo atual", async () => {
     const store = await setupAuthenticatedStore();
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, () =>
+      http.get(`${API_URL}/api/transactions/balance`, () =>
         HttpResponse.json({ success: true, data: 4250 }),
       ),
     );
@@ -110,7 +109,6 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
         amount: 300,
         categoryId: "cat-rec-1",
         transactionDate: extrairDataISO(dataMesPassado),
-        isRecurring: false,
       }),
     );
 
@@ -121,7 +119,7 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
   it("2.2: editar valor e mover transação para mês futuro atualiza saldo e remove da tabela aberta", async () => {
     const store = await setupAuthenticatedStore();
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, () =>
+      http.get(`${API_URL}/api/transactions/balance`, () =>
         HttpResponse.json({ success: true, data: 4200 }),
       ),
     );
@@ -129,8 +127,12 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
     const alvo = mockTransacoes[0];
     await store.dispatch(
       updateTransaction({
-        ...alvo,
-        dataMovimentacao: dataMesFuturo,
+        id: alvo.id!,
+        type: alvo.type!,
+        title: alvo.title,
+        amount: alvo.amount,
+        categoryId: alvo.categoryId,
+        transactionDate: dataMesFuturo,
       }),
     );
 
@@ -146,14 +148,14 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
     let periodoRevalidado = 0;
 
     server.use(
-      http.get(`${API_URL}/api/transacoes/periodo`, () => {
+      http.get(`${API_URL}/api/transactions/period`, () => {
         periodoRevalidado += 1;
         return HttpResponse.json({
           success: true,
           data: mockTransacoes.filter((t) => t.id !== "tx-3"),
         });
       }),
-      http.get(`${API_URL}/api/transacoes/saldo`, () =>
+      http.get(`${API_URL}/api/transactions/balance`, () =>
         HttpResponse.json({ success: true, data: 4750 }),
       ),
     );
@@ -175,7 +177,7 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
     const store = createTestStore();
 
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, () =>
+      http.get(`${API_URL}/api/transactions/balance`, () =>
         HttpResponse.json({ success: true, data: 0 }),
       ),
     );
@@ -201,7 +203,6 @@ describe("transactionsSlice — Saldo Atual, Período Ativo, Recorrências e Com
         amount: 35,
         categoryId: "cat-desp-1",
         transactionDate: extrairDataISO(dataNoMesAtual),
-        isRecurring: false,
       }),
     );
 

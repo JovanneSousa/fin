@@ -17,18 +17,18 @@ const CallbackContainer = styled.main`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: ${(props) => props.theme.shiningGray};
-  color: ${(props) => props.theme.textColor};
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 `;
 
 const CallbackCard = styled.section`
   width: 100%;
   max-width: 420px;
   padding: 32px;
-  border-radius: 16px;
-  background-color: ${(props) => props.theme.defaultBackgroundColor};
-  border: 1px solid ${(props) => props.theme.lightGray};
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -38,13 +38,14 @@ const CallbackCard = styled.section`
     margin: 0;
     font-size: var(--fs-2xl);
     font-weight: 600;
+    color: var(--text-primary);
   }
 
   p {
     margin: 0;
     font-size: var(--fs-md);
     line-height: 1.5;
-    color: ${(props) => props.theme.gray};
+    color: var(--text-secondary);
   }
 `;
 
@@ -76,7 +77,7 @@ const getInitialOAuthError = (): OAuthErrorInfo | null => {
       ? "Acesso não autorizado"
       : "Não foi possível concluir o login",
     message: isAccessDenied
-      ? "Sua conta não possui permissão para acessar o sistema Fin. Entre com outra conta ou solicite acesso ao administrador."
+      ? "Sua conta não possui permissão para acessar o FinControl. Entre com outra conta ou solicite acesso ao administrador."
       : "Ocorreu um erro durante a autenticação na Identix. Tente entrar novamente.",
     isAccessDenied,
   };

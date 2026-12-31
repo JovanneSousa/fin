@@ -167,7 +167,7 @@ function createEmptyAsync<T>(): AsyncSlice<T> {
   return { data: null, status: "idle", error: null };
 }
 
-export const initialPlanningState: PlanningState = {
+const initialPlanningState: PlanningState = {
   competence: getCurrentCompetence(),
   budgets: createEmptyAsync(),
   allocationRule: createEmptyAsync(),

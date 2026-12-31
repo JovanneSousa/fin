@@ -7,7 +7,6 @@ import Modal from "../../src/components/ModalContainer";
 import Feedback from "../../src/components/Feedback";
 import FormDespesa from "../../src/components/FormNew/FormDespesa";
 import FormCategoria from "../../src/components/FormNew/FormCategoria";
-import InputToggle from "../../src/components/InputToggle";
 import { mockCategorias, mockCores, mockIcones } from "../mocks/fixtures";
 import { initialState as catInitialState } from "../../src/Store/reducers/categories";
 import { TransactionType } from "../../src/Utils/Enums/Transacao";
@@ -28,7 +27,7 @@ const ModalHarness = () => {
   );
 };
 
-describe("Onda 1 — Acessibilidade de Modais, Feedback, Formulários e InputToggle", () => {
+describe("Onda 1 — Acessibilidade de Modais, Feedback e Formulários", () => {
   it("ModalContainer: aplica role=dialog, aria-modal, aria-labelledby, fecha com Escape e restaura foco", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ModalHarness />);
@@ -111,20 +110,5 @@ describe("Onda 1 — Acessibilidade de Modais, Feedback, Formulários e InputTog
     expect(
       screen.getByRole("button", { name: "Mais opções de ícone" }),
     ).toBeInTheDocument();
-  });
-
-  it("InputToggle: expõe checkbox com aria-label acessível e alterna o tema na store", async () => {
-    const user = userEvent.setup();
-    const { store } = renderWithProviders(
-      <InputToggle label="" background="transparent" />,
-    );
-
-    const toggle = screen.getByRole("checkbox", {
-      name: /alternar modo escuro/i,
-    });
-    expect(store.getState().theme.dark).toBe(false);
-
-    await user.click(toggle);
-    expect(store.getState().theme.dark).toBe(true);
   });
 });

@@ -23,8 +23,3 @@ export const lightTheme: DefaultTheme = getStyledTheme(
   false,
   DEFAULT_THEME_PALETTE,
 );
-
-export const darkTheme: DefaultTheme = getStyledTheme(
-  true,
-  DEFAULT_THEME_PALETTE,
-);

@@ -5,6 +5,7 @@ import {
   faCheck,
   faChevronLeft,
   faChevronRight,
+  faCircleExclamation,
   faForward,
   faRotateLeft,
   faSpinner,
@@ -35,6 +36,9 @@ import {
   toUtcNoonIso,
 } from "../../Utils/Datas";
 import Modal from "../ModalContainer";
+import Button from "../Button";
+import { DeleteSection } from "../Delete/styles";
+import LoadingLocker from "../Planning/LoadingLocker";
 import SkeletonCustom from "../SkeletonCustom";
 import * as Shared from "../Transacoes/Phase0Styles";
 import InvoicePaymentsSection from "./InvoicePaymentsSection";
@@ -83,6 +87,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(() => formatarDataISO(new Date()));
   const [payWalletId, setPayWalletId] = useState("");
+  const [payError, setPayError] = useState<string | null>(null);
+  const [payAmountInvalid, setPayAmountInvalid] = useState(false);
+  const [showCarryOverModal, setShowCarryOverModal] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -93,6 +100,26 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const [refundDesc, setRefundDesc] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [refundCategoryId, setRefundCategoryId] = useState("");
+  const [refundError, setRefundError] = useState<string | null>(null);
+  const [refundSubmitted, setRefundSubmitted] = useState(false);
+
+  const closePayModal = () => {
+    if (actionLoading) return;
+    setShowPayModal(false);
+    setPayAmount("");
+    setPayError(null);
+    setPayAmountInvalid(false);
+  };
+
+  const closeRefundForm = () => {
+    if (actionLoading) return;
+    setShowRefundForm(false);
+    setRefundDesc("");
+    setRefundAmount("");
+    setRefundCategoryId("");
+    setRefundError(null);
+    setRefundSubmitted(false);
+  };
 
   const syncScrollIndicators = useCallback(() => {
     const el = trackRef.current;
@@ -134,9 +161,33 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const handlePay = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedInvoice?.id) return;
+    setPayError(null);
+    setPayAmountInvalid(false);
+
+    const trimmed = payAmount.trim();
     const parsed =
-      Number(payAmount.replace(",", ".")) || selectedInvoice.remainingBalance;
-    if (parsed <= 0) return;
+      trimmed === ""
+        ? selectedInvoice.remainingBalance
+        : Number(trimmed.replace(",", "."));
+
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setPayAmountInvalid(true);
+      setPayError("Informe um valor de pagamento maior que zero.");
+      return;
+    }
+
+    if (parsed > selectedInvoice.remainingBalance) {
+      setPayAmountInvalid(true);
+      setPayError(
+        `O valor não pode exceder o saldo restante (${formatMoney(selectedInvoice.remainingBalance)}).`,
+      );
+      return;
+    }
+
+    if (!payDate) {
+      setPayError("Informe a data do pagamento.");
+      return;
+    }
 
     const result = await dispatch(
       payInvoice({
@@ -149,11 +200,15 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     if (payInvoice.fulfilled.match(result)) {
       setPayAmount("");
       setPayDate(formatarDataISO(new Date()));
+      setPayError(null);
+      setPayAmountInvalid(false);
       setShowPayModal(false);
       showSuccess("Pagamento da fatura registrado com sucesso.");
       refreshAfterPaymentChange();
     } else if (payInvoice.rejected.match(result)) {
-      showError(result.payload ?? "Erro ao registrar pagamento da fatura.");
+      const msg = result.payload ?? "Erro ao registrar pagamento da fatura.";
+      setPayError(msg);
+      showError(msg);
     }
   };
 
@@ -161,6 +216,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
     if (!selectedInvoice?.id) return;
     const res = await dispatch(carryOverInvoice(selectedInvoice.id));
     if (carryOverInvoice.fulfilled.match(res)) {
+      setShowCarryOverModal(false);
       showSuccess("Saldo remanescente transportado para a próxima fatura.");
       dispatch(fetchCards());
       dispatch(fetchCardTimeline(activeCard.id));
@@ -172,10 +228,15 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
   const handleInvoiceRefund = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedInvoice?.id) return;
+    setRefundError(null);
     const parsed = Number(refundAmount.replace(",", "."));
-    if (!refundDesc.trim() || !parsed || parsed <= 0 || !refundCategoryId)
+    if (!refundDesc.trim() || !Number.isFinite(parsed) || parsed <= 0 || !refundCategoryId) {
+      setRefundSubmitted(true);
+      setRefundError("Preencha descrição, valor maior que zero e categoria.");
       return;
+    }
 
+    setRefundSubmitted(false);
     const res = await dispatch(
       applyInvoiceRefund({
         invoiceId: selectedInvoice.id,
@@ -185,14 +246,14 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
       }),
     );
     if (applyInvoiceRefund.fulfilled.match(res)) {
-      setRefundDesc("");
-      setRefundAmount("");
-      setShowRefundForm(false);
+      closeRefundForm();
       showSuccess("Estorno lançado na fatura.");
       dispatch(fetchCards());
       dispatch(fetchCardTimeline(activeCard.id));
     } else if (applyInvoiceRefund.rejected.match(res)) {
-      showError(res.payload ?? "Erro ao lançar estorno na fatura.");
+      const msg = res.payload ?? "Erro ao lançar estorno na fatura.";
+      setRefundError(msg);
+      showError(msg);
     }
   };
 
@@ -338,7 +399,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   <Shared.SecondaryActionButton
                     type="button"
                     disabled={actionLoading}
-                    onClick={() => void handleCarryOver()}
+                    onClick={() => setShowCarryOverModal(true)}
                   >
                     <FontAwesomeIcon
                       icon={actionLoading ? faSpinner : faForward}
@@ -353,7 +414,13 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   <Shared.SecondaryActionButton
                     type="button"
                     disabled={actionLoading}
-                    onClick={() => setShowRefundForm((prev) => !prev)}
+                    onClick={() => {
+                      if (showRefundForm) {
+                        closeRefundForm();
+                      } else {
+                        setShowRefundForm(true);
+                      }
+                    }}
                   >
                     <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
                     Estorno
@@ -364,35 +431,42 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
           </C.InvoiceSummaryBar>
 
           {(actionError || invoiceError) && (
-            <Shared.StateBox role="alert">
-              {actionError || invoiceError}
-            </Shared.StateBox>
+            <Shared.FormErrorBanner role="alert">
+              <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+              <span>{actionError || invoiceError}</span>
+            </Shared.FormErrorBanner>
           )}
 
           <Modal
             isOpen={showPayModal}
-            onClose={() => !actionLoading && setShowPayModal(false)}
+            onClose={closePayModal}
             title={`Pagar fatura (${formatCompetenceShort(selectedInvoice.competence)})`}
             maxWidth="460px"
           >
-            <C.PayModalForm onSubmit={handlePay}>
+            <C.PayModalForm onSubmit={handlePay} noValidate aria-busy={actionLoading}>
+              <LoadingLocker visible={actionLoading} label="Registrando pagamento..." />
+
               <Shared.FieldGroup>
                 <Shared.FieldLabel htmlFor="invoice-pay-amount">
                   Valor do pagamento (total ou parcial)
                 </Shared.FieldLabel>
                 <Shared.TextInput
                   id="invoice-pay-amount"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  max={selectedInvoice.remainingBalance}
+                  type="text"
+                  inputMode="decimal"
+                  className="tabular-nums"
+                  aria-invalid={payAmountInvalid}
+                  disabled={actionLoading}
                   placeholder={
                     hideValues
                       ? "••••"
                       : String(selectedInvoice.remainingBalance)
                   }
                   value={payAmount}
-                  onChange={(e) => setPayAmount(e.target.value)}
+                  onChange={(e) => {
+                    setPayAmount(e.target.value);
+                    if (payAmountInvalid) setPayAmountInvalid(false);
+                  }}
                 />
               </Shared.FieldGroup>
 
@@ -403,9 +477,9 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 <Shared.TextInput
                   id="invoice-pay-date"
                   type="date"
+                  disabled={actionLoading}
                   value={payDate}
                   onChange={(e) => setPayDate(e.target.value)}
-                  required
                 />
               </Shared.FieldGroup>
 
@@ -416,6 +490,7 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   </Shared.FieldLabel>
                   <Shared.SelectInput
                     id="invoice-pay-wallet"
+                    disabled={actionLoading}
                     value={effectivePayWalletId}
                     onChange={(e) => setPayWalletId(e.target.value)}
                   >
@@ -428,11 +503,18 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                 </Shared.FieldGroup>
               )}
 
+              {payError && (
+                <Shared.FormErrorBanner role="alert">
+                  <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+                  <span>{payError}</span>
+                </Shared.FormErrorBanner>
+              )}
+
               <div className="modal-actions">
                 <Shared.SecondaryActionButton
                   type="button"
                   disabled={actionLoading}
-                  onClick={() => setShowPayModal(false)}
+                  onClick={closePayModal}
                 >
                   Cancelar
                 </Shared.SecondaryActionButton>
@@ -451,6 +533,41 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
             </C.PayModalForm>
           </Modal>
 
+          <Modal
+            isOpen={showCarryOverModal}
+            onClose={() => !actionLoading && setShowCarryOverModal(false)}
+            title="Transportar saldo da fatura"
+            maxWidth="440px"
+          >
+            <DeleteSection>
+              <p className="title-delete">
+                Deseja transportar o saldo remanescente de{" "}
+                <strong>{formatMoney(selectedInvoice.remainingBalance)}</strong>{" "}
+                para a próxima fatura?
+              </p>
+              <div className="button-container">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  padding="small"
+                  disabled={actionLoading}
+                  onClick={() => setShowCarryOverModal(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  padding="small"
+                  disabled={actionLoading}
+                  onClick={() => void handleCarryOver()}
+                >
+                  {actionLoading ? "Transportando..." : "Confirmar transporte"}
+                </Button>
+              </div>
+            </DeleteSection>
+          </Modal>
+
           {selectedInvoice.id && (
             <InvoicePaymentsSection
               key={selectedInvoice.id}
@@ -463,15 +580,16 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
           )}
 
           {showRefundForm && selectedInvoice.id && (
-            <Shared.FormPanel onSubmit={handleInvoiceRefund}>
+            <Shared.FormPanel onSubmit={handleInvoiceRefund} noValidate>
               <Shared.FormHeader>
                 <Shared.FormHeading>
                   Estorno / Crédito na fatura
                 </Shared.FormHeading>
                 <Shared.GhostIconButton
                   type="button"
+                  disabled={actionLoading}
                   aria-label="Fechar estorno"
-                  onClick={() => setShowRefundForm(false)}
+                  onClick={closeRefundForm}
                 >
                   <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                 </Shared.GhostIconButton>
@@ -484,10 +602,11 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   <Shared.TextInput
                     id="inv-refund-desc"
                     type="text"
+                    disabled={actionLoading}
+                    aria-invalid={refundSubmitted && !refundDesc.trim()}
                     placeholder="Ex.: Estorno compra loja"
                     value={refundDesc}
                     onChange={(e) => setRefundDesc(e.target.value)}
-                    required
                   />
                 </Shared.FieldGroup>
                 <Shared.FieldGroup>
@@ -496,12 +615,17 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   </Shared.FieldLabel>
                   <Shared.TextInput
                     id="inv-refund-amount"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
+                    type="text"
+                    inputMode="decimal"
+                    className="tabular-nums"
+                    disabled={actionLoading}
+                    aria-invalid={
+                      refundSubmitted &&
+                      (!Number.isFinite(Number(refundAmount.replace(",", "."))) ||
+                        Number(refundAmount.replace(",", ".")) <= 0)
+                    }
                     value={refundAmount}
                     onChange={(e) => setRefundAmount(e.target.value)}
-                    required
                   />
                 </Shared.FieldGroup>
                 <Shared.FieldGroup>
@@ -510,9 +634,10 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   </Shared.FieldLabel>
                   <Shared.SelectInput
                     id="inv-refund-cat"
+                    disabled={actionLoading}
+                    aria-invalid={refundSubmitted && !refundCategoryId}
                     value={refundCategoryId}
                     onChange={(e) => setRefundCategoryId(e.target.value)}
-                    required
                   >
                     <option value="">Selecione</option>
                     {despesaCategories.map((c) => (
@@ -523,7 +648,20 @@ const InvoiceDetailPanel = ({ activeCard }: InvoiceDetailPanelProps) => {
                   </Shared.SelectInput>
                 </Shared.FieldGroup>
               </Shared.FormFieldsGrid>
+              {refundError && (
+                <Shared.FormErrorBanner role="alert">
+                  <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+                  <span>{refundError}</span>
+                </Shared.FormErrorBanner>
+              )}
               <Shared.FormFooter>
+                <Shared.SecondaryActionButton
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={closeRefundForm}
+                >
+                  Cancelar
+                </Shared.SecondaryActionButton>
                 <Shared.PrimaryActionButton
                   type="submit"
                   disabled={actionLoading}

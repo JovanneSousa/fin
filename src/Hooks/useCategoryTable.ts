@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import useCategory from "./useCategory";
 import { usePaginacao } from "./usePaginacao";
 import { useFormNew } from "../contexts/FormNew/useFormNew";
+import { useToast } from "../contexts/Toast/useToast";
 import { normalizaTexto } from "../Utils/text";
 import type { Category } from "../Store/reducers/categories";
 
@@ -14,6 +15,7 @@ export const useCategoryTable = () => {
   } = useCategory();
 
   const { abreModal } = useFormNew();
+  const { showSuccess, showError } = useToast();
 
   const [valorBusca, setValorBusca] = useState("");
   const [categoriaParaExcluir, setCategoriaParaExcluir] =
@@ -73,9 +75,16 @@ export const useCategoryTable = () => {
     if (!categoriaParaExcluir) return;
     try {
       await deletarCategoria(categoriaParaExcluir.id);
+      showSuccess("Categoria excluída com sucesso.");
       setCategoriaParaExcluir(null);
-    } catch {
-      // Erro exibido pelo Feedback usando deleteCategoriaState.errorDelete
+    } catch (err) {
+      const message =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Não foi possível excluir a categoria.";
+      showError(message);
     }
   };
 

@@ -14,10 +14,15 @@ import {
   fetchSubscriptionsSummary,
   type RecurrenceFrequency,
 } from "../Store/reducers/recurrences";
-import { fetchCards } from "../Store/reducers/cards";
+import {
+  fetchCards,
+  fetchCardTimeline,
+  fetchInvoiceByCompetence,
+} from "../Store/reducers/cards";
 import { fetchWallets } from "../Store/reducers/wallets";
 import { useToast } from "../contexts/Toast/useToast";
-import type { AppDispatch } from "../Store";
+import type { AppDispatch, RootReducer } from "../Store";
+import { useSelector } from "react-redux";
 import type { PaymentMethod } from "../components/FormNew/PaymentMethodPicker";
 
 export type ExpenseMode = "single" | "installment" | "recurring";
@@ -36,6 +41,9 @@ export const useExpenseSubmit = ({
   onSuccess,
 }: UseExpenseSubmitParams) => {
   const dispatch = useDispatch<AppDispatch>();
+  const selectedInvoice = useSelector(
+    (state: RootReducer) => state.cards.selectedInvoice,
+  );
   const { showSuccess, showError } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +58,21 @@ export const useExpenseSubmit = ({
     void dispatch(fetchBalanceSummary());
     void dispatch(fetchWallets());
     if (creditCardId) {
-      void dispatch(fetchCards());
+      void dispatch(fetchCards()).then((action) => {
+        void dispatch(fetchCardTimeline(creditCardId));
+        const competence =
+          selectedInvoice?.creditCardId === creditCardId
+            ? selectedInvoice.competence
+            : fetchCards.fulfilled.match(action)
+              ? action.payload.find((c) => c.id === creditCardId)
+                  ?.currentInvoiceCompetence
+              : undefined;
+        if (competence) {
+          void dispatch(
+            fetchInvoiceByCompetence({ cardId: creditCardId, competence }),
+          );
+        }
+      });
     }
   };
 
@@ -170,13 +192,24 @@ export const useExpenseSubmit = ({
       status: creditCardId ? 1 : status,
     };
 
-    await criaTransacao(payload);
-    void dispatch(fetchWallets());
-    if (creditCardId) {
-      void dispatch(fetchCards());
+    setSubmitting(true);
+    try {
+      await criaTransacao(payload);
+      refreshAfterMutation(creditCardId);
+      showSuccess("Despesa registrada com sucesso.");
+      onSuccess();
+    } catch (err) {
+      const msg =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Erro ao registrar despesa.";
+      setError(msg);
+      showError(msg);
+    } finally {
+      setSubmitting(false);
     }
-    showSuccess("Despesa registrada com sucesso.");
-    onSuccess();
   };
 
   return { submitExpense, submitting, error, clearError: () => setError(null) };

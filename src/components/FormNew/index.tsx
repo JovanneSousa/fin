@@ -38,7 +38,7 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
     categoria: <FormCategoria />,
     despesa: <FormDespesa size={tamanhoForm} />,
     receita: <FormReceita size={tamanhoForm} />,
-    editCategoria: <EditCategory />,
+    editCategoria: <EditCategory onClose={onClose} />,
     editTransacao: <EditTransaction onClose={onClose} />,
   };
   const { itemById, transacaoCreate, transacaoUpdate } = useTransactions();
@@ -74,12 +74,14 @@ const FormNew = ({ typeForm, onClose }: FormNewProps) => {
   const tipoMensagem: FeedbackMessageType | undefined =
     errorStatus?.typeMessage ?? successStatus?.typeMessage;
 
-  // Despesa, Receita e EditTransaction já exibem feedback padronizado via Toast (sucesso) + erro inline no formulário,
-  // evitando duplicação de avisos no topo do modal.
+  // Todos os formulários gerenciam feedback padronizado via Toast (sucesso) + erro inline + LoadingLocker,
+  // evitando banners residuais entre aberturas de modais diferentes.
   const usesOwnFeedback =
     typeForm === "despesa" ||
     typeForm === "receita" ||
-    typeForm === "editTransacao";
+    typeForm === "editTransacao" ||
+    typeForm === "categoria" ||
+    typeForm === "editCategoria";
 
   return (
     <NewSection>

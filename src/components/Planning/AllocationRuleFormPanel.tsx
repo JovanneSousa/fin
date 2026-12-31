@@ -83,6 +83,7 @@ const AllocationRuleFormPanel = ({
   return (
     <S.FormPanel
       onSubmit={handleSubmit}
+      noValidate
       aria-busy={submitting}
       aria-label="Configurar regra de alocação"
     >
@@ -112,8 +113,8 @@ const AllocationRuleFormPanel = ({
             max="100"
             value={essential}
             disabled={submitting}
+            aria-invalid={!sumValid || eVal < 0}
             onChange={(e) => setEssential(e.target.value)}
-            required
           />
         </S.Field>
 
@@ -127,8 +128,8 @@ const AllocationRuleFormPanel = ({
             max="100"
             value={want}
             disabled={submitting}
+            aria-invalid={!sumValid || wVal < 0}
             onChange={(e) => setWant(e.target.value)}
-            required
           />
         </S.Field>
 
@@ -142,8 +143,8 @@ const AllocationRuleFormPanel = ({
             max="100"
             value={savings}
             disabled={submitting}
+            aria-invalid={!sumValid || sVal < 0}
             onChange={(e) => setSavings(e.target.value)}
-            required
           />
         </S.Field>
 

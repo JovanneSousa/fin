@@ -12,18 +12,18 @@ const LogoutContainer = styled.main`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: ${(props) => props.theme.shiningGray};
-  color: ${(props) => props.theme.textColor};
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 `;
 
 const LogoutCard = styled.section`
   width: 100%;
   max-width: 400px;
   padding: 32px;
-  border-radius: 16px;
-  background-color: ${(props) => props.theme.defaultBackgroundColor};
-  border: 1px solid ${(props) => props.theme.lightGray};
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -33,13 +33,14 @@ const LogoutCard = styled.section`
     margin: 0;
     font-size: var(--fs-2xl);
     font-weight: 600;
+    color: var(--text-primary);
   }
 
   p {
     margin: 0;
     font-size: var(--fs-md);
     line-height: 1.5;
-    color: ${(props) => props.theme.gray};
+    color: var(--text-secondary);
   }
 `;
 
@@ -59,8 +60,8 @@ const LogoutCallbackPage = () => {
       <LogoutCard>
         <h1>Sessão encerrada com sucesso</h1>
         <p>
-          Você saiu da sua conta com segurança. Quando quiser voltar ao Fin,
-          clique no botão abaixo.
+          Você saiu da sua conta com segurança. Quando quiser voltar ao
+          FinControl, clique no botão abaixo.
         </p>
         <Button type="button" onClick={() => void loginRedirect("/dashboard")}>
           Entrar novamente

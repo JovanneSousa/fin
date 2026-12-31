@@ -15,6 +15,9 @@ import useClickOutside from "../../Hooks/useClickOutside";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import { AllocationBucket } from "../../Store/reducers/planning";
 import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
+import { useToast } from "../../contexts/Toast/useToast";
+import LoadingLocker from "../Planning/LoadingLocker";
+import Feedback from "../Feedback";
 
 const FormCategoria = () => {
   const colorRef = useRef<HTMLDivElement | null>(null);
@@ -22,6 +25,9 @@ const FormCategoria = () => {
 
   const [isColorSelectorVisible, setIsColorSelectorVisible] = useState(false);
   const [isIconSelectorVisible, setIsIconSelectorVisible] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const { showSuccess, showError } = useToast();
 
   useClickOutside([
     {
@@ -46,6 +52,10 @@ const FormCategoria = () => {
   } = useForm({
     resolver: yupResolver(categoriaSchema),
     defaultValues: {
+      name: "",
+      type: TransactionType.Despesa,
+      corId: "",
+      iconId: "",
       allocationBucket: AllocationBucket.Essential,
     },
   });
@@ -57,15 +67,38 @@ const FormCategoria = () => {
   const iconeSelecionado = watch("iconId");
   const tipoSelecionado = Number(watch("type"));
 
-  const onSubmit = (data: CategoriaFormData) => {
-    const payload: CategoriaFormData = {
-      ...data,
-      allocationBucket:
-        Number(data.type) === TransactionType.Despesa
-          ? (data.allocationBucket ?? null)
-          : null,
-    };
-    criarCategoria(payload).then(() => reset());
+  const onSubmit = async (data: CategoriaFormData) => {
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const payload: CategoriaFormData = {
+        ...data,
+        allocationBucket:
+          Number(data.type) === TransactionType.Despesa
+            ? (data.allocationBucket ?? null)
+            : null,
+      };
+      await criarCategoria(payload);
+      showSuccess("Categoria adicionada com sucesso!");
+      reset({
+        name: "",
+        type: TransactionType.Despesa,
+        corId: "",
+        iconId: "",
+        allocationBucket: AllocationBucket.Essential,
+      });
+    } catch (err) {
+      const message =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Erro inesperado ao adicionar categoria.";
+      setSubmitError(message);
+      showError(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const iconeIsLoading = icone.status == "loading";
@@ -105,12 +138,21 @@ const FormCategoria = () => {
 
   return (
     <>
+      <LoadingLocker visible={submitting} label="Adicionando categoria..." />
       <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
+        {submitError && (
+          <Feedback
+            type="form"
+            typeMessage={{ categorys: "create" }}
+            error={submitError}
+          />
+        )}
         <div className="input-wrapper">
           <label htmlFor="cat-name">Nome da Categoria</label>
           <input
             id="cat-name"
             type="text"
+            disabled={submitting}
             aria-invalid={Boolean(errors.name)}
             {...register("name")}
           />
@@ -118,7 +160,7 @@ const FormCategoria = () => {
         </div>
         <div className="input-wrapper">
           <label htmlFor="categoria-desp">Tipo</label>
-          <select id="categoria-desp" {...register("type")}>
+          <select id="categoria-desp" disabled={submitting} {...register("type")}>
             <option value={TransactionType.Renda}>Receita</option>
             <option value={TransactionType.Despesa}>Despesa</option>
           </select>
@@ -131,6 +173,7 @@ const FormCategoria = () => {
             </label>
             <select
               id="cat-allocation-bucket"
+              disabled={submitting}
               {...register("allocationBucket")}
             >
               <option value="">Sem classificação</option>
@@ -192,6 +235,7 @@ const FormCategoria = () => {
                   variant="secondary"
                   aria-label="Mais opções de cor"
                   title="Mais cores"
+                  disabled={submitting}
                   onClick={() => {
                     setIsColorSelectorVisible(true);
                     setIsIconSelectorVisible(false);
@@ -199,6 +243,11 @@ const FormCategoria = () => {
                   icon="plus"
                 />
               </div>
+            )}
+            {errors.corId?.message && (
+              <span className="error-text" role="alert">
+                {errors.corId.message}
+              </span>
             )}
           </div>
           <div className="flex column">
@@ -252,6 +301,7 @@ const FormCategoria = () => {
                   variant="secondary"
                   aria-label="Mais opções de ícone"
                   title="Mais ícones"
+                  disabled={submitting}
                   onClick={() => {
                     setIsIconSelectorVisible(true);
                     setIsColorSelectorVisible(false);
@@ -260,11 +310,21 @@ const FormCategoria = () => {
                 />
               </div>
             )}
+            {errors.iconId?.message && (
+              <span className="error-text" role="alert">
+                {errors.iconId.message}
+              </span>
+            )}
           </div>
         </div>
 
-        <Button padding="small" variant="primary" type="submit">
-          Adicionar Categoria
+        <Button
+          padding="small"
+          variant="primary"
+          type="submit"
+          disabled={submitting}
+        >
+          {submitting ? "Adicionando..." : "Adicionar Categoria"}
         </Button>
       </Formulario>
     </>

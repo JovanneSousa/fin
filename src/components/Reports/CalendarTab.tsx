@@ -10,6 +10,8 @@ import {
 import useReports from "../../Hooks/useReports";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import SkeletonCustom from "../SkeletonCustom";
+import LoadingLocker from "../Planning/LoadingLocker";
+import * as Plan from "../Planning/styles";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
 
@@ -91,8 +93,22 @@ const CalendarTab = () => {
     );
   }
 
+  const isRefreshing = calendarStatus === "loading" && Boolean(calendar);
+
   return (
-    <>
+    <Plan.LockerRegion aria-busy={isRefreshing}>
+      <LoadingLocker
+        visible={isRefreshing}
+        label="Atualizando calendário..."
+      />
+
+      {calendarStatus === "failed" && calendarError && (
+        <Shared.FormErrorBanner role="alert">
+          <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+          <span>{calendarError}</span>
+        </Shared.FormErrorBanner>
+      )}
+
       <R.TopBar>
         <R.CalendarNavRow>
           <Shared.SecondaryActionButton
@@ -249,7 +265,7 @@ const CalendarTab = () => {
         </>
         )}
       </Shared.PanelSurface>
-    </>
+    </Plan.LockerRegion>
   );
 };
 

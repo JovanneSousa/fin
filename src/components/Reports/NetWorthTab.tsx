@@ -17,13 +17,20 @@ import useReports from "../../Hooks/useReports";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { useToast } from "../../contexts/Toast/useToast";
 import { formatCompetenceShort } from "../../Utils/Datas";
+import {
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+  formatCompactCurrencyAxis,
+} from "../../Utils/chartFormatters";
 import SkeletonCustom from "../SkeletonCustom";
+import LoadingLocker from "../Planning/LoadingLocker";
+import * as Plan from "../Planning/styles";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
 
 const NetWorthTab = () => {
   const { formatMoney, hideValues } = usePrivacy();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
   const {
     netWorth,
     netWorthStatus,
@@ -39,8 +46,12 @@ const NetWorthTab = () => {
   }, [loadNetWorth, months]);
 
   const handleRecalculate = async () => {
-    await recalculateSnapshot(months);
-    showSuccess("Snapshot patrimonial atualizado.");
+    const res = await recalculateSnapshot(months);
+    if (res.ok) {
+      showSuccess("Snapshot patrimonial atualizado.");
+    } else {
+      showError(res.error);
+    }
   };
 
   if (netWorthStatus === "loading" && !netWorth) {
@@ -79,8 +90,22 @@ const NetWorthTab = () => {
     label: formatCompetenceShort(item.competence),
   }));
 
+  const isRefreshing = netWorthStatus === "loading" && Boolean(netWorth);
+
   return (
-    <>
+    <Plan.LockerRegion aria-busy={isRefreshing || recalculating}>
+      <LoadingLocker
+        visible={isRefreshing}
+        label="Atualizando patrimônio..."
+      />
+
+      {netWorthStatus === "failed" && netWorthError && (
+        <Shared.FormErrorBanner role="alert">
+          <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+          <span>{netWorthError}</span>
+        </Shared.FormErrorBanner>
+      )}
+
       <R.KpiGrid>
         <R.KpiCard $tone={netWorth.netWorth >= 0 ? "income" : "expense"}>
           <span className="kpi-label">Patrimônio líquido</span>
@@ -140,11 +165,19 @@ const NetWorthTab = () => {
               <XAxis dataKey="label" stroke="var(--text-secondary)" />
               <YAxis
                 stroke="var(--text-secondary)"
-                tickFormatter={(v) => (hideValues ? "•••" : `R$ ${v}`)}
+                fontSize={12}
+                width={68}
+                tickFormatter={(v) =>
+                  formatCompactCurrencyAxis(Number(v) || 0, hideValues)
+                }
               />
               <Tooltip
+                contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                 formatter={(value: unknown) =>
-                  formatMoney(typeof value === "number" ? value : Number(value ?? 0))
+                  formatMoney(
+                    typeof value === "number" ? value : Number(value ?? 0),
+                  )
                 }
               />
               <Area
@@ -229,7 +262,7 @@ const NetWorthTab = () => {
           </R.ReportMobileList>
         </Shared.PanelSurface>
       )}
-    </>
+    </Plan.LockerRegion>
   );
 };
 

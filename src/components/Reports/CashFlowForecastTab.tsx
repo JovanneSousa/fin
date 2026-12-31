@@ -20,7 +20,14 @@ import useReports from "../../Hooks/useReports";
 import useWallets from "../../Hooks/useWallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { formatCompetenceShort } from "../../Utils/Datas";
+import {
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+  formatCompactCurrencyAxis,
+} from "../../Utils/chartFormatters";
 import SkeletonCustom from "../SkeletonCustom";
+import LoadingLocker from "../Planning/LoadingLocker";
+import * as Plan from "../Planning/styles";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
 
@@ -64,8 +71,22 @@ const CashFlowForecastTab = () => {
     );
   }
 
+  const isRefreshing = forecastStatus === "loading" && Boolean(forecast);
+
   return (
-    <>
+    <Plan.LockerRegion aria-busy={isRefreshing}>
+      <LoadingLocker
+        visible={isRefreshing}
+        label="Atualizando fluxo projetado..."
+      />
+
+      {forecastStatus === "failed" && forecastError && (
+        <Shared.FormErrorBanner role="alert">
+          <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+          <span>{forecastError}</span>
+        </Shared.FormErrorBanner>
+      )}
+
       <R.ControlsRow>
         <Shared.FieldGroup>
           <Shared.FieldLabel htmlFor="forecast-horizon">
@@ -154,9 +175,15 @@ const CashFlowForecastTab = () => {
                   <XAxis dataKey="label" stroke="var(--text-secondary)" />
                   <YAxis
                     stroke="var(--text-secondary)"
-                    tickFormatter={(v) => (hideValues ? "•••" : `R$ ${v}`)}
+                    fontSize={12}
+                    width={68}
+                    tickFormatter={(v) =>
+                      formatCompactCurrencyAxis(Number(v) || 0, hideValues)
+                    }
                   />
                   <Tooltip
+                    contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                    labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                     formatter={(value: unknown) =>
                       formatMoney(
                         typeof value === "number" ? value : Number(value ?? 0),
@@ -283,7 +310,7 @@ const CashFlowForecastTab = () => {
           </Shared.PanelSurface>
         </>
       )}
-    </>
+    </Plan.LockerRegion>
   );
 };
 

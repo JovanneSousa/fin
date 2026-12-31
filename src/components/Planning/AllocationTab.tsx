@@ -283,9 +283,18 @@ const AllocationTab = () => {
               <YAxis
                 stroke="var(--text-secondary)"
                 fontSize={12}
-                tickFormatter={(v: number) =>
-                  hideValues ? "•••" : formatMoney(v)
-                }
+                width={68}
+                tickFormatter={(v: number) => {
+                  if (hideValues) return "•••";
+                  const abs = Math.abs(v);
+                  if (abs >= 1_000_000) {
+                    return `R$ ${(v / 1_000_000).toFixed(1).replace(".0", "")}M`;
+                  }
+                  if (abs >= 1_000) {
+                    return `R$ ${(v / 1_000).toFixed(1).replace(".0", "")}k`;
+                  }
+                  return `R$ ${Math.round(v)}`;
+                }}
               />
               <Tooltip
                 formatter={(value: unknown) => formatMoney(Number(value) || 0)}

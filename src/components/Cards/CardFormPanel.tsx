@@ -1,11 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleExclamation,
+  faSpinner,
+} from "@fortawesome/free-solid-svg-icons";
 import type {
   CardBrand,
   CreateCreditCardPayload,
   CreditCardItem,
 } from "../../Store/reducers/cards";
+import LoadingLocker from "../Planning/LoadingLocker";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as C from "./styles";
 
@@ -37,11 +41,45 @@ const CardFormPanel = ({
     String(editingCard?.closingDay ?? 10),
   );
   const [dueDay, setDueDay] = useState(String(editingCard?.dueDay ?? 17));
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<{
+    name?: boolean;
+    limit?: boolean;
+    closing?: boolean;
+    due?: boolean;
+  }>({});
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setLocalError(null);
+    const nextInvalid: typeof invalidFields = {};
+
     const numericLimit = Number(creditLimit.replace(",", "."));
-    if (!name.trim() || !numericLimit || numericLimit <= 0) return;
+    const parsedClosing = Number(closingDay);
+    const parsedDue = Number(dueDay);
+
+    if (name.trim().length < 2) nextInvalid.name = true;
+    if (!Number.isFinite(numericLimit) || numericLimit <= 0)
+      nextInvalid.limit = true;
+    if (!Number.isInteger(parsedClosing) || parsedClosing < 1 || parsedClosing > 31)
+      nextInvalid.closing = true;
+    if (!Number.isInteger(parsedDue) || parsedDue < 1 || parsedDue > 31)
+      nextInvalid.due = true;
+
+    setInvalidFields(nextInvalid);
+
+    if (nextInvalid.name) {
+      setLocalError("Informe o nome do cartão (mínimo 2 caracteres).");
+      return;
+    }
+    if (nextInvalid.limit) {
+      setLocalError("Informe um limite total maior que zero.");
+      return;
+    }
+    if (nextInvalid.closing || nextInvalid.due) {
+      setLocalError("Os dias de fechamento e vencimento devem estar entre 1 e 31.");
+      return;
+    }
 
     await onSubmit({
       name: name.trim(),
@@ -49,13 +87,24 @@ const CardFormPanel = ({
       brand,
       lastFourDigits: lastFourDigits.trim() || undefined,
       creditLimit: numericLimit,
-      closingDay: Number(closingDay) || 10,
-      dueDay: Number(dueDay) || 17,
+      closingDay: parsedClosing,
+      dueDay: parsedDue,
     });
   };
 
+  const displayError = localError ?? error;
+
   return (
-    <C.CardModalForm onSubmit={handleSubmit}>
+    <C.CardModalForm
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={submitting}
+    >
+      <LoadingLocker
+        visible={submitting}
+        label={editingCard ? "Atualizando cartão..." : "Cadastrando cartão..."}
+      />
+
       <Shared.FormFieldsGrid>
         <Shared.FieldGroup>
           <Shared.FieldLabel htmlFor="card-name">
@@ -64,10 +113,15 @@ const CardFormPanel = ({
           <Shared.TextInput
             id="card-name"
             type="text"
+            aria-invalid={Boolean(invalidFields.name)}
+            disabled={submitting}
             placeholder="Ex.: Nubank Ultravioleta"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
+            onChange={(e) => {
+              setName(e.target.value);
+              if (invalidFields.name)
+                setInvalidFields((p) => ({ ...p, name: false }));
+            }}
           />
         </Shared.FieldGroup>
 
@@ -78,6 +132,7 @@ const CardFormPanel = ({
           <Shared.TextInput
             id="card-nick"
             type="text"
+            disabled={submitting}
             placeholder="Ex.: Cartão Roxo"
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
@@ -88,6 +143,7 @@ const CardFormPanel = ({
           <Shared.FieldLabel htmlFor="card-brand">Bandeira</Shared.FieldLabel>
           <Shared.SelectInput
             id="card-brand"
+            disabled={submitting}
             value={brand}
             onChange={(e) => setBrand(Number(e.target.value) as CardBrand)}
           >
@@ -108,6 +164,7 @@ const CardFormPanel = ({
             id="card-digits"
             type="text"
             maxLength={4}
+            disabled={submitting}
             placeholder="1234"
             value={lastFourDigits}
             onChange={(e) =>
@@ -122,13 +179,18 @@ const CardFormPanel = ({
           </Shared.FieldLabel>
           <Shared.TextInput
             id="card-limit"
-            type="number"
-            step="0.01"
-            min="1"
-            placeholder="5000.00"
+            type="text"
+            inputMode="decimal"
+            className="tabular-nums"
+            aria-invalid={Boolean(invalidFields.limit)}
+            disabled={submitting}
+            placeholder="5000,00"
             value={creditLimit}
-            onChange={(e) => setCreditLimit(e.target.value)}
-            required
+            onChange={(e) => {
+              setCreditLimit(e.target.value);
+              if (invalidFields.limit)
+                setInvalidFields((p) => ({ ...p, limit: false }));
+            }}
           />
         </Shared.FieldGroup>
 
@@ -138,12 +200,16 @@ const CardFormPanel = ({
           </Shared.FieldLabel>
           <Shared.TextInput
             id="card-closing"
-            type="number"
-            min={1}
-            max={31}
+            type="text"
+            inputMode="numeric"
+            aria-invalid={Boolean(invalidFields.closing)}
+            disabled={submitting}
             value={closingDay}
-            onChange={(e) => setClosingDay(e.target.value)}
-            required
+            onChange={(e) => {
+              setClosingDay(e.target.value);
+              if (invalidFields.closing)
+                setInvalidFields((p) => ({ ...p, closing: false }));
+            }}
           />
         </Shared.FieldGroup>
 
@@ -153,17 +219,26 @@ const CardFormPanel = ({
           </Shared.FieldLabel>
           <Shared.TextInput
             id="card-due"
-            type="number"
-            min={1}
-            max={31}
+            type="text"
+            inputMode="numeric"
+            aria-invalid={Boolean(invalidFields.due)}
+            disabled={submitting}
             value={dueDay}
-            onChange={(e) => setDueDay(e.target.value)}
-            required
+            onChange={(e) => {
+              setDueDay(e.target.value);
+              if (invalidFields.due)
+                setInvalidFields((p) => ({ ...p, due: false }));
+            }}
           />
         </Shared.FieldGroup>
       </Shared.FormFieldsGrid>
 
-      {error && <Shared.StateBox role="alert">{error}</Shared.StateBox>}
+      {displayError && (
+        <Shared.FormErrorBanner role="alert">
+          <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+          <span>{displayError}</span>
+        </Shared.FormErrorBanner>
+      )}
 
       <Shared.FormFooter>
         <Shared.SecondaryActionButton

@@ -270,6 +270,23 @@ export const StyledTable = styled.table.withConfig({
     .button-container {
       justify-content: flex-end;
     }
+
+    &.categories-table {
+      th.col-icone,
+      td.col-icone,
+      th.col-cor,
+      td.col-cor {
+        display: none;
+      }
+
+      th.col-classificacao {
+        width: 136px;
+      }
+
+      th.col-acoes {
+        width: 84px;
+      }
+    }
   }
 
   @media (max-width: 380px) {

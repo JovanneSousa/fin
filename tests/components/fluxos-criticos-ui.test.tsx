@@ -193,8 +193,10 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     await user.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() => {
       expect(
-        screen.getByText(/Não é possível deletar uma categoria associada a transações/i),
-      ).toBeInTheDocument();
+        screen.getAllByText(
+          /Não é possível deletar uma categoria associada a transações/i,
+        ).length,
+      ).toBeGreaterThanOrEqual(1);
     });
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
@@ -228,7 +230,9 @@ describe("Integração de UI — Fluxos Críticos da Issue #19", () => {
     expect(inputNome).toBeDisabled();
     expect(selectTipo).toBeDisabled();
     expect(
-      screen.getByText(/apenas cor e ícone podem ser personalizados/i),
+      screen.getByText(
+        /apenas cor, ícone e classificação 50\/30\/20 podem ser personalizados/i,
+      ),
     ).toBeInTheDocument();
 
     const optReceita = screen.getByRole("option", { name: "Receita" }) as HTMLOptionElement;

@@ -1,5 +1,8 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleExclamation,
+  faSpinner,
+} from "@fortawesome/free-solid-svg-icons";
 import Modal from "../ModalContainer";
 import type { CategoryBudgetItem } from "../../Store/reducers/planning";
 import * as S from "./styles";
@@ -9,6 +12,7 @@ interface CopyPreviousBudgetModalProps {
   competence: string;
   overwrite: boolean;
   isBusy: boolean;
+  error?: string | null;
   onChangeOverwrite: (checked: boolean) => void;
   onClose: () => void;
   onConfirm: () => void;
@@ -19,6 +23,7 @@ export const CopyPreviousBudgetModal = ({
   competence,
   overwrite,
   isBusy,
+  error,
   onChangeOverwrite,
   onClose,
   onConfirm,
@@ -45,6 +50,14 @@ export const CopyPreviousBudgetModal = ({
         />
         Sobrescrever orçamentos existentes
       </S.CheckboxLabel>
+      {error && (
+        <S.Banner $tone="expense" role="alert">
+          <span>
+            <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />{" "}
+            {error}
+          </span>
+        </S.Banner>
+      )}
       <S.ModalFooterActions>
         <S.SecondaryButton type="button" disabled={isBusy} onClick={onClose}>
           Cancelar
@@ -63,6 +76,7 @@ export const CopyPreviousBudgetModal = ({
 interface DeleteBudgetModalProps {
   budget: CategoryBudgetItem | null;
   isBusy: boolean;
+  error?: string | null;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -70,6 +84,7 @@ interface DeleteBudgetModalProps {
 export const DeleteBudgetModal = ({
   budget,
   isBusy,
+  error,
   onClose,
   onConfirm,
 }: DeleteBudgetModalProps) => (
@@ -85,6 +100,14 @@ export const DeleteBudgetModal = ({
       <p>
         Excluir o orçamento de <strong>{budget?.categoryName}</strong>?
       </p>
+      {error && (
+        <S.Banner $tone="expense" role="alert">
+          <span>
+            <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />{" "}
+            {error}
+          </span>
+        </S.Banner>
+      )}
       <S.ModalFooterActions>
         <S.SecondaryButton type="button" disabled={isBusy} onClick={onClose}>
           Cancelar

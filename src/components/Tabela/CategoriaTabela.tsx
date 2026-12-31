@@ -22,6 +22,7 @@ import TopoTabela from "./TopoTabela";
 import Modal from "../ModalContainer";
 import { DeleteSection } from "../Delete/styles";
 import Button from "../Button";
+import LoadingLocker from "../Planning/LoadingLocker";
 import useCategory from "../../Hooks/useCategory";
 import { useToast } from "../../contexts/Toast/useToast";
 import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
@@ -238,7 +239,7 @@ export const CategoriaTabela = () => {
           setBusca: setValorBusca,
         }}
       />
-      <StyledTable isMobile={isMobile}>
+      <StyledTable isMobile={isMobile} className="categories-table">
         <thead>
           <tr>
             <th>Nome</th>
@@ -254,45 +255,53 @@ export const CategoriaTabela = () => {
       </StyledTable>
       <Modal
         isOpen={categoriaParaExcluir !== null}
-        onClose={fecharModalExclusao}
+        onClose={
+          deleteCategoriaState.loadingDelete ? () => {} : fecharModalExclusao
+        }
         title="Confirmar exclusão"
         maxWidth="420px"
       >
+        <LoadingLocker
+          visible={deleteCategoriaState.loadingDelete}
+          label="Excluindo categoria..."
+        />
         <DeleteSection>
-          {categoriaParaExcluir && (
-            <>
-              {deleteCategoriaState.errorDelete && (
-                <Feedback
-                  type="form"
-                  typeMessage={{ categorys: "delete" }}
-                  error={deleteCategoriaState.errorDelete}
-                />
-              )}
-              <p className="title-delete">Deseja excluir a categoria: </p>
-              <p className="desp-name">{categoriaParaExcluir.name} ?</p>
-              <div className="button-container">
-                <Button
-                  type="button"
-                  onClick={fecharModalExclusao}
-                  variant="secondary"
-                  padding="small"
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  variant="danger"
-                  padding="small"
-                  type="button"
-                  onClick={confirmarExclusao}
-                >
-                  {deleteCategoriaState.loadingDelete
-                    ? "Excluindo..."
-                    : "Excluir"}
-                </Button>
-              </div>
-            </>
-          )}
-        </DeleteSection>
+            {categoriaParaExcluir && (
+              <>
+                {deleteCategoriaState.errorDelete && (
+                  <Feedback
+                    type="form"
+                    typeMessage={{ categorys: "delete" }}
+                    error={deleteCategoriaState.errorDelete}
+                  />
+                )}
+                <p className="title-delete">Deseja excluir a categoria: </p>
+                <p className="desp-name">{categoriaParaExcluir.name} ?</p>
+                <div className="button-container">
+                  <Button
+                    type="button"
+                    onClick={fecharModalExclusao}
+                    variant="secondary"
+                    padding="small"
+                    disabled={deleteCategoriaState.loadingDelete}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    variant="danger"
+                    padding="small"
+                    type="button"
+                    onClick={confirmarExclusao}
+                    disabled={deleteCategoriaState.loadingDelete}
+                  >
+                    {deleteCategoriaState.loadingDelete
+                      ? "Excluindo..."
+                      : "Excluir"}
+                  </Button>
+                </div>
+              </>
+            )}
+          </DeleteSection>
       </Modal>
       <RodapeTabelas
         paginacao={

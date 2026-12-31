@@ -845,7 +845,6 @@ export const handlers = [
         reservedCash: 1500,
         investmentsTotal: 0,
         creditCardPassives: 1000,
-        activeDebtsTotal: 0,
         netWorth: 5000,
         liquidityDistribution: [
           { key: "available_cash", label: "Caixa livre", amount: 4500, percentage: 64.29, isLiability: false },
@@ -856,8 +855,8 @@ export const handlers = [
           { walletId: "wallet-1", name: "Principal", type: 0, realBalance: 6000, reservedBalance: 1500, availableBalance: 4500 },
         ],
         history: [
-          { competence: "2026-11", totalCash: 5200, availableCash: 3700, reservedCash: 1500, investmentsTotal: 0, creditCardPassives: 800, activeDebtsTotal: 0, netWorth: 4400, totalIncome: 5000, totalExpense: 3000, savingsAmount: 2000, savingsRate: 40, calculatedAt: "2026-11-30T23:59:59Z" },
-          { competence: "2026-12", totalCash: 6000, availableCash: 4500, reservedCash: 1500, investmentsTotal: 0, creditCardPassives: 1000, activeDebtsTotal: 0, netWorth: 5000, totalIncome: 5500, totalExpense: 3200, savingsAmount: 2300, savingsRate: 41.82, calculatedAt: "2026-12-28T12:00:00Z" },
+          { competence: "2026-11", totalCash: 5200, availableCash: 3700, reservedCash: 1500, investmentsTotal: 0, creditCardPassives: 800, netWorth: 4400, totalIncome: 5000, totalExpense: 3000, savingsAmount: 2000, savingsRate: 40, calculatedAt: "2026-11-30T23:59:59Z" },
+          { competence: "2026-12", totalCash: 6000, availableCash: 4500, reservedCash: 1500, investmentsTotal: 0, creditCardPassives: 1000, netWorth: 5000, totalIncome: 5500, totalExpense: 3200, savingsAmount: 2300, savingsRate: 41.82, calculatedAt: "2026-12-28T12:00:00Z" },
         ],
       },
     }),
@@ -873,7 +872,6 @@ export const handlers = [
         reservedCash: 1500,
         investmentsTotal: 0,
         creditCardPassives: 1000,
-        activeDebtsTotal: 0,
         netWorth: 5000,
         totalIncome: 5500,
         totalExpense: 3200,

@@ -32,7 +32,6 @@ const Sidebar = ({ activeTab }: SideBarProps) => {
   const moreRef = useRef<HTMLLIElement | null>(null);
   const moreActive =
     activeTab === Tabs.CARTEIRAS ||
-    activeTab === Tabs.DIVIDAS ||
     activeTab === Tabs.CATEGORIAS ||
     activeTab === Tabs.PLANEJAMENTO ||
     activeTab === Tabs.RELATORIOS;

@@ -28,7 +28,6 @@ const DefaultLayout = () => {
     "/transacoes": Tabs.TRANSACOES,
     "/carteiras": Tabs.CARTEIRAS,
     "/cartoes": Tabs.CARTOES,
-    "/dividas": Tabs.DIVIDAS,
     "/dashboard": Tabs.DASHBOARD,
     "/categorias": Tabs.CATEGORIAS,
     "/planejamento": Tabs.PLANEJAMENTO,

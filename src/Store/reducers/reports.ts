@@ -19,7 +19,6 @@ export interface MonthlySnapshotItem {
   reservedCash: number;
   investmentsTotal: number;
   creditCardPassives: number;
-  activeDebtsTotal: number;
   netWorth: number;
   totalIncome: number;
   totalExpense: number;
@@ -51,7 +50,6 @@ export interface NetWorthReport {
   reservedCash: number;
   investmentsTotal: number;
   creditCardPassives: number;
-  activeDebtsTotal: number;
   netWorth: number;
   liquidityDistribution: LiquidityDistributionItem[];
   walletBreakdown: WalletNetWorthBreakdown[];

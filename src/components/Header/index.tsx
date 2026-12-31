@@ -21,7 +21,6 @@ const texto: Record<Tabs, string> = {
   planejamento: "Planejamento",
   carteiras: "Carteiras",
   cartoes: "Cartões",
-  dividas: "Dívidas",
   categorias: "Categorias",
   transacoes: "Transações",
   relatorios: "Relatórios",

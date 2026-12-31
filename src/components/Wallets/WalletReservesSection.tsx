@@ -8,13 +8,19 @@ import {
   faTrash,
   faArrowDown,
   faArrowUp,
+  faCircleExclamation,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import type {
   CreateWalletReservePayload,
   UpdateWalletReservePayload,
   WalletItem,
+  WalletReserveItem,
 } from "../../Store/reducers/wallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
+import Modal from "../ModalContainer";
+import Button from "../Button";
+import { DeleteSection } from "../Delete/styles";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as W from "./styles";
 
@@ -22,6 +28,7 @@ interface WalletReservesSectionProps {
   wallet: WalletItem;
   actionLoading: boolean;
   actionError: string | null;
+  onDismissError?: () => void;
   onCreateReserve: (payload: CreateWalletReservePayload) => Promise<boolean>;
   onUpdateReserve: (
     reserveId: string,
@@ -36,6 +43,7 @@ const WalletReservesSection = ({
   wallet,
   actionLoading,
   actionError,
+  onDismissError,
   onCreateReserve,
   onUpdateReserve,
   onAllocate,
@@ -47,61 +55,118 @@ const WalletReservesSection = ({
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [initialAmount, setInitialAmount] = useState("");
+  const [createLocalError, setCreateLocalError] = useState<string | null>(null);
+  const [createNameInvalid, setCreateNameInvalid] = useState(false);
+
   const [editingReserveId, setEditingReserveId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editTargetAmount, setEditTargetAmount] = useState("");
+  const [editLocalError, setEditLocalError] = useState<string | null>(null);
+
   const [activeMovement, setActiveMovement] = useState<{
     reserveId: string;
     mode: "allocate" | "redeem";
   } | null>(null);
   const [movementAmount, setMovementAmount] = useState("");
+  const [movementLocalError, setMovementLocalError] = useState<string | null>(
+    null,
+  );
+  const [reserveToDelete, setReserveToDelete] =
+    useState<WalletReserveItem | null>(null);
+
+  const resetCreateForm = () => {
+    setName("");
+    setTargetAmount("");
+    setInitialAmount("");
+    setCreateLocalError(null);
+    setCreateNameInvalid(false);
+  };
+
+  const handleCloseCreate = () => {
+    if (actionLoading) return;
+    resetCreateForm();
+    setShowCreate(false);
+    onDismissError?.();
+  };
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    setCreateLocalError(null);
+    setCreateNameInvalid(false);
+
+    if (name.trim().length < 2) {
+      setCreateNameInvalid(true);
+      setCreateLocalError("Informe o nome da caixinha (mínimo 2 caracteres).");
+      return;
+    }
+
     const target = targetAmount.trim()
       ? Number(targetAmount.replace(",", "."))
       : undefined;
+    if (target !== undefined && (!Number.isFinite(target) || target <= 0)) {
+      setCreateLocalError("A meta deve ser um valor numérico maior que zero.");
+      return;
+    }
+
     const initial = initialAmount.trim()
       ? Number(initialAmount.replace(",", "."))
       : 0;
+    if (!Number.isFinite(initial) || initial < 0) {
+      setCreateLocalError("O aporte inicial deve ser maior ou igual a zero.");
+      return;
+    }
 
     const ok = await onCreateReserve({
       name: name.trim(),
-      targetAmount: target && target > 0 ? target : undefined,
-      initialAmount: initial > 0 ? initial : 0,
+      targetAmount: target,
+      initialAmount: initial,
     });
     if (ok) {
-      setName("");
-      setTargetAmount("");
-      setInitialAmount("");
+      resetCreateForm();
       setShowCreate(false);
     }
   };
 
   const handleEditSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingReserveId || !editName.trim()) return;
+    setEditLocalError(null);
+    if (!editingReserveId) return;
+
+    if (editName.trim().length < 2) {
+      setEditLocalError("Informe o nome da caixinha (mínimo 2 caracteres).");
+      return;
+    }
+
     const target = editTargetAmount.trim()
       ? Number(editTargetAmount.replace(",", "."))
       : null;
+    if (target !== null && (!Number.isFinite(target) || target <= 0)) {
+      setEditLocalError("A meta deve ser um valor numérico maior que zero.");
+      return;
+    }
 
     const ok = await onUpdateReserve(editingReserveId, {
       name: editName.trim(),
-      targetAmount: target && target > 0 ? target : null,
+      targetAmount: target,
     });
     if (ok) {
       setEditingReserveId(null);
       setEditName("");
       setEditTargetAmount("");
+      setEditLocalError(null);
     }
   };
 
   const handleMovementSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setMovementLocalError(null);
     if (!activeMovement) return;
+
     const parsed = Number(movementAmount.replace(",", "."));
-    if (!parsed || parsed <= 0) return;
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setMovementLocalError("Informe um valor maior que zero.");
+      return;
+    }
 
     const ok =
       activeMovement.mode === "allocate"
@@ -109,7 +174,16 @@ const WalletReservesSection = ({
         : await onRedeem(activeMovement.reserveId, parsed);
     if (ok) {
       setMovementAmount("");
+      setMovementLocalError(null);
       setActiveMovement(null);
+    }
+  };
+
+  const handleConfirmDeleteReserve = async () => {
+    if (!reserveToDelete) return;
+    const ok = await onDeleteReserve(reserveToDelete.id);
+    if (ok) {
+      setReserveToDelete(null);
     }
   };
 
@@ -122,7 +196,16 @@ const WalletReservesSection = ({
         </Shared.PanelTitle>
         <Shared.PrimaryActionButton
           type="button"
-          onClick={() => setShowCreate((prev) => !prev)}
+          disabled={actionLoading}
+          onClick={() => {
+            if (showCreate) {
+              handleCloseCreate();
+            } else {
+              onDismissError?.();
+              resetCreateForm();
+              setShowCreate(true);
+            }
+          }}
         >
           <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
           Nova caixinha
@@ -130,7 +213,7 @@ const WalletReservesSection = ({
       </Shared.PanelHeader>
 
       {showCreate && (
-        <Shared.FormPanel onSubmit={handleCreate}>
+        <Shared.FormPanel onSubmit={handleCreate} noValidate>
           <Shared.FormFieldsGrid>
             <Shared.FieldGroup>
               <Shared.FieldLabel htmlFor="reserve-name">
@@ -139,10 +222,14 @@ const WalletReservesSection = ({
               <Shared.TextInput
                 id="reserve-name"
                 type="text"
+                aria-invalid={createNameInvalid}
+                disabled={actionLoading}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (createNameInvalid) setCreateNameInvalid(false);
+                }}
                 placeholder="Ex.: Reserva de Emergência"
-                required
               />
             </Shared.FieldGroup>
 
@@ -153,7 +240,9 @@ const WalletReservesSection = ({
               <Shared.TextInput
                 id="reserve-target"
                 type="text"
+                inputMode="decimal"
                 className="tabular-nums"
+                disabled={actionLoading}
                 value={targetAmount}
                 onChange={(e) => setTargetAmount(e.target.value)}
                 placeholder="Ex.: 10000,00"
@@ -167,7 +256,9 @@ const WalletReservesSection = ({
               <Shared.TextInput
                 id="reserve-initial"
                 type="text"
+                inputMode="decimal"
                 className="tabular-nums"
+                disabled={actionLoading}
                 value={initialAmount}
                 onChange={(e) => setInitialAmount(e.target.value)}
                 placeholder="0,00"
@@ -175,10 +266,18 @@ const WalletReservesSection = ({
             </Shared.FieldGroup>
           </Shared.FormFieldsGrid>
 
+          {createLocalError && (
+            <Shared.FormErrorBanner role="alert">
+              <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+              <span>{createLocalError}</span>
+            </Shared.FormErrorBanner>
+          )}
+
           <Shared.FormFooter>
             <Shared.SecondaryActionButton
               type="button"
-              onClick={() => setShowCreate(false)}
+              disabled={actionLoading}
+              onClick={handleCloseCreate}
             >
               Cancelar
             </Shared.SecondaryActionButton>
@@ -198,8 +297,24 @@ const WalletReservesSection = ({
 
       <W.ReservesBody>
         {actionError && (
-          <Shared.FormErrorBanner role="alert">
-            {actionError}
+          <Shared.FormErrorBanner
+            role="alert"
+            style={{ justifyContent: "space-between" }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+              {actionError}
+            </span>
+            {onDismissError && (
+              <Shared.GhostIconButton
+                type="button"
+                aria-label="Fechar aviso de erro"
+                title="Fechar"
+                onClick={onDismissError}
+              >
+                <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+              </Shared.GhostIconButton>
+            )}
           </Shared.FormErrorBanner>
         )}
 
@@ -242,8 +357,11 @@ const WalletReservesSection = ({
                   <W.CardActionsRow>
                     <Shared.SecondaryActionButton
                       type="button"
+                      disabled={actionLoading}
                       onClick={() => {
+                        onDismissError?.();
                         setEditingReserveId(null);
+                        setMovementLocalError(null);
                         setActiveMovement({
                           reserveId: reserve.id,
                           mode: "allocate",
@@ -256,9 +374,11 @@ const WalletReservesSection = ({
                     </Shared.SecondaryActionButton>
                     <Shared.SecondaryActionButton
                       type="button"
-                      disabled={reserve.currentAmount <= 0}
+                      disabled={actionLoading || reserve.currentAmount <= 0}
                       onClick={() => {
+                        onDismissError?.();
                         setEditingReserveId(null);
+                        setMovementLocalError(null);
                         setActiveMovement({
                           reserveId: reserve.id,
                           mode: "redeem",
@@ -271,9 +391,12 @@ const WalletReservesSection = ({
                     </Shared.SecondaryActionButton>
                     <Shared.GhostIconButton
                       type="button"
+                      disabled={actionLoading}
                       aria-label={`Editar caixinha ${reserve.name}`}
                       onClick={() => {
+                        onDismissError?.();
                         setActiveMovement(null);
+                        setEditLocalError(null);
                         if (isEditing) {
                           setEditingReserveId(null);
                         } else {
@@ -293,8 +416,9 @@ const WalletReservesSection = ({
                       <Shared.GhostIconButton
                         type="button"
                         $danger
+                        disabled={actionLoading}
                         aria-label={`Excluir caixinha ${reserve.name}`}
-                        onClick={() => void onDeleteReserve(reserve.id)}
+                        onClick={() => setReserveToDelete(reserve)}
                       >
                         <FontAwesomeIcon icon={faTrash} aria-hidden="true" />
                       </Shared.GhostIconButton>
@@ -302,28 +426,35 @@ const WalletReservesSection = ({
                   </W.CardActionsRow>
 
                   {isEditing && (
-                    <Shared.FormPanel onSubmit={handleEditSubmit}>
+                    <Shared.FormPanel onSubmit={handleEditSubmit} noValidate>
                       <Shared.FormFieldsGrid>
                         <Shared.FieldGroup>
-                          <Shared.FieldLabel htmlFor={`edit-reserve-name-${reserve.id}`}>
+                          <Shared.FieldLabel
+                            htmlFor={`edit-reserve-name-${reserve.id}`}
+                          >
                             Nome da caixinha
                           </Shared.FieldLabel>
                           <Shared.TextInput
                             id={`edit-reserve-name-${reserve.id}`}
                             type="text"
+                            disabled={actionLoading}
+                            aria-invalid={Boolean(editLocalError) && editName.trim().length < 2}
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            required
                           />
                         </Shared.FieldGroup>
                         <Shared.FieldGroup>
-                          <Shared.FieldLabel htmlFor={`edit-reserve-target-${reserve.id}`}>
+                          <Shared.FieldLabel
+                            htmlFor={`edit-reserve-target-${reserve.id}`}
+                          >
                             Meta opcional (R$)
                           </Shared.FieldLabel>
                           <Shared.TextInput
                             id={`edit-reserve-target-${reserve.id}`}
                             type="text"
+                            inputMode="decimal"
                             className="tabular-nums"
+                            disabled={actionLoading}
                             value={editTargetAmount}
                             onChange={(e) =>
                               setEditTargetAmount(e.target.value)
@@ -332,10 +463,23 @@ const WalletReservesSection = ({
                           />
                         </Shared.FieldGroup>
                       </Shared.FormFieldsGrid>
+                      {editLocalError && (
+                        <Shared.FormErrorBanner role="alert">
+                          <FontAwesomeIcon
+                            icon={faCircleExclamation}
+                            aria-hidden="true"
+                          />
+                          <span>{editLocalError}</span>
+                        </Shared.FormErrorBanner>
+                      )}
                       <Shared.FormFooter>
                         <Shared.SecondaryActionButton
                           type="button"
-                          onClick={() => setEditingReserveId(null)}
+                          disabled={actionLoading}
+                          onClick={() => {
+                            setEditingReserveId(null);
+                            setEditLocalError(null);
+                          }}
                         >
                           Cancelar
                         </Shared.SecondaryActionButton>
@@ -361,35 +505,65 @@ const WalletReservesSection = ({
                   )}
 
                   {isMoving && (
-                    <W.InlineMovementForm onSubmit={handleMovementSubmit}>
-                      <input
-                        type="text"
-                        aria-label={
-                          activeMovement.mode === "allocate"
-                            ? "Valor para guardar"
-                            : "Valor para resgatar"
-                        }
-                        value={movementAmount}
-                        onChange={(e) => setMovementAmount(e.target.value)}
-                        placeholder="Valor (R$)"
-                        required
-                      />
-                      <Shared.PrimaryActionButton
-                        type="submit"
-                        disabled={actionLoading}
+                    <>
+                      <W.InlineMovementForm
+                        onSubmit={handleMovementSubmit}
+                        noValidate
                       >
-                        {actionLoading && (
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          aria-label={
+                            activeMovement.mode === "allocate"
+                              ? "Valor para guardar"
+                              : "Valor para resgatar"
+                          }
+                          aria-invalid={Boolean(movementLocalError)}
+                          disabled={actionLoading}
+                          value={movementAmount}
+                          onChange={(e) => {
+                            setMovementAmount(e.target.value);
+                            if (movementLocalError) setMovementLocalError(null);
+                          }}
+                          placeholder="Valor (R$)"
+                        />
+                        <Shared.PrimaryActionButton
+                          type="submit"
+                          disabled={actionLoading}
+                        >
+                          {actionLoading && (
+                            <FontAwesomeIcon
+                              icon={faSpinner}
+                              spin
+                              aria-hidden="true"
+                            />
+                          )}
+                          {activeMovement.mode === "allocate"
+                            ? "Confirmar"
+                            : "Resgatar"}
+                        </Shared.PrimaryActionButton>
+                        <Shared.SecondaryActionButton
+                          type="button"
+                          disabled={actionLoading}
+                          onClick={() => {
+                            setActiveMovement(null);
+                            setMovementAmount("");
+                            setMovementLocalError(null);
+                          }}
+                        >
+                          Cancelar
+                        </Shared.SecondaryActionButton>
+                      </W.InlineMovementForm>
+                      {movementLocalError && (
+                        <Shared.FormErrorBanner role="alert">
                           <FontAwesomeIcon
-                            icon={faSpinner}
-                            spin
+                            icon={faCircleExclamation}
                             aria-hidden="true"
                           />
-                        )}
-                        {activeMovement.mode === "allocate"
-                          ? "Confirmar"
-                          : "Resgatar"}
-                      </Shared.PrimaryActionButton>
-                    </W.InlineMovementForm>
+                          <span>{movementLocalError}</span>
+                        </Shared.FormErrorBanner>
+                      )}
+                    </>
                   )}
                 </W.ReserveCard>
               );
@@ -397,6 +571,44 @@ const WalletReservesSection = ({
           </W.ReservesGrid>
         )}
       </W.ReservesBody>
+
+      <Modal
+        isOpen={reserveToDelete !== null}
+        onClose={() => {
+          if (!actionLoading) setReserveToDelete(null);
+        }}
+        title="Excluir caixinha"
+        maxWidth="420px"
+      >
+        <DeleteSection>
+          {reserveToDelete && (
+            <>
+              <p className="title-delete">Deseja excluir a caixinha:</p>
+              <p className="desp-name">{reserveToDelete.name}?</p>
+              <div className="button-container">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  padding="small"
+                  disabled={actionLoading}
+                  onClick={() => setReserveToDelete(null)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  padding="small"
+                  disabled={actionLoading}
+                  onClick={() => void handleConfirmDeleteReserve()}
+                >
+                  {actionLoading ? "Excluindo..." : "Excluir"}
+                </Button>
+              </div>
+            </>
+          )}
+        </DeleteSection>
+      </Modal>
     </Shared.PanelSurface>
   );
 };

@@ -439,7 +439,10 @@ const WalletsPage = () => {
           <WalletCardGrid
             wallets={items}
             selectedWalletId={activeWallet?.id}
-            onSelect={setSelectedWalletId}
+            onSelect={(id) => {
+              dispatch(clearWalletActionError());
+              setSelectedWalletId(id);
+            }}
           />
 
           {activeWallet && (
@@ -534,9 +537,15 @@ const WalletsPage = () => {
               </W.WalletHeroCard>
 
               <WalletReservesSection
+                key={activeWallet.id}
                 wallet={activeWallet}
                 actionLoading={actionLoading}
-                actionError={activePanel === "none" ? actionError : null}
+                actionError={
+                  activePanel === "none" && walletToArchive === null
+                    ? actionError
+                    : null
+                }
+                onDismissError={() => dispatch(clearWalletActionError())}
                 onCreateReserve={handleCreateReserve}
                 onUpdateReserve={handleUpdateReserve}
                 onAllocate={handleAllocateReserve}

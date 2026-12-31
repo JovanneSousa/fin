@@ -183,10 +183,11 @@ export const useExpenseSubmit = ({
     }
 
     const payload: CreateTransactionRequest = {
-      ...data,
       type: TransactionType.Despesa,
-      isRecurring: false,
-      parcelas: undefined,
+      description: data.description,
+      amount: data.amount,
+      categoryId: data.categoryId,
+      transactionDate: data.transactionDate,
       walletId,
       creditCardId,
       status: creditCardId ? 1 : status,

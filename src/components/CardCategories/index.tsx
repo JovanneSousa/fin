@@ -71,18 +71,18 @@ const CardCategories = ({ type }: CardProps) => {
     };
 
     const atual = itemsComparativo.find((m) =>
-      matchesYearMonth(m.mes, targetYear, targetMonth),
+      matchesYearMonth(m.month, targetYear, targetMonth),
     );
     const anterior = itemsComparativo.find((m) =>
-      matchesYearMonth(m.mes, prevYear, prevMonth),
+      matchesYearMonth(m.month, prevYear, prevMonth),
     );
 
     if (!atual || !anterior) return null;
 
     const getVal = (m: typeof atual) => {
-      if (type === tiposCard.receita) return m.receita;
-      if (type === tiposCard.despesa) return m.despesa;
-      return m.receita - m.despesa;
+      if (type === tiposCard.receita) return m.income;
+      if (type === tiposCard.despesa) return m.expense;
+      return m.income - m.expense;
     };
 
     const prev = getVal(anterior);

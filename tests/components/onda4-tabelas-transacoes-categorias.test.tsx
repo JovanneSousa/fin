@@ -39,9 +39,9 @@ describe("Onda 4 — Tabelas de Transações e Categorias, Busca Estável e Aces
     const transacaoSemCategoria = {
       ...mockTransacoes[0],
       id: "tx-sem-cat",
-      titulo: "Ajuste Avulso",
-      categoriaId: "cat-inexistente",
-      categoria: undefined,
+      title: "Ajuste Avulso",
+      categoryId: "cat-inexistente",
+      category: undefined,
     };
 
     renderWithProviders(<TransacaoTabela />, {
@@ -182,7 +182,7 @@ describe("Onda 4 — Tabelas de Transações e Categorias, Busca Estável e Aces
     // 3. Estado failed -> CTA Tentar novamente dispara nova busca
     let tentativas = 0;
     server.use(
-      http.get(`${API_URL}/api/transacoes/periodo`, () => {
+      http.get(`${API_URL}/api/transactions/period`, () => {
         tentativas += 1;
         return HttpResponse.json({ success: true, data: [mockTransacoes[0]] });
       }),

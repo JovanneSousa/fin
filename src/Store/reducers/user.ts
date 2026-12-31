@@ -7,7 +7,7 @@ import { logarUsuario, logout } from "./auth";
 
 interface User {
   id: string;
-  nome: string;
+  name: string;
   email: string;
 }
 
@@ -33,7 +33,7 @@ export const getUserData = createAsyncThunk<
   { rejectValue: string }
 >("usuarios/get", async (_, { rejectWithValue }) => {
   try {
-    const response = await api.get("api/usuarios");
+    const response = await api.get("api/users/me");
 
     return response.data;
   } catch (e: unknown) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 import Button from "../Button";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -11,7 +12,17 @@ import { faCalculator, faTags, faWallet } from "@fortawesome/free-solid-svg-icon
 import { faNewspaper } from "@fortawesome/free-regular-svg-icons";
 import useTransactions from "../../Hooks/useTransactions";
 import { TransactionType } from "../../Utils/Enums/Transacao";
-import type { CreateTransactionRequest } from "../../Store/reducers/transactions";
+import {
+  fetchBalanceSummary,
+  fetchSaldoTotal,
+  fetchTransactionsPeriod,
+  type CreateTransactionRequest,
+} from "../../Store/reducers/transactions";
+import {
+  createRecurrence,
+  fetchSubscriptionsSummary,
+} from "../../Store/reducers/recurrences";
+import type { AppDispatch } from "../../Store";
 import useWallets from "../../Hooks/useWallets";
 import { useToast } from "../../contexts/Toast/useToast";
 import { InlineFieldRow, SegmentedGroup, SegmentedOption } from "./styles";
@@ -26,9 +37,11 @@ type ReceitaFormData = {
 };
 
 const FormReceita = ({ size }: ChildrenFormProps) => {
+  const dispatch = useDispatch<AppDispatch>();
   const {
     categorias: { receita },
     transacaoCreate: { criaTransacao },
+    itemsPeriodo: { startDate, endDate },
   } = useTransactions();
 
   const { wallets, defaultWalletId, refreshWallets } = useWallets();
@@ -59,15 +72,50 @@ const FormReceita = ({ size }: ChildrenFormProps) => {
   const onSubmit = async (data: ReceitaFormData) => {
     setSubmitting(true);
     setSubmitError(null);
-    const payload: CreateTransactionRequest = {
-      ...data,
-      isRecurring: isRecurringMode,
-      type: TransactionType.Renda,
-      walletId: effectiveWalletId || undefined,
-      status,
-    };
     try {
-      await criaTransacao(payload);
+      if (isRecurringMode) {
+        const billingDay = Number(data.transactionDate.split("-")[2]) || 1;
+        const res = await dispatch(
+          createRecurrence({
+            type: TransactionType.Renda,
+            title: data.description,
+            amount: data.amount,
+            frequency: 0,
+            dayRule: 0,
+            billingDay,
+            autoSettle: status === 1,
+            categoryId: data.categoryId,
+            walletId: effectiveWalletId || null,
+            creditCardId: null,
+            startDate: data.transactionDate,
+          }),
+        );
+
+        if (!createRecurrence.fulfilled.match(res)) {
+          throw new Error(res.payload ?? "Erro ao registrar receita recorrente.");
+        }
+
+        void dispatch(fetchSubscriptionsSummary());
+        if (startDate && endDate) {
+          void dispatch(
+            fetchTransactionsPeriod({ startDate, endDate, silent: true }),
+          );
+        }
+        void dispatch(fetchSaldoTotal());
+        void dispatch(fetchBalanceSummary());
+      } else {
+        const payload: CreateTransactionRequest = {
+          type: TransactionType.Renda,
+          description: data.description,
+          amount: data.amount,
+          categoryId: data.categoryId,
+          transactionDate: data.transactionDate,
+          walletId: effectiveWalletId || undefined,
+          status,
+        };
+        await criaTransacao(payload);
+      }
+
       void refreshWallets();
       showSuccess("Receita registrada com sucesso.");
       reset({

@@ -11,6 +11,7 @@ import {
   updateTransaction,
   type CreateTransactionRequest,
   type Transacao,
+  type UpdateTransactionRequest,
 } from "../Store/reducers/transactions";
 import useCategory from "./useCategory";
 import { normalizaTexto } from "../Utils/text";
@@ -116,9 +117,9 @@ const useTransactions = () => {
 
     return items.filter(
       (item) =>
-        normalizaTexto(item.titulo).includes(termo) ||
-        normalizaTexto(item.categoria?.name).includes(termo) ||
-        normalizaTexto(item.valor.toString()).includes(termo),
+        normalizaTexto(item.title).includes(termo) ||
+        normalizaTexto(item.category?.name).includes(termo) ||
+        normalizaTexto(item.amount.toString()).includes(termo),
     );
   };
 
@@ -127,9 +128,9 @@ const useTransactions = () => {
     items: Transacao[],
   ) => {
     if (filtros.type === "asc") {
-      items.sort((a, b) => Math.abs(a.valor) - Math.abs(b.valor));
+      items.sort((a, b) => Math.abs(a.amount) - Math.abs(b.amount));
     } else {
-      items.sort((a, b) => Math.abs(b.valor) - Math.abs(a.valor));
+      items.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
     }
   };
 
@@ -139,11 +140,11 @@ const useTransactions = () => {
   ) => {
     if (filtros.type == "asc") {
       items.sort((a, b) =>
-        a.titulo.localeCompare(b.titulo, "pt-BR", { sensitivity: "base" }),
+        a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" }),
       );
     } else {
       items.sort((a, b) =>
-        b.titulo.localeCompare(a.titulo, "pt-BR", { sensitivity: "base" }),
+        b.title.localeCompare(a.title, "pt-BR", { sensitivity: "base" }),
       );
     }
   };
@@ -154,14 +155,14 @@ const useTransactions = () => {
   ) => {
     if (filtros.type === "asc") {
       items.sort((a, b) => {
-        const nomeA = a.categoria?.name ?? "";
-        const nomeB = b.categoria?.name ?? "";
+        const nomeA = a.category?.name ?? "";
+        const nomeB = b.category?.name ?? "";
         return nomeA.localeCompare(nomeB, "pt-BR", { sensitivity: "base" });
       });
     } else {
       items.sort((a, b) => {
-        const nomeA = a.categoria?.name ?? "";
-        const nomeB = b.categoria?.name ?? "";
+        const nomeA = a.category?.name ?? "";
+        const nomeB = b.category?.name ?? "";
         return nomeB.localeCompare(nomeA, "pt-BR", { sensitivity: "base" });
       });
     }
@@ -174,14 +175,14 @@ const useTransactions = () => {
     if (filtros.type == "asc") {
       items.sort(
         (a, b) =>
-          new Date(a.dataMovimentacao).getTime() -
-          new Date(b.dataMovimentacao).getTime(),
+          new Date(a.transactionDate).getTime() -
+          new Date(b.transactionDate).getTime(),
       );
     } else {
       items.sort(
         (a, b) =>
-          new Date(b.dataMovimentacao).getTime() -
-          new Date(a.dataMovimentacao).getTime(),
+          new Date(b.transactionDate).getTime() -
+          new Date(a.transactionDate).getTime(),
       );
     }
   };
@@ -189,11 +190,15 @@ const useTransactions = () => {
   const aplicaFiltroModal = (filtro: Filters, items: Transacao[]) => {
     let list = [...items];
     if (filtro.categories.length > 0) {
-      list = list.filter((i) => filtro.categories.includes(i.categoriaId));
+      list = list.filter((i) => filtro.categories.includes(i.categoryId));
     }
     if (filtro.recurring !== false) {
       list = list.filter((i) =>
-        Boolean(i.isRecurring || (i.parcelas && i.parcelas > 1)),
+        Boolean(
+          i.recurrenceRuleId ||
+            i.installmentPlanId ||
+            (i.installments && i.installments > 1),
+        ),
       );
     }
     if (filtro.status === "pending") {
@@ -214,8 +219,8 @@ const useTransactions = () => {
     );
 
     return filtro.map((item) => {
-      const categoriaViva = categoriaMap.get(item.categoriaId);
-      return categoriaViva ? { ...item, categoria: categoriaViva } : item;
+      const categoriaViva = categoriaMap.get(item.categoryId);
+      return categoriaViva ? { ...item, category: categoriaViva } : item;
     });
   }, [filtro, categorias.receita, categorias.despesa]);
 
@@ -357,7 +362,7 @@ const useTransactions = () => {
     await dispatch(createTransaction(transacao)).unwrap();
   };
 
-  const atualizarTransacao = async (transacao: Transacao) => {
+  const atualizarTransacao = async (transacao: UpdateTransactionRequest) => {
     await dispatch(updateTransaction(transacao)).unwrap();
   };
 

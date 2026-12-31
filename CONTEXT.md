@@ -69,14 +69,14 @@ src/
 > Diagramas e tabela completa de endpoints em **[`docs/FLOWS.md`](docs/FLOWS.md)**.
 
 1. **OIDC PKCE:** `oidcClient` redireciona para o IdP, recebe o callback em `/auth/callback`, armazena a sessão em `sessionStorage` e injeta o `Bearer` token em `api.ts`.
-2. **Despesa no Cartão / Carteira:** `FormDespesa` usa `PaymentMethodPicker` + `useExpenseSubmit` para enviar `creditCardId` em `/api/transacoes/novo` (à vista), `/api/installments` (parcelado) ou `/api/recurrences` (recorrente) e sincroniza `cards`, `saldoTotal` e `balanceSummary`.
-3. **Status, Dar Baixa, Estorno e Saldo Previsto:** `CardCategories` consulta `/api/transacoes/saldo-resumo` exibindo `Previsto` quando há pendências; `TransacaoTabela` oferece ações rápidas de `settleTransaction` e `createRefund`.
+2. **Despesa no Cartão / Carteira:** `FormDespesa` usa `PaymentMethodPicker` + `useExpenseSubmit` para enviar `creditCardId` em `/api/transactions` (à vista), `/api/installments` (parcelado) ou `/api/recurrences` (recorrente) e sincroniza `cards`, `saldoTotal` e `balanceSummary`.
+3. **Status, Dar Baixa, Estorno e Saldo Previsto:** `CardCategories` consulta `/api/transactions/balance-summary` exibindo `Previsto` quando há pendências; `TransacaoTabela` oferece ações rápidas de `settleTransaction` e `createRefund`.
 4. **Modo Privacidade:** todo valor monetário exibido na UI (cards, tabelas, gráficos Recharts, faturas e modo leitura de edição) **deve** usar `usePrivacy().formatMoney` / `hideValues` — nunca `formatCurrency` direto.
 
 ---
 
 ## 5. Pontos de Atenção
 
-- **Contratos híbridos:** `POST api/transacoes/novo` envia `CreateTransactionRequest` (inglês), enquanto `GET`/`PUT api/transacoes/*` retornam/recebem `TransacaoDTO` (português + campos aditivos da Fase 0/1). A unificação completa ocorrerá na Fase 5.
+- **Contratos 100% em inglês (Fase 5 — Migrate):** todas as rotas (`api/transactions/*`, `api/users/me`, `api/categories/icons|colors|{id}`) e DTOs (`title`, `amount`, `categoryId`, `transactionDate`, `month`, `income`, `expense`, `icon`, `colorId`, `color`, `name`) foram migrados para inglês.
 - **Rotas ativas:** `/planejamento` (Fase 4: Orçamentos e Equilíbrio 50/30/20) e `/relatorios` (Fase 3: Patrimônio, Fluxo Projetado, Saúde/DRE e Calendário) ativos.
 - **Fluxo Git:** `branch -> PR -> preview -> PR -> main` ([`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md)).

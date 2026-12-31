@@ -36,7 +36,7 @@ const GraficoLinha = () => {
 
   const data = useMemo(() => {
     return items.map((item) => {
-      const d = new Date(item.mes);
+      const d = new Date(item.month);
 
       const mes = d.toLocaleString("pt-BR", {
         month: "short",
@@ -47,7 +47,7 @@ const GraficoLinha = () => {
 
       return {
         ...item,
-        mes: `${mes}/${ano}`,
+        monthLabel: `${mes}/${ano}`,
       };
     });
   }, [items]);
@@ -121,7 +121,7 @@ const GraficoLinha = () => {
                   tick={{ fill: "var(--text-secondary)", fontSize: 12 }}
                   axisLine={{ stroke: "var(--border-subtle)" }}
                   tickLine={false}
-                  dataKey="mes"
+                  dataKey="monthLabel"
                 />
                 <YAxis
                   width={isMobile ? 64 : 74}
@@ -146,7 +146,7 @@ const GraficoLinha = () => {
                 <Legend />
                 <Line
                   type="monotone"
-                  dataKey="receita"
+                  dataKey="income"
                   name="Receitas"
                   strokeWidth={2.5}
                   stroke="var(--color-income)"
@@ -157,7 +157,7 @@ const GraficoLinha = () => {
                 />
                 <Line
                   type="monotone"
-                  dataKey="despesa"
+                  dataKey="expense"
                   name="Despesas"
                   strokeWidth={2.5}
                   stroke="var(--color-expense)"

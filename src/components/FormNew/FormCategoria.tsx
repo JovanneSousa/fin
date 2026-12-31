@@ -54,7 +54,7 @@ const FormCategoria = () => {
     defaultValues: {
       name: "",
       type: TransactionType.Despesa,
-      corId: "",
+      colorId: "",
       iconId: "",
       allocationBucket: AllocationBucket.Essential,
     },
@@ -63,7 +63,7 @@ const FormCategoria = () => {
   const { icone, buscarIcones, cores, buscarCores, criarCategoria } =
     useCategory();
 
-  const corSelecionada = watch("corId");
+  const corSelecionada = watch("colorId");
   const iconeSelecionado = watch("iconId");
   const tipoSelecionado = Number(watch("type"));
 
@@ -83,7 +83,7 @@ const FormCategoria = () => {
       reset({
         name: "",
         type: TransactionType.Despesa,
-        corId: "",
+        colorId: "",
         iconId: "",
         allocationBucket: AllocationBucket.Essential,
       });
@@ -206,7 +206,7 @@ const FormCategoria = () => {
                   <ContainerCor
                     className={`${corSelecionada == cor.id ? "is-active" : ""}`}
                     onClick={() => {
-                      setValue("corId", cor.id, { shouldValidate: true });
+                      setValue("colorId", cor.id, { shouldValidate: true });
                     }}
                     key={index}
                     cor={cor.url}
@@ -220,7 +220,7 @@ const FormCategoria = () => {
                     <ContainerCor
                       className={`${corSelecionada == cor.id ? "is-active" : ""}`}
                       onClick={() => {
-                        setValue("corId", cor.id, { shouldValidate: true });
+                        setValue("colorId", cor.id, { shouldValidate: true });
                         setIsColorSelectorVisible(false);
                       }}
                       key={index}
@@ -244,9 +244,9 @@ const FormCategoria = () => {
                 />
               </div>
             )}
-            {errors.corId?.message && (
+            {errors.colorId?.message && (
               <span className="error-text" role="alert">
-                {errors.corId.message}
+                {errors.colorId.message}
               </span>
             )}
           </div>

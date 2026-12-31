@@ -33,9 +33,9 @@ export interface Category {
   id: string;
   name: string;
   type: number;
-  cor: Cor;
-  corId: string;
-  icone: Icone;
+  color: Cor;
+  colorId: string;
+  icon: Icone;
   iconId: string;
   isDefault?: boolean;
   allocationBucket?: number | null;
@@ -133,7 +133,7 @@ export const getIcones = createAsyncThunk<
 >("icones/fetch", async (_, { rejectWithValue }) => {
   try {
     const response = await api.get<ResponsePayload<Icone[]>>(
-      "api/categories/icones",
+      "api/categories/icons",
     );
 
     return response.data;
@@ -153,7 +153,7 @@ export const updateCategoria = createAsyncThunk<
 >("updateCategories", async ({ categoria, id }, { rejectWithValue }) => {
   try {
     const response = await api.put<ResponsePayload<Category>>(
-      `api/categories/atualizar/${id}`,
+      `api/categories/${id}`,
       categoria,
     );
     return response.data;
@@ -173,7 +173,7 @@ export const getCores = createAsyncThunk<
 >("cores/fetch", async (_, { rejectWithValue }) => {
   try {
     const response = await api.get<ResponsePayload<Cor[]>>(
-      "api/categories/cores",
+      "api/categories/colors",
     );
 
     return response.data;
@@ -362,19 +362,19 @@ const categoriesSlice = createSlice({
 
         const enviados = action.meta.arg;
         const iconId = categoria.iconId || enviados.iconId;
-        const corId = categoria.corId || enviados.corId;
+        const colorId = categoria.colorId || enviados.colorId;
         const iconeHidratado =
-          state.icone.item.find((i) => i.id === iconId) ?? categoria.icone;
+          state.icone.item.find((i) => i.id === iconId) ?? categoria.icon;
         const corHidratada =
-          state.cores.item.find((c) => c.id === corId) ?? categoria.cor;
+          state.cores.item.find((c) => c.id === colorId) ?? categoria.color;
 
         const novaCategoria: Category = {
           ...categoria,
           type: Number(categoria.type ?? enviados.type),
           iconId,
-          corId,
-          icone: iconeHidratado,
-          cor: corHidratada,
+          colorId,
+          icon: iconeHidratado,
+          color: corHidratada,
         };
 
         const isReceita = novaCategoria.type === TransactionType.Renda;
@@ -480,14 +480,14 @@ const categoriesSlice = createSlice({
             (enviados.iconId
               ? state.icone.item.find((i) => i.id === enviados.iconId)
               : undefined) ??
-            retornado?.icone ??
-            existente?.icone;
+            retornado?.icon ??
+            existente?.icon;
           const novaCor =
-            (enviados.corId
-              ? state.cores.item.find((c) => c.id === enviados.corId)
+            (enviados.colorId
+              ? state.cores.item.find((c) => c.id === enviados.colorId)
               : undefined) ??
-            retornado?.cor ??
-            existente?.cor;
+            retornado?.color ??
+            existente?.color;
 
           const atualizada: Category = {
             ...base,
@@ -495,7 +495,7 @@ const categoriesSlice = createSlice({
             name: enviados.name ?? base.name,
             type: novoTipo,
             iconId: enviados.iconId ?? base.iconId,
-            corId: enviados.corId ?? base.corId,
+            colorId: enviados.colorId ?? base.colorId,
             allocationBucket:
               retornado?.allocationBucket !== undefined
                 ? retornado.allocationBucket
@@ -503,8 +503,8 @@ const categoriesSlice = createSlice({
                   ? null
                   : (enviados.allocationBucket ?? base.allocationBucket),
             isDefault: base.isDefault ?? existente?.isDefault,
-            icone: novoIcone!,
-            cor: novaCor!,
+            icon: novoIcone!,
+            color: novaCor!,
           };
 
           const eraReceita = existente?.type === TransactionType.Renda;

@@ -64,7 +64,7 @@ const EditCategory = ({ onClose }: EditCategoryProps) => {
     atualizaCategoria,
   } = useCategory();
 
-  const corSelecionada = watch("corId");
+  const corSelecionada = watch("colorId");
   const iconeSelecionado = watch("iconId");
   const tipoSelecionado = Number(watch("type"));
   const isCategoriaPadrao = Boolean(itemById.item?.isDefault);
@@ -135,8 +135,8 @@ const EditCategory = ({ onClose }: EditCategoryProps) => {
   useEffect(() => {
     if (itemById.item) {
       reset({
-        corId: itemById.item.cor?.id ?? itemById.item.corId,
-        iconId: itemById.item.icone?.id ?? itemById.item.iconId,
+        colorId: itemById.item.color?.id ?? itemById.item.colorId,
+        iconId: itemById.item.icon?.id ?? itemById.item.iconId,
         name: itemById.item.name,
         type: itemById.item.type,
         allocationBucket: itemById.item.allocationBucket ?? null,
@@ -249,7 +249,7 @@ const EditCategory = ({ onClose }: EditCategoryProps) => {
                   <ContainerCor
                     className={`${corSelecionada == cor.id ? "is-active" : ""}`}
                     onClick={() => {
-                      setValue("corId", cor.id, { shouldValidate: true });
+                      setValue("colorId", cor.id, { shouldValidate: true });
                     }}
                     key={index}
                     cor={cor.url}
@@ -270,7 +270,7 @@ const EditCategory = ({ onClose }: EditCategoryProps) => {
                       <ContainerCor
                         className={`${corSelecionada == cor.id ? "is-active" : ""}`}
                         onClick={() => {
-                          setValue("corId", cor.id, { shouldValidate: true });
+                          setValue("colorId", cor.id, { shouldValidate: true });
                           setIsColorSelectorVisible(false);
                         }}
                         key={index}
@@ -294,9 +294,9 @@ const EditCategory = ({ onClose }: EditCategoryProps) => {
                 />
               </div>
             )}
-            {errors.corId?.message && (
+            {errors.colorId?.message && (
               <span className="error-text" role="alert">
-                {errors.corId.message}
+                {errors.colorId.message}
               </span>
             )}
           </div>

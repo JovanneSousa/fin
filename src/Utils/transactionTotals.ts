@@ -27,12 +27,12 @@ export function computePeriodTotals(items: Transacao[]): PeriodTotals {
     if (isNonOperationalTransaction(item)) continue;
 
     if (item.nature === TransactionNature.Refund) {
-      despesa -= item.valor;
+      despesa -= item.amount;
       continue;
     }
 
-    if (item.type === TransactionType.Renda) receita += item.valor;
-    if (item.type === TransactionType.Despesa) despesa += item.valor;
+    if (item.type === TransactionType.Renda) receita += item.amount;
+    if (item.type === TransactionType.Despesa) despesa += item.amount;
   }
 
   return {
@@ -64,9 +64,9 @@ export function groupTransactionsByCategory(
       continue;
     }
 
-    const nomeCategoria = t.categoria?.name || "Sem categoria";
-    const cor = t.categoria?.cor?.url || "var(--text-muted)";
-    const delta = isRefund ? -t.valor : t.valor;
+    const nomeCategoria = t.category?.name || "Sem categoria";
+    const cor = t.category?.color?.url || "var(--text-muted)";
+    const delta = isRefund ? -t.amount : t.amount;
     const atual = mapa.get(nomeCategoria);
 
     if (atual) {

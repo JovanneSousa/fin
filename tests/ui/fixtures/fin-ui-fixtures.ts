@@ -152,11 +152,11 @@ export async function installFinApiMocks(page: Page) {
   });
 
   // Mocks determinísticos de Fin-API
-  await page.route("**/api/transacoes/**", async (route) => {
+  await page.route("**/api/transactions/**", async (route) => {
     const url = route.request().url();
     const method = route.request().method();
 
-    if (url.includes("/api/transacoes/saldo-mes")) {
+    if (url.includes("/api/transactions/monthly-summary")) {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -165,7 +165,24 @@ export async function installFinApiMocks(page: Page) {
       return;
     }
 
-    if (url.includes("/api/transacoes/saldo")) {
+    if (url.includes("/api/transactions/balance-summary")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            realBalance: 3950,
+            projectedBalance: 3650,
+            pendingIncome: 0,
+            pendingExpense: 300,
+          },
+        }),
+      });
+      return;
+    }
+
+    if (url.includes("/api/transactions/balance")) {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -174,7 +191,7 @@ export async function installFinApiMocks(page: Page) {
       return;
     }
 
-    if (url.includes("/api/transacoes/periodo")) {
+    if (url.includes("/api/transactions/period")) {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -203,7 +220,7 @@ export async function installFinApiMocks(page: Page) {
     const url = route.request().url();
     const method = route.request().method();
 
-    if (url.includes("/api/categories/icones")) {
+    if (url.includes("/api/categories/icons")) {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -212,7 +229,7 @@ export async function installFinApiMocks(page: Page) {
       return;
     }
 
-    if (url.includes("/api/categories/cores")) {
+    if (url.includes("/api/categories/colors")) {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -237,7 +254,7 @@ export async function installFinApiMocks(page: Page) {
     });
   });
 
-  await page.route("**/api/usuarios**", async (route) => {
+  await page.route("**/api/users/me**", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -245,7 +262,7 @@ export async function installFinApiMocks(page: Page) {
         success: true,
         data: {
           id: "user-1",
-          nome: "Jovanne",
+          name: "Jovanne",
           email: "jovanne@fin.test",
         },
       }),

@@ -36,8 +36,8 @@ const useCategory = () => {
 
       return categoria.map((c) => ({
         ...c,
-        icone: iconMap.get(c.iconId) ?? c.icone,
-        cor: corMap.get(c.corId) ?? c.cor,
+        icon: iconMap.get(c.iconId) ?? c.icon,
+        color: corMap.get(c.colorId) ?? c.color,
       }));
     },
     [icone.item, cores.item],

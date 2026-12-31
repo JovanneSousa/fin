@@ -40,7 +40,7 @@ const Delete = ({ item, onClose }: DeleteProps) => {
       {item && (
         <>
           <p className="title-delete">Deseja excluir a transação:</p>
-          <p className="desp-name">{item.titulo}?</p>
+          <p className="desp-name">{item.title}?</p>
           <div className="button-container">
             <Button
               type="button"

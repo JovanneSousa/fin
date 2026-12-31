@@ -68,22 +68,21 @@ describe("UI/UX Responsividade — Bottom nav, Bottom sheet e Cartões", () => {
 
     const item: Transacao = {
       id: "tx-1",
-      titulo: "Aluguel Mensal",
-      valor: 1500,
-      dataMovimentacao: "2026-12-18T12:00:00Z",
+      title: "Aluguel Mensal",
+      amount: 1500,
+      transactionDate: "2026-12-18T12:00:00Z",
       type: TransactionType.Despesa,
-      categoriaId: "c1",
-      isRecurring: false,
+      categoryId: "c1",
       status: 0,
       nature: 1,
-      categoria: {
+      category: {
         id: "c1",
         name: "Moradia",
         type: TransactionType.Despesa,
-        corId: "cor1",
+        colorId: "cor1",
         iconId: "ic1",
-        cor: { id: "cor1", url: "#15803d" },
-        icone: { id: "ic1", name: "Casa", url: "faHouse" },
+        color: { id: "cor1", url: "#15803d" },
+        icon: { id: "ic1", name: "Casa", url: "faHouse" },
       },
     };
 

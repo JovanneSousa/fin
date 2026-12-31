@@ -48,15 +48,15 @@ describe("categoriesSlice — Tipos 0/1, Hidratação e Atualização em Memóri
         name: "Dividendos",
         type: TransactionType.Renda,
         iconId: mockIcones[2].id,
-        corId: mockCores[0].id,
+        colorId: mockCores[0].id,
       }),
     );
 
     const receitas = store.getState().categories.items.receita;
     expect(receitas).toHaveLength(2);
     expect(receitas[1].name).toBe("Dividendos");
-    expect(receitas[1].icone.id).toBe(mockIcones[2].id);
-    expect(receitas[1].cor.id).toBe(mockCores[0].id);
+    expect(receitas[1].icon.id).toBe(mockIcones[2].id);
+    expect(receitas[1].color.id).toBe(mockCores[0].id);
 
     // Editar Transporte (Despesa -> Receita) com novo ícone/cor mesmo se API retornar antigos
     await store.dispatch(
@@ -66,7 +66,7 @@ describe("categoriesSlice — Tipos 0/1, Hidratação e Atualização em Memóri
           name: "Reembolso Viagem",
           type: TransactionType.Renda,
           iconId: mockIcones[2].id,
-          corId: mockCores[0].id,
+          colorId: mockCores[0].id,
         },
       }),
     );
@@ -76,8 +76,8 @@ describe("categoriesSlice — Tipos 0/1, Hidratação e Atualização em Memóri
       .getState()
       .categories.items.receita.find((c) => c.id === "cat-desp-2");
     expect(movida?.name).toBe("Reembolso Viagem");
-    expect(movida?.icone.id).toBe(mockIcones[2].id);
-    expect(movida?.cor.id).toBe(mockCores[0].id);
+    expect(movida?.icon.id).toBe(mockIcones[2].id);
+    expect(movida?.color.id).toBe(mockCores[0].id);
   });
 
   it("expõe errorDelete quando a fin-api impede excluir categoria vinculada a transações", async () => {
@@ -164,7 +164,7 @@ describe("authSlice & authMiddleware — Sessão, Fluxos Públicos e Logout Glob
     authStorage.save(createMockToken("sessao"));
     await store.dispatch(getCategories());
     await store.dispatch(getUserData());
-    expect(store.getState().usuarios.fetch.user?.nome).toBe("Jovanne");
+    expect(store.getState().usuarios.fetch.user?.name).toBe("Jovanne");
 
     store.dispatch(logout());
     expect(store.getState().auth.isAuthenticated).toBe(false);

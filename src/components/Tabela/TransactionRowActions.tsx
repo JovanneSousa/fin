@@ -160,7 +160,7 @@ const TransactionRowActions = ({
           type="button"
           $tone="settle"
           disabled={settling}
-          aria-label={`Dar baixa em ${item.titulo}`}
+          aria-label={`Dar baixa em ${item.title}`}
           title="Dar baixa"
           onClick={() => onSettle(item)}
         >
@@ -171,7 +171,7 @@ const TransactionRowActions = ({
         ref={triggerRef}
         type="button"
         $tone="edit"
-        aria-label={`Mais ações para ${item.titulo}`}
+        aria-label={`Mais ações para ${item.title}`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         title="Mais ações"
@@ -187,11 +187,11 @@ const TransactionRowActions = ({
               <RowSheetPanel
                 ref={menuRef}
                 role="menu"
-                aria-label={`Ações de ${item.titulo}`}
+                aria-label={`Ações de ${item.title}`}
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="sheet-handle" aria-hidden="true" />
-                <RowSheetHeader>{item.titulo}</RowSheetHeader>
+                <RowSheetHeader>{item.title}</RowSheetHeader>
                 {menuItems}
               </RowSheetPanel>
             </RowSheetBackdrop>
@@ -199,7 +199,7 @@ const TransactionRowActions = ({
             <RowMenuPopover
               ref={menuRef}
               role="menu"
-              aria-label={`Ações de ${item.titulo}`}
+              aria-label={`Ações de ${item.title}`}
               style={menuStyle ?? undefined}
             >
               {menuItems}

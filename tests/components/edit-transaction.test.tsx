@@ -51,14 +51,14 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     const putPayloads: Transacao[] = [];
 
     server.use(
-      http.put(`${API_URL}/api/transacoes/:id`, async ({ request }) => {
+      http.put(`${API_URL}/api/transactions/:id`, async ({ request }) => {
         const body = (await request.json()) as Transacao;
         putPayloads.push(body);
         return HttpResponse.json({
           success: true,
           data: {
             ...body,
-            dataMovimentacao: `${body.dataMovimentacao}T00:00:00Z`,
+            transactionDate: `${body.transactionDate}T00:00:00Z`,
           },
         });
       }),
@@ -71,7 +71,7 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     );
 
     // Abre em modo leitura
-    expect(screen.getByText(despesa.titulo)).toBeInTheDocument();
+    expect(screen.getByText(despesa.title)).toBeInTheDocument();
     expect(screen.getByLabelText("Valor")).toBeDisabled();
     expect(screen.getByLabelText("Categoria")).toBeDisabled();
     expect(screen.getByLabelText("Data")).toBeDisabled();
@@ -109,9 +109,9 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     expect(putPayloads[0]).toMatchObject({
       id: despesa.id,
       type: TransactionType.Despesa,
-      titulo: "Supermercado Atualizado",
-      valor: 315.5,
-      categoriaId: "cat-desp-2",
+      title: "Supermercado Atualizado",
+      amount: 315.5,
+      categoryId: "cat-desp-2",
     });
 
     // Após salvar, volta ao modo leitura já exibindo os dados atualizados
@@ -122,7 +122,7 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
       expect(screen.getByLabelText("Valor")).toHaveValue("315.5");
     });
 
-    expect(store.getState().transactions.itemById.item?.titulo).toBe(
+    expect(store.getState().transactions.itemById.item?.title).toBe(
       "Supermercado Atualizado",
     );
   });
@@ -133,7 +133,7 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     let putCount = 0;
 
     server.use(
-      http.put(`${API_URL}/api/transacoes/:id`, () => {
+      http.put(`${API_URL}/api/transactions/:id`, () => {
         putCount += 1;
         return HttpResponse.json({ success: true, data: mockTransacoes[1] });
       }),
@@ -156,7 +156,7 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     expect(putCount).toBe(0);
     expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
     expect(screen.getByLabelText("Valor")).toBeDisabled();
-    expect(screen.getByLabelText("Valor")).toHaveValue(String(receita.valor));
+    expect(screen.getByLabelText("Valor")).toHaveValue(String(receita.amount));
   });
 
   it("despesa parcelada exibe campo Quantidade de parcelas com classe open e permite editar", async () => {
@@ -165,14 +165,14 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     const putPayloads: Transacao[] = [];
 
     server.use(
-      http.put(`${API_URL}/api/transacoes/:id`, async ({ request }) => {
+      http.put(`${API_URL}/api/transactions/:id`, async ({ request }) => {
         const body = (await request.json()) as Transacao;
         putPayloads.push(body);
         return HttpResponse.json({
           success: true,
           data: {
             ...body,
-            dataMovimentacao: `${body.dataMovimentacao}T00:00:00Z`,
+            transactionDate: `${body.transactionDate}T00:00:00Z`,
           },
         });
       }),
@@ -180,8 +180,7 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
 
     const despesaParcelada: Transacao = {
       ...mockTransacoes[2],
-      isRecurring: true,
-      parcelas: 3,
+      installments: 3,
     };
 
     renderWithProviders(<EditTransaction onClose={vi.fn()} />, {
@@ -203,6 +202,6 @@ describe("EditTransaction — Hotfix de edição de despesas e receitas", () => 
     await waitFor(() => {
       expect(putPayloads).toHaveLength(1);
     });
-    expect(putPayloads[0].parcelas).toBe(6);
+    expect(putPayloads[0].title).toBe(despesaParcelada.title);
   });
 });

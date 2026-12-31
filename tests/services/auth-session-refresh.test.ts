@@ -88,17 +88,17 @@ describe("OIDC Single-Flight e Interceptors Axios api.ts (Domínio 4)", () => {
     const authHeadersRecebidos: string[] = [];
 
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, ({ request }) => {
+      http.get(`${API_URL}/api/transactions/balance`, ({ request }) => {
         authHeadersRecebidos.push(request.headers.get("authorization") ?? "");
         return HttpResponse.json({ success: true, data: 100 });
       }),
     );
 
     const responses = await Promise.all([
-      api.get("api/transacoes/saldo"),
-      api.get("api/transacoes/saldo"),
-      api.get("api/transacoes/saldo"),
-      api.get("api/transacoes/saldo"),
+      api.get("api/transactions/balance"),
+      api.get("api/transactions/balance"),
+      api.get("api/transactions/balance"),
+      api.get("api/transactions/balance"),
     ]);
 
     expect(signinSilentSpy).toHaveBeenCalledTimes(1);
@@ -121,7 +121,7 @@ describe("OIDC Single-Flight e Interceptors Axios api.ts (Domínio 4)", () => {
 
     let tentativas = 0;
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, ({ request }) => {
+      http.get(`${API_URL}/api/transactions/balance`, ({ request }) => {
         tentativas += 1;
         if (request.headers.get("authorization") === "Bearer jwt-access-clock-skew") {
           return new HttpResponse(null, { status: 401 });
@@ -130,7 +130,7 @@ describe("OIDC Single-Flight e Interceptors Axios api.ts (Domínio 4)", () => {
       }),
     );
 
-    const res = await api.get("api/transacoes/saldo");
+    const res = await api.get("api/transactions/balance");
     expect(tentativas).toBe(2);
     expect(res.data.data).toBe(999);
 
@@ -143,10 +143,10 @@ describe("OIDC Single-Flight e Interceptors Axios api.ts (Domínio 4)", () => {
       .mockResolvedValueOnce();
 
     server.use(
-      http.get(`${API_URL}/api/transacoes/saldo`, () => new HttpResponse(null, { status: 401 })),
+      http.get(`${API_URL}/api/transactions/balance`, () => new HttpResponse(null, { status: 401 })),
     );
 
-    await expect(api.get("api/transacoes/saldo")).rejects.toThrow();
+    await expect(api.get("api/transactions/balance")).rejects.toThrow();
     expect(signinRedirectSpy).toHaveBeenCalledTimes(1);
   });
 

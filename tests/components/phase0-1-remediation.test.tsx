@@ -10,23 +10,22 @@ import FormNewProvider from "../../src/contexts/FormNew/FormNewProvider";
 import { getCategories } from "../../src/Store/reducers/categories";
 
 describe("Saneamento Fases 0 e 1 — Despesa no Cartão e Modo Privacidade", () => {
-  it("FormDespesa permite selecionar Cartão de Crédito e enviar creditCardId no POST /api/transacoes/novo", async () => {
+  it("FormDespesa permite selecionar Cartão de Crédito e enviar creditCardId no POST /api/transactions", async () => {
     const user = userEvent.setup();
     let capturedBody: Record<string, unknown> | undefined;
 
     server.use(
-      http.post("*/api/transacoes/novo", async ({ request }) => {
+      http.post("*/api/transactions", async ({ request }) => {
         const body = (await request.json()) as Record<string, unknown>;
         capturedBody = body;
         return HttpResponse.json({
           success: true,
           data: {
             id: "tx-card-new",
-            titulo: body.description,
-            valor: body.amount,
-            categoriaId: body.categoryId,
-            dataMovimentacao: body.transactionDate,
-            isRecurring: false,
+            title: body.description,
+            amount: body.amount,
+            categoryId: body.categoryId,
+            transactionDate: body.transactionDate,
             type: 1,
             creditCardId: body.creditCardId,
             invoiceId: "inv-1",
@@ -77,11 +76,10 @@ describe("Saneamento Fases 0 e 1 — Despesa no Cartão e Modo Privacidade", () 
               items: [
                 {
                   id: "tx-priv-1",
-                  titulo: "Supermercado",
-                  valor: 420.5,
-                  categoriaId: "cat-1",
-                  dataMovimentacao: "2026-12-10T00:00:00Z",
-                  isRecurring: false,
+                  title: "Supermercado",
+                  amount: 420.5,
+                  categoryId: "cat-1",
+                  transactionDate: "2026-12-10T00:00:00Z",
                   type: 1,
                   status: 1,
                 },

@@ -41,6 +41,11 @@ const BudgetFormPanel = ({
   const [categoryId, setCategoryId] = useState(
     editingBudget?.categoryId ?? availableCategories[0]?.id ?? "",
   );
+  const effectiveCategoryId =
+    editingBudget?.categoryId ??
+    (categoryId && availableCategories.some((c) => c.id === categoryId)
+      ? categoryId
+      : (availableCategories[0]?.id ?? ""));
   const [plannedAmount, setPlannedAmount] = useState(
     editingBudget ? String(editingBudget.plannedAmount) : "",
   );
@@ -60,7 +65,7 @@ const BudgetFormPanel = ({
     const parsedAmount = Number(plannedAmount.replace(",", "."));
     const parsedThreshold = Number(warningThreshold.replace(",", "."));
 
-    if (!editingBudget && !categoryId) {
+    if (!editingBudget && !effectiveCategoryId) {
       setInvalidField("category");
       setError("Selecione uma categoria.");
       return;
@@ -83,7 +88,7 @@ const BudgetFormPanel = ({
     }
 
     await onSubmit({
-      categoryId: editingBudget ? editingBudget.categoryId : categoryId,
+      categoryId: editingBudget ? editingBudget.categoryId : effectiveCategoryId,
       plannedAmount: parsedAmount,
       warningThresholdPercent: parsedThreshold,
     });
@@ -121,7 +126,7 @@ const BudgetFormPanel = ({
             <label htmlFor="budget-category">Categoria</label>
             <select
               id="budget-category"
-              value={categoryId}
+              value={effectiveCategoryId}
               aria-invalid={invalidField === "category"}
               onChange={(e) => {
                 setCategoryId(e.target.value);

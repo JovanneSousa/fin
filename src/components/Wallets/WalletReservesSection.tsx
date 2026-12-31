@@ -297,11 +297,8 @@ const WalletReservesSection = ({
 
       <W.ReservesBody>
         {actionError && (
-          <Shared.FormErrorBanner
-            role="alert"
-            style={{ justifyContent: "space-between" }}
-          >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+          <W.DismissibleErrorBanner role="alert">
+            <span className="error-content">
               <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
               {actionError}
             </span>
@@ -315,7 +312,7 @@ const WalletReservesSection = ({
                 <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
               </Shared.GhostIconButton>
             )}
-          </Shared.FormErrorBanner>
+          </W.DismissibleErrorBanner>
         )}
 
         {wallet.reserves.length === 0 ? (

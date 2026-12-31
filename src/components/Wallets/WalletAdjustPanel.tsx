@@ -13,6 +13,7 @@ import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import LoadingLocker from "../Planning/LoadingLocker";
 import * as Shared from "../Transacoes/Phase0Styles";
+import * as W from "./styles";
 
 interface WalletAdjustPanelProps {
   wallet: WalletItem;
@@ -64,17 +65,7 @@ const WalletAdjustPanel = ({
   const displayError = localError ?? error;
 
   return (
-    <Shared.FormPanel
-      onSubmit={handleSubmit}
-      noValidate
-      aria-busy={submitting}
-      style={{
-        position: "relative",
-        background: "transparent",
-        padding: 0,
-        borderBottom: "none",
-      }}
-    >
+    <W.ModalFormPanel onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <LoadingLocker visible={submitting} label="Conciliando saldo..." />
 
       <Shared.FormFieldsGrid>
@@ -147,7 +138,7 @@ const WalletAdjustPanel = ({
           {submitting ? "Conciliando..." : "Aplicar ajuste"}
         </Shared.PrimaryActionButton>
       </Shared.FormFooter>
-    </Shared.FormPanel>
+    </W.ModalFormPanel>
   );
 };
 

@@ -12,6 +12,7 @@ import type {
 import { formatarDataISO, toUtcNoonIso } from "../../Utils/Datas";
 import LoadingLocker from "../Planning/LoadingLocker";
 import * as Shared from "../Transacoes/Phase0Styles";
+import * as W from "./styles";
 
 interface WalletTransferPanelProps {
   wallets: WalletItem[];
@@ -68,17 +69,7 @@ const WalletTransferPanel = ({
   const displayError = localError ?? error;
 
   return (
-    <Shared.FormPanel
-      onSubmit={handleSubmit}
-      noValidate
-      aria-busy={submitting}
-      style={{
-        position: "relative",
-        background: "transparent",
-        padding: 0,
-        borderBottom: "none",
-      }}
-    >
+    <W.ModalFormPanel onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <LoadingLocker visible={submitting} label="Realizando transferência..." />
 
       <Shared.FormFieldsGrid>
@@ -196,7 +187,7 @@ const WalletTransferPanel = ({
           {submitting ? "Transferindo..." : "Confirmar transferência"}
         </Shared.PrimaryActionButton>
       </Shared.FormFooter>
-    </Shared.FormPanel>
+    </W.ModalFormPanel>
   );
 };
 

@@ -432,3 +432,32 @@ export const InlineMovementForm = styled.form`
     font-variant-numeric: tabular-nums;
   }
 `;
+
+export const ModalFormPanel = styled.form`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0;
+  background: transparent;
+  border: none;
+`;
+
+export const DismissibleErrorBanner = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-expense-soft);
+  color: var(--color-expense);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+
+  .error-content {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+`;

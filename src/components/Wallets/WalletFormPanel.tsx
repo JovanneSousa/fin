@@ -12,6 +12,7 @@ import type {
 } from "../../Store/reducers/wallets";
 import LoadingLocker from "../Planning/LoadingLocker";
 import * as Shared from "../Transacoes/Phase0Styles";
+import * as W from "./styles";
 import { WALLET_TYPE_LABELS } from "./constants";
 
 interface WalletFormPanelProps {
@@ -82,17 +83,7 @@ const WalletFormPanel = ({
   const displayError = localError ?? error;
 
   return (
-    <Shared.FormPanel
-      onSubmit={handleSubmit}
-      noValidate
-      aria-busy={submitting}
-      style={{
-        position: "relative",
-        background: "transparent",
-        padding: 0,
-        borderBottom: "none",
-      }}
-    >
+    <W.ModalFormPanel onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <LoadingLocker
         visible={submitting}
         label={editingWallet ? "Atualizando carteira..." : "Criando carteira..."}
@@ -196,7 +187,7 @@ const WalletFormPanel = ({
               : "Criar carteira"}
         </Shared.PrimaryActionButton>
       </Shared.FormFooter>
-    </Shared.FormPanel>
+    </W.ModalFormPanel>
   );
 };
 

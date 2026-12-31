@@ -74,6 +74,7 @@ export const CardSelectorPill = styled.button<{ $active: boolean }>`
 `;
 
 export const CardModalForm = styled.form`
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -381,6 +382,7 @@ export const InvoiceInlineActions = styled.div`
 `;
 
 export const PayModalForm = styled.form`
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

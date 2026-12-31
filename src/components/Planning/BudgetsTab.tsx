@@ -423,10 +423,12 @@ const BudgetsTab = () => {
         competence={competence}
         overwrite={overwriteCopy}
         isBusy={isBusy}
+        error={actionError}
         onChangeOverwrite={setOverwriteCopy}
         onClose={() => {
           setCopyModalOpen(false);
           setOverwriteCopy(false);
+          setActionError(null);
         }}
         onConfirm={() => void handleCopyPrevious(overwriteCopy)}
       />
@@ -434,7 +436,11 @@ const BudgetsTab = () => {
       <DeleteBudgetModal
         budget={budgetToDelete}
         isBusy={isBusy}
-        onClose={() => setBudgetToDelete(null)}
+        error={actionError}
+        onClose={() => {
+          setBudgetToDelete(null);
+          setActionError(null);
+        }}
         onConfirm={() => void handleConfirmDelete()}
       />
     </S.LockerRegion>

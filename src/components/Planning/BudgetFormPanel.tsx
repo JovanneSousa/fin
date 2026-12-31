@@ -48,20 +48,26 @@ const BudgetFormPanel = ({
     editingBudget ? String(editingBudget.warningThresholdPercent) : "80",
   );
   const [error, setError] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<
+    "category" | "amount" | "threshold" | null
+  >(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setInvalidField(null);
 
     const parsedAmount = Number(plannedAmount.replace(",", "."));
     const parsedThreshold = Number(warningThreshold.replace(",", "."));
 
     if (!editingBudget && !categoryId) {
+      setInvalidField("category");
       setError("Selecione uma categoria.");
       return;
     }
 
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setInvalidField("amount");
       setError("Informe um valor maior que zero.");
       return;
     }
@@ -71,6 +77,7 @@ const BudgetFormPanel = ({
       parsedThreshold <= 0 ||
       parsedThreshold > 100
     ) {
+      setInvalidField("threshold");
       setError("Alerta deve estar entre 1% e 100%.");
       return;
     }
@@ -87,6 +94,7 @@ const BudgetFormPanel = ({
   return (
     <S.FormPanel
       onSubmit={handleSubmit}
+      noValidate
       aria-busy={submitting}
       aria-label={editingBudget ? "Editar orçamento" : "Novo orçamento"}
     >
@@ -114,7 +122,11 @@ const BudgetFormPanel = ({
             <select
               id="budget-category"
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
+              aria-invalid={invalidField === "category"}
+              onChange={(e) => {
+                setCategoryId(e.target.value);
+                if (invalidField === "category") setInvalidField(null);
+              }}
               disabled={submitting || availableCategories.length === 0}
             >
               {availableCategories.length === 0 ? (
@@ -140,8 +152,11 @@ const BudgetFormPanel = ({
             placeholder="0,00"
             value={plannedAmount}
             disabled={submitting}
-            onChange={(e) => setPlannedAmount(e.target.value)}
-            required
+            aria-invalid={invalidField === "amount"}
+            onChange={(e) => {
+              setPlannedAmount(e.target.value);
+              if (invalidField === "amount") setInvalidField(null);
+            }}
           />
         </S.Field>
 
@@ -155,8 +170,11 @@ const BudgetFormPanel = ({
             max="100"
             value={warningThreshold}
             disabled={submitting}
-            onChange={(e) => setWarningThreshold(e.target.value)}
-            required
+            aria-invalid={invalidField === "threshold"}
+            onChange={(e) => {
+              setWarningThreshold(e.target.value);
+              if (invalidField === "threshold") setInvalidField(null);
+            }}
           />
         </S.Field>
       </S.FormGrid>

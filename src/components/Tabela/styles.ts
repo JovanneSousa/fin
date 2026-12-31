@@ -116,8 +116,8 @@ export const StyledTable = styled.table.withConfig({
     }
 
     @media (max-width: ${breakpoints.tablet}) {
-      font-size: var(--fs-sm);
-      min-height: 36px;
+      font-size: var(--fs-lg);
+      min-height: 40px;
       padding: var(--space-1);
     }
   }
@@ -280,7 +280,7 @@ export const StyledTable = styled.table.withConfig({
       }
 
       th.col-classificacao {
-        width: 124px;
+        width: 136px;
       }
 
       th.col-acoes {

@@ -14,13 +14,23 @@ import SkeletonCustom from "../SkeletonCustom";
 import useClickOutside from "../../Hooks/useClickOutside";
 import { TransactionType } from "../../Utils/Enums/Transacao";
 import { ALLOCATION_BUCKET_OPTIONS } from "../Planning/constants";
+import { useToast } from "../../contexts/Toast/useToast";
+import LoadingLocker from "../Planning/LoadingLocker";
+import Feedback from "../Feedback";
 
-const EditCategory = () => {
+interface EditCategoryProps {
+  onClose?: () => void;
+}
+
+const EditCategory = ({ onClose }: EditCategoryProps) => {
   const colorRef = useRef<HTMLDivElement | null>(null);
   const iconRef = useRef<HTMLDivElement | null>(null);
 
   const [isColorSelectorVisible, setIsColorSelectorVisible] = useState(false);
   const [isIconSelectorVisible, setIsIconSelectorVisible] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const { showSuccess, showError } = useToast();
   useClickOutside([
     {
       ref: colorRef,
@@ -58,31 +68,50 @@ const EditCategory = () => {
   const iconeSelecionado = watch("iconId");
   const tipoSelecionado = Number(watch("type"));
   const isCategoriaPadrao = Boolean(itemById.item?.isDefault);
+  const isFetchingDetails = itemById.status === "loading";
 
-  const onSubmit = (data: CategoriaFormData) => {
+  const onSubmit = async (data: CategoriaFormData) => {
     if (!itemById.item) return;
 
-    const effectiveType = isCategoriaPadrao
-      ? itemById.item.type
-      : Number(data.type);
-    const isExpense = effectiveType === TransactionType.Despesa;
-    const normalizedBucket = isExpense ? (data.allocationBucket ?? null) : null;
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const effectiveType = isCategoriaPadrao
+        ? itemById.item.type
+        : Number(data.type);
+      const isExpense = effectiveType === TransactionType.Despesa;
+      const normalizedBucket = isExpense
+        ? (data.allocationBucket ?? null)
+        : null;
 
-    const payload: CategoriaFormData = {
-      ...(isCategoriaPadrao
-        ? {
-            ...data,
-            name: itemById.item.name,
-            type: itemById.item.type,
-          }
-        : data),
-      allocationBucket: normalizedBucket,
-      clearAllocationBucket: isExpense && normalizedBucket === null,
-    };
+      const payload: CategoriaFormData = {
+        ...(isCategoriaPadrao
+          ? {
+              ...data,
+              name: itemById.item.name,
+              type: itemById.item.type,
+            }
+          : data),
+        allocationBucket: normalizedBucket,
+        clearAllocationBucket: isExpense && normalizedBucket === null,
+      };
 
-    atualizaCategoria
-      .atualizarCategoria(payload, itemById.item.id)
-      .then(() => reset(payload));
+      await atualizaCategoria.atualizarCategoria(payload, itemById.item.id);
+      reset(payload);
+      showSuccess("Categoria atualizada com sucesso!");
+      onClose?.();
+    } catch (err) {
+      const message =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Falha ao atualizar categoria.";
+      setSubmitError(message);
+      showError(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const iconeIsLoading = icone.status == "loading";
@@ -134,13 +163,29 @@ const EditCategory = () => {
 
   return (
     <>
+      <LoadingLocker
+        visible={submitting || isFetchingDetails}
+        label={
+          isFetchingDetails
+            ? "Carregando categoria..."
+            : "Atualizando categoria..."
+        }
+      />
       <Formulario size="small" onSubmit={handleSubmit(onSubmit)}>
+        {(submitError || itemById.error) && (
+          <Feedback
+            type="form"
+            typeMessage={{ categorys: "update" }}
+            error={submitError ?? itemById.error ?? undefined}
+          />
+        )}
         <div className="input-wrapper">
           <label htmlFor="cat-name">Nome da Categoria</label>
           <input
             id="cat-name"
             type="text"
-            disabled={isCategoriaPadrao}
+            disabled={isCategoriaPadrao || submitting}
+            aria-invalid={Boolean(errors.name)}
             {...register("name")}
           />
           <span>{errors.name?.message}</span>
@@ -149,7 +194,7 @@ const EditCategory = () => {
           <label htmlFor="categoria-desp">Tipo</label>
           <select
             id="categoria-desp"
-            disabled={isCategoriaPadrao}
+            disabled={isCategoriaPadrao || submitting}
             {...register("type")}
           >
             <option value={TransactionType.Renda}>Receita</option>
@@ -158,7 +203,7 @@ const EditCategory = () => {
           <span>
             {errors.type?.message ??
               (isCategoriaPadrao
-                ? "Categoria padrão: apenas cor e ícone podem ser personalizados."
+                ? "Categoria padrão: apenas cor, ícone e classificação 50/30/20 podem ser personalizados."
                 : undefined)}
           </span>
         </div>
@@ -171,6 +216,7 @@ const EditCategory = () => {
             </label>
             <select
               id="edit-cat-allocation-bucket"
+              disabled={submitting}
               {...register("allocationBucket")}
             >
               <option value="">Sem classificação</option>
@@ -239,6 +285,7 @@ const EditCategory = () => {
                   variant="secondary"
                   aria-label="Mais opções de cor"
                   title="Mais cores"
+                  disabled={submitting}
                   onClick={() => {
                     setIsColorSelectorVisible(true);
                     setIsIconSelectorVisible(false);
@@ -247,9 +294,14 @@ const EditCategory = () => {
                 />
               </div>
             )}
+            {errors.corId?.message && (
+              <span className="error-text" role="alert">
+                {errors.corId.message}
+              </span>
+            )}
           </div>
           <div className="flex column">
-            <p className="label">Icone da categoria:</p>
+            <p className="label">Ícone da categoria:</p>
 
             {(iconeIsError || iconeIsEmpy) && <p>{icone.error}</p>}
 
@@ -299,6 +351,7 @@ const EditCategory = () => {
                   variant="secondary"
                   aria-label="Mais opções de ícone"
                   title="Mais ícones"
+                  disabled={submitting}
                   onClick={() => {
                     setIsIconSelectorVisible(true);
                     setIsColorSelectorVisible(false);
@@ -307,11 +360,21 @@ const EditCategory = () => {
                 />
               </div>
             )}
+            {errors.iconId?.message && (
+              <span className="error-text" role="alert">
+                {errors.iconId.message}
+              </span>
+            )}
           </div>
         </div>
 
-        <Button padding="small" variant="primary" type="submit">
-          Atualizar Categoria
+        <Button
+          padding="small"
+          variant="primary"
+          type="submit"
+          disabled={submitting || isFetchingDetails}
+        >
+          {submitting ? "Atualizando..." : "Atualizar Categoria"}
         </Button>
       </Formulario>
     </>

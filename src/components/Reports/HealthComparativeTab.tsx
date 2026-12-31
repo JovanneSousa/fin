@@ -20,7 +20,14 @@ import useReports from "../../Hooks/useReports";
 import useWallets from "../../Hooks/useWallets";
 import { usePrivacy } from "../../contexts/Privacy/usePrivacy";
 import { formatCompetenceShort } from "../../Utils/Datas";
+import {
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+  formatCompactCurrencyAxis,
+} from "../../Utils/chartFormatters";
 import SkeletonCustom from "../SkeletonCustom";
+import LoadingLocker from "../Planning/LoadingLocker";
+import * as Plan from "../Planning/styles";
 import * as Shared from "../Transacoes/Phase0Styles";
 import * as R from "./styles";
 
@@ -87,8 +94,24 @@ const HealthComparativeTab = () => {
     );
   }
 
+  const isRefreshing =
+    (healthStatus === "loading" && Boolean(health)) ||
+    (comparativeStatus === "loading" && Boolean(comparative));
+
   return (
-    <>
+    <Plan.LockerRegion aria-busy={isRefreshing}>
+      <LoadingLocker
+        visible={isRefreshing}
+        label="Atualizando comparativos..."
+      />
+
+      {comparativeStatus === "failed" && comparativeError && (
+        <Shared.FormErrorBanner role="alert">
+          <FontAwesomeIcon icon={faCircleExclamation} aria-hidden="true" />
+          <span>{comparativeError}</span>
+        </Shared.FormErrorBanner>
+      )}
+
       {health && (
         <R.KpiGrid>
           <R.KpiCard $tone={health.savingsRate >= 0 ? "income" : "expense"}>
@@ -193,9 +216,16 @@ const HealthComparativeTab = () => {
                   <XAxis dataKey="label" stroke="var(--text-secondary)" />
                   <YAxis
                     stroke="var(--text-secondary)"
-                    tickFormatter={(v) => (hideValues ? "•••" : `R$ ${v}`)}
+                    fontSize={12}
+                    width={68}
+                    tickFormatter={(v) =>
+                      formatCompactCurrencyAxis(Number(v) || 0, hideValues)
+                    }
                   />
                   <Tooltip
+                    contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                    labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                    cursor={{ fill: "var(--bg-elevated)", opacity: 0.45 }}
                     formatter={(value: unknown) =>
                       formatMoney(
                         typeof value === "number" ? value : Number(value ?? 0),
@@ -297,7 +327,7 @@ const HealthComparativeTab = () => {
           </Shared.PanelSurface>
         </>
       )}
-    </>
+    </Plan.LockerRegion>
   );
 };
 

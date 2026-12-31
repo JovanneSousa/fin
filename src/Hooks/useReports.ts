@@ -21,11 +21,18 @@ export const useReports = () => {
   );
 
   const recalculateSnapshot = useCallback(
-    async (months = 12) => {
+    async (months = 12): Promise<{ ok: true } | { ok: false; error: string }> => {
       const res = await dispatch(recalculateCurrentSnapshot());
       if (recalculateCurrentSnapshot.fulfilled.match(res)) {
         void dispatch(fetchNetWorth(months));
+        return { ok: true };
       }
+      return {
+        ok: false,
+        error:
+          (typeof res.payload === "string" && res.payload) ||
+          "Não foi possível atualizar o snapshot patrimonial.",
+      };
     },
     [dispatch],
   );

@@ -192,13 +192,24 @@ export const useExpenseSubmit = ({
       status: creditCardId ? 1 : status,
     };
 
-    await criaTransacao(payload);
-    void dispatch(fetchWallets());
-    if (creditCardId) {
-      void dispatch(fetchCards());
+    setSubmitting(true);
+    try {
+      await criaTransacao(payload);
+      refreshAfterMutation(creditCardId);
+      showSuccess("Despesa registrada com sucesso.");
+      onSuccess();
+    } catch (err) {
+      const msg =
+        typeof err === "string"
+          ? err
+          : err instanceof Error
+            ? err.message
+            : "Erro ao registrar despesa.";
+      setError(msg);
+      showError(msg);
+    } finally {
+      setSubmitting(false);
     }
-    showSuccess("Despesa registrada com sucesso.");
-    onSuccess();
   };
 
   return { submitExpense, submitting, error, clearError: () => setError(null) };

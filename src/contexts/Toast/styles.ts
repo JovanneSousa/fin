@@ -4,17 +4,17 @@ import type { ToastTone } from "./ToastContext";
 
 export const ToastStack = styled.div`
   position: fixed;
-  top: var(--space-4);
-  right: var(--space-4);
+  bottom: var(--space-5);
+  right: var(--space-5);
   z-index: var(--z-toast);
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: var(--space-2);
   width: min(380px, calc(100vw - var(--space-8)));
   pointer-events: none;
 
   @media (max-width: 768px) {
-    top: var(--space-3);
+    bottom: 84px;
     right: var(--space-3);
     left: var(--space-3);
     width: auto;
